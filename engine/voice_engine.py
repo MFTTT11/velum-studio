@@ -463,13 +463,13 @@ def _synthesize_shorts_per_beat(
         b_pcm = _read_pcm_stereo_48k(b_wav)
         actual_dur = len(b_pcm) / 48000.0
 
-        # True 220ms dramatic silence shock right before Chapter 5 (THE TWIST)
+        # True 180ms dramatic silence shock right before Chapter 5 (THE TWIST) + crisp 32ms cuts
         if n_beats >= 5 and idx == n_beats - 2:
-            sil_samples = int(0.22 * 48000)
+            sil_samples = int(0.18 * 48000)
             pcm_chunks.append(np.zeros((sil_samples, 2), dtype=np.int16))
             cursor_sec += sil_samples / 48000.0
         elif idx > 0:
-            gap_samples = int(0.045 * 48000)
+            gap_samples = int(0.032 * 48000)
             pcm_chunks.append(np.zeros((gap_samples, 2), dtype=np.int16))
             cursor_sec += gap_samples / 48000.0
 
@@ -517,12 +517,12 @@ def synthesize_voice_and_align(
     brand = load_brand_config()
     fmt = script.get("format", "shorts")
     is_v6 = bool(script.get("v6_schematic_mode"))
-    # VELUM V9: AndrewMultilingualNeural at punchy +18% base cadence with per-beat prosody & twist pause
+    # VELUM V9.3: AndrewMultilingualNeural at high-retention +22% Shorts cadence (~20-22s target -> 75%+ APV!)
     if lang == "en" and is_v6:
         voice = "en-US-AndrewMultilingualNeural"
     else:
         voice = brand.get("voices", {}).get(lang, "en-US-BrianMultilingualNeural")
-    effective_rate = speech_rate or ("+18%" if is_v6 else ("+18%" if fmt == "shorts" else "+10%"))
+    effective_rate = speech_rate or ("+22%" if is_v6 else ("+20%" if fmt == "shorts" else "+10%"))
 
     voice_dir = work_dir / "voice"
     voice_dir.mkdir(parents=True, exist_ok=True)

@@ -322,6 +322,7 @@ def _resolve_topic_context(
         "question": str(existing_debate.get("question", "")).strip(),
         "option_a": _humanize_phrase(str(existing_debate.get("option_a", ""))),
         "option_b": _humanize_phrase(str(existing_debate.get("option_b", ""))),
+        "pinned": str(existing_debate.get("pinned", "")).strip(),
     }
 
     subject = str(ctx.get("subject") or "").strip() or _clean_topic_subject(title, primary_kw)
@@ -1129,11 +1130,14 @@ def run_comment_cycle(
 
             # Collect both top-level viewer comments AND viewer replies under existing threads
             incoming_entries: List[Tuple[str, str, str, bool]] = []
+            has_own_top_comment = False
             for item in resp.get("items", []):
                 top = item["snippet"]["topLevelComment"]
                 top_id = top["id"]
                 top_author = top["snippet"].get("authorChannelId", {}).get("value", "")
-                if not (my_channel_id and top_author == my_channel_id):
+                if my_channel_id and top_author == my_channel_id:
+                    has_own_top_comment = True
+                else:
                     incoming_entries.append((top_id, top_id, top["snippet"].get("textDisplay", ""), True))
                 # Also inspect thread replies (e.g., viewers answering our pinned debate comment!)
                 for rep in (item.get("replies") or {}).get("comments", []):
@@ -1141,6 +1145,36 @@ def run_comment_cycle(
                     rep_author = rep.get("snippet", {}).get("authorChannelId", {}).get("value", "")
                     if rep_id and not (my_channel_id and rep_author == my_channel_id):
                         incoming_entries.append((rep_id, top_id, rep.get("snippet", {}).get("textDisplay", ""), False))
+
+            # Post deferred debate-starter first comment once a scheduled private video goes public!
+            first_key = f"first_comment_posted_{yt_id}"
+            if not state_db.get_meta(first_key):
+                if has_own_top_comment:
+                    state_db.set_meta(first_key, "true")
+                else:
+                    deb = topic_ctx.get("debate", {})
+                    pinned_txt = str(deb.get("pinned") or "").strip()
+                    if not pinned_txt and deb.get("question"):
+                        q_raw = str(deb["question"]).strip().capitalize()
+                        oa = str(deb.get("option_a") or "").strip()
+                        ob = str(deb.get("option_b") or "").strip()
+                        pinned_txt = f"{q_raw} ({oa} vs {ob})" if (oa and ob) else q_raw
+                    if pinned_txt:
+                        try:
+                            youtube.commentThreads().insert(
+                                part="snippet",
+                                body={
+                                    "snippet": {
+                                        "videoId": yt_id,
+                                        "topLevelComment": {"snippet": {"textOriginal": pinned_txt}},
+                                    }
+                                },
+                            ).execute()
+                            state_db.set_meta(first_key, "true")
+                            summary["sent_now"] += 1
+                            logger.info("Posted deferred debate-starter first comment on newly-public %s", yt_id)
+                        except Exception as fc_exc:
+                            logger.debug("Deferred first comment skipped for %s (%s)", yt_id, type(fc_exc).__name__)
 
             max_replies_per_cycle = 15
             for cid, reply_parent_id, text, is_top_level in incoming_entries:

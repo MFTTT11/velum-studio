@@ -53,6 +53,7 @@ from publisher.youtube_uploader import (
     compute_warmup_plan,
     sync_channel_branding,
     upload_video_package,
+    verify_youtube_auth_preflight,
 )
 
 logger = get_logger("autopilot")
@@ -170,6 +171,10 @@ def run_single_cycle(
             border_style="cyan",
         )
     )
+
+    # 0.5 Fail-fast OAuth token refresh check before spending 3 min on 4K rendering (0 API quota units)
+    if not dry_run and has_youtube_credentials():
+        verify_youtube_auth_preflight()
 
     # 1. Ensure Brand Kit assets exist (Profile 800x800, Banner 2560x1440, Watermark 150x150)
     brand_assets = ensure_brand_kit(force=force_brand_kit)

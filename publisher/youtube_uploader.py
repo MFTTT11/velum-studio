@@ -122,8 +122,12 @@ def _parse_utc_iso(raw_ts: Optional[str]) -> Optional[datetime]:
         return None
 
 
-def compute_warmup_plan(state_db: StateDB, now_utc: Optional[datetime] = None) -> Dict[str, Any]:
-    """Determine V3 blitz day, 4/day Shorts quota, 2.8h spacing guard, and next target slot."""
+def compute_warmup_plan(
+    state_db: StateDB,
+    now_utc: Optional[datetime] = None,
+    exclude_video_uid: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Determine V9 blitz day, 2/day Shorts quota, spacing guard, and next non-colliding slot."""
     now = now_utc or datetime.now(timezone.utc)
     if now.tzinfo is None:
         now = now.replace(tzinfo=timezone.utc)
@@ -183,9 +187,11 @@ def compute_warmup_plan(state_db: StateDB, now_utc: Optional[datetime] = None) -
 
     spacing_guard_active = bool(hours_since_last_upload < 7.5 and not daily_quota_reached)
 
-    # Collect already-scheduled publishAt timestamps so slots never collide
+    # Collect already-scheduled publishAt timestamps (excluding current video_uid to prevent self-collision!)
     existing_slots = {
-        v.get("publish_at") for v in all_videos if v.get("publish_at")
+        v.get("publish_at")
+        for v in all_videos
+        if v.get("publish_at") and (not exclude_video_uid or v.get("video_uid") != exclude_video_uid)
     }
 
     # Find next clean future slot (>= 45 min ahead so YouTube completes 4K VP9/AV1 before Frame 0 serves!)
@@ -226,6 +232,32 @@ def compute_warmup_plan(state_db: StateDB, now_utc: Optional[datetime] = None) -
         "recommended_format": recommended_format,
         "publish_at": publish_at_iso,
     }
+
+
+def verify_youtube_auth_preflight() -> bool:
+    """Fail-fast OAuth token refresh check before expensive TTS/4K rendering runs (0 API quota units)."""
+    if not has_youtube_credentials():
+        return False
+    from google.auth.exceptions import RefreshError
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    with ephemeral_youtube_credentials() as (_, token_path):
+        if token_path is None:
+            raise RuntimeError("Ephemeral YouTube token could not be materialized.")
+        try:
+            creds = Credentials.from_authorized_user_file(str(token_path), YOUTUBE_SCOPES)
+            if creds and (creds.expired or not creds.token) and creds.refresh_token:
+                creds.refresh(Request())
+        except RefreshError as exc:
+            raise RuntimeError(
+                "YouTube OAuth preflight failed (YOUTUBE_TOKEN expired or revoked). "
+                "Refresh YOUTUBE_TOKEN in GitHub Secrets and set Google Cloud OAuth Consent Screen "
+                "publishing status to 'In production' so refresh tokens do not expire every 7 days."
+            ) from exc
+        if not creds or not creds.valid:
+            raise RuntimeError("YouTube OAuth token is invalid or missing refresh_token.")
+    return True
 
 
 def build_youtube_service(token_path: Path):
@@ -495,7 +527,7 @@ def upload_video_package(
     fmt: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Upload video + thumbnail + quota-safe captions + pinned comment via YouTube API v3."""
-    plan = compute_warmup_plan(state_db)
+    plan = compute_warmup_plan(state_db, exclude_video_uid=video_uid)
     publish_at = plan["publish_at"]
     effective_fmt = _resolve_upload_format(video_uid, video_path, seo_package, state_db, plan, explicit_fmt=fmt)
     env_dry = os.getenv("AUTOPILOT_DRY_RUN", "false").lower() == "true"

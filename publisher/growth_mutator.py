@@ -664,7 +664,12 @@ def run_growth_mutation_cycle(
                         max_variants = len(titles) if fmt == "shorts" else min(len(titles), len(thumbs))
                         needs_swap = False
                         reason = ""
-                        if fmt == "shorts" and avg_view_pct > 0 and avg_view_pct < SHORTS_RETENTION_THRESHOLD:
+                        if (
+                            fmt == "shorts"
+                            and views < TITLE_RESCUE_MAX_VIEWS
+                            and avg_view_pct > 0
+                            and avg_view_pct < SHORTS_RETENTION_THRESHOLD
+                        ):
                             needs_swap = True
                             reason = f"Shorts avg_view_pct={avg_view_pct:.1f}% < {SHORTS_RETENTION_THRESHOLD}%"
                         elif fmt == "longform" and ctr > 0 and ctr < LONGFORM_CTR_THRESHOLD:
