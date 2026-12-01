@@ -594,11 +594,23 @@ def run_growth_mutation_cycle(
                     if is_public_live and _should_trigger_18h_title_rescue(vid, age_hours, views, titles, hours_since_mut):
                         next_var = cur_var + 1
                         new_title = titles[next_var]
-                        reason = (
-                            f"18h Title Rescue: age={age_hours:.1f}h >= "
-                            f"{TITLE_RESCUE_MIN_AGE_HOURS * (cur_var + 1):.0f}h & "
-                            f"views={views} < {TITLE_RESCUE_MAX_VIEWS}"
+                        is_fast_rescue = (
+                            cur_var == 0
+                            and age_hours >= FAST_RESCUE_MIN_AGE_HOURS
+                            and views < FAST_RESCUE_MAX_VIEWS
                         )
+                        if is_fast_rescue:
+                            reason = (
+                                f"Fast 24h Title Rescue: age={age_hours:.1f}h >= "
+                                f"{FAST_RESCUE_MIN_AGE_HOURS:.0f}h & "
+                                f"views={views} < {FAST_RESCUE_MAX_VIEWS}"
+                            )
+                        else:
+                            reason = (
+                                f"Standard Title Rescue: age={age_hours:.1f}h >= "
+                                f"{TITLE_RESCUE_MIN_AGE_HOURS * (cur_var + 1):.0f}h & "
+                                f"views={views} < {TITLE_RESCUE_MAX_VIEWS}"
+                            )
                         thumb_path = ""
                         temp_regen_dir: Optional[Path] = None
                         if vid.get("format") == "longform" and next_var < len(thumbs):

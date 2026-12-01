@@ -242,6 +242,58 @@ def build_youtube_service(token_path: Path):
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
+def post_deferred_first_comments(youtube, state_db: StateDB, limit: int = 12) -> int:
+    """Post debate-starting first comments on public videos whose comment was deferred while scheduled/private."""
+    posted = 0
+    now_utc = datetime.now(timezone.utc)
+    for vid in state_db.get_all_videos()[:limit]:
+        yt_id = vid.get("youtube_id")
+        if not yt_id or state_db.get_meta(f"first_comment_posted_{yt_id}") == "true":
+            continue
+        publish_at_str = str(vid.get("publish_at") or "").strip()
+        if publish_at_str:
+            try:
+                pub_dt = datetime.fromisoformat(publish_at_str.replace("Z", "+00:00"))
+                if pub_dt.tzinfo is None:
+                    pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                if pub_dt > now_utc:
+                    continue
+            except ValueError:
+                logger.debug("Invalid publish_at timestamp for %s: %s", yt_id, publish_at_str)
+        try:
+            seo_info = json.loads(vid.get("seo_json", "{}"))
+            pinned_txt = str(seo_info.get("pinned_comment", "")).strip()
+            if not pinned_txt and vid.get("topic_id"):
+                with state_db._connect() as conn:
+                    trow = conn.execute(
+                        "SELECT payload_json FROM topics WHERE topic_id = ?",
+                        (vid["topic_id"],),
+                    ).fetchone()
+                if trow:
+                    tpayload = json.loads(trow["payload_json"])
+                    pinned_txt = str((tpayload.get("debate_hook") or {}).get("pinned", "")).strip()
+            if not pinned_txt:
+                pinned_txt = (
+                    "Honest question: did those numbers match what you expected? "
+                    "Drop your take below and tell us which hidden system we should break down next."
+                )
+            youtube.commentThreads().insert(
+                part="snippet",
+                body={
+                    "snippet": {
+                        "videoId": yt_id,
+                        "topLevelComment": {"snippet": {"textOriginal": pinned_txt}},
+                    }
+                },
+            ).execute()
+            state_db.set_meta(f"first_comment_posted_{yt_id}", "true")
+            posted += 1
+            logger.info("Posted deferred discussion-starter first comment on public video %s", yt_id)
+        except Exception as exc:
+            logger.debug("First comment check skipped for %s (%s)", yt_id, type(exc).__name__)
+    return posted
+
+
 def sync_channel_branding(youtube, state_db: StateDB, force: bool = False) -> Dict[str, Any]:
     """Automatically push Banner (2560x1440), Watermark (150x150), Bio, Keywords & Country via YouTube Data API v3."""
     from googleapiclient.http import MediaFileUpload
@@ -251,7 +303,11 @@ def sync_channel_branding(youtube, state_db: StateDB, force: bool = False) -> Di
         "banner_uploaded": False,
         "watermark_uploaded": False,
         "metadata_updated": False,
+        "first_comments_posted": 0,
     }
+    # Always backfill deferred first comments on newly public videos even when branding is already synced.
+    result["first_comments_posted"] = post_deferred_first_comments(youtube, state_db)
+
     if not force and state_db.get_meta("channel_branding_synced") == "v4":
         return result
 
@@ -389,42 +445,6 @@ def sync_channel_branding(youtube, state_db: StateDB, force: bool = False) -> Di
                 )
             except Exception as exc:
                 logger.warning("Video localization update skipped for %s (%s)", yt_id, exc)
-
-        # 5. Ensure top-level discussion-starter comment is posted once a video is Public
-        for vid in state_db.get_all_videos()[:5]:
-            yt_id = vid.get("youtube_id")
-            if not yt_id or state_db.get_meta(f"first_comment_posted_{yt_id}") == "true":
-                continue
-            try:
-                seo_info = json.loads(vid.get("seo_json", "{}"))
-                pinned_txt = str(seo_info.get("pinned_comment", "")).strip()
-                if not pinned_txt and vid.get("topic_id"):
-                    with state_db._connect() as conn:
-                        trow = conn.execute(
-                            "SELECT payload_json FROM topics WHERE topic_id = ?",
-                            (vid["topic_id"],),
-                        ).fetchone()
-                    if trow:
-                        tpayload = json.loads(trow["payload_json"])
-                        pinned_txt = str((tpayload.get("debate_hook") or {}).get("pinned", "")).strip()
-                if not pinned_txt:
-                    pinned_txt = (
-                        "Honest question: did those numbers match what you expected? "
-                        "Drop your take below and tell us which hidden system we should break down next."
-                    )
-                youtube.commentThreads().insert(
-                    part="snippet",
-                    body={
-                        "snippet": {
-                            "videoId": yt_id,
-                            "topLevelComment": {"snippet": {"textOriginal": pinned_txt}},
-                        }
-                    },
-                ).execute()
-                state_db.set_meta(f"first_comment_posted_{yt_id}", "true")
-                logger.info("Posted discussion-starter first comment on public video %s", yt_id)
-            except Exception as exc:
-                logger.debug("First comment check skipped for %s (%s)", yt_id, type(exc).__name__)
 
         if result["metadata_updated"]:
             state_db.set_meta("channel_branding_synced", "v4")

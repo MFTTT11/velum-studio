@@ -577,7 +577,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "At two hundred and twenty one meters deep, bottom water pushes with twenty two atmospheres of force.",
         "So the concrete base is two hundred meters thick while the top crest is just fourteen meters wide.",
         "Curving the wall turns lethal outward push into pure sideways squeeze into solid canyon granite.",
-        "The harder the water pushes, the tighter the arch locks into rock, proving why",
+        "The harder the water pushes, the tighter the arch locks into rock — just",
     ],
     "bulletproof-glass-polycarbonate-layers": [
         "Bulletproof glass is not harder than steel — it actually stops bullets by shattering on purpose.",
