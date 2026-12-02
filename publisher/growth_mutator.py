@@ -782,15 +782,17 @@ def run_growth_mutation_cycle(
         pillar_buckets: Dict[str, List[float]] = {}
         engine_buckets: Dict[str, List[Dict[str, float]]] = {}
         try:
-            from engine.idea_engine import V7_SIGNATURE_PRIORITY_IDS
+            from engine.idea_engine import V10_CINEMA_PRIORITY_IDS, V7_SIGNATURE_PRIORITY_IDS
+            v10_sig_set = set(V10_CINEMA_PRIORITY_IDS)
             v7_sig_set = set(V7_SIGNATURE_PRIORITY_IDS)
         except Exception:
+            v10_sig_set = set()
             v7_sig_set = set()
 
         with state_db._connect() as conn:
             for v in videos:
                 row = conn.execute(
-                    "SELECT pillar, payload_json FROM topics WHERE topic_id = ?", (v["topic_id"],)
+                    "SELECT pillar, format_signature, payload_json FROM topics WHERE topic_id = ?", (v["topic_id"],)
                 ).fetchone()
                 if not row:
                     continue
@@ -803,14 +805,19 @@ def run_growth_mutation_cycle(
                 if views_i > 0 or vph > 0:
                     tid = str(v.get("topic_id", ""))
                     created_ts = str(v.get("created_at", ""))
-                    is_v7_mech = tid in v7_sig_set
-                    if not is_v7_mech and row["payload_json"]:
+                    fmt_sig = str(row["format_signature"] or "")
+                    is_v10_cinema = tid in v10_sig_set or fmt_sig == "v10_fullscreen_cinema"
+                    is_v7_mech = (not is_v10_cinema) and (tid in v7_sig_set)
+                    if not is_v10_cinema and not is_v7_mech and row["payload_json"]:
                         try:
                             p_obj = json.loads(row["payload_json"])
-                            is_v7_mech = bool(p_obj.get("v7_mechanism"))
+                            is_v10_cinema = str(p_obj.get("format_signature", "")) == "v10_fullscreen_cinema"
+                            is_v7_mech = (not is_v10_cinema) and bool(p_obj.get("v7_mechanism"))
                         except Exception:
                             is_v7_mech = False
-                    if is_v7_mech:
+                    if is_v10_cinema:
+                        eng_tier = "v10_fullscreen_cinema"
+                    elif is_v7_mech:
                         eng_tier = "v7_physical_mechanism"
                     elif created_ts >= "2026-11-24T18:35:00":
                         eng_tier = "v6_abstract_schematic"

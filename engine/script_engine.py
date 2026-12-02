@@ -619,6 +619,87 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Gravity triggers an airtight siphon, pulling the bowl empty until air breaks suction.",
         "Refill water immediately resets the seal, explaining how",
     ],
+    # ===================== VELUM V10 PRIMAL VIRAL FULL-SCREEN CINEMA SCRIPTS =====================
+    "pilots-never-eat-same-meal": [
+        "Airline pilots sitting inches apart are strictly forbidden from eating the same meal.",
+        "Why airline pilots never eat the same meal comes down to one terrifying mid-air disaster.",
+        "In nineteen eighty two, spoiled flight food poisoned ten crew members over the Atlantic.",
+        "At thirty six thousand feet, if both pilots collapse together, nobody lands the plane.",
+        "So captains and co-pilots eat totally separate menus and avoid risky seafood before flying.",
+        "Subscribe for wild real rules daily, because one bad tray explains why",
+    ],
+    "antimatter-62-trillion-one-gram": [
+        "Forget diamonds and gold — the most expensive substance on Earth costs sixty two trillion dollars a gram.",
+        "It is called antimatter, and physicists build it literally one microscopic atom at a time.",
+        "Every particle collider in human history combined has created less than twenty nanograms total.",
+        "Just one single gram touching regular matter would unleash a forty three kiloton explosion.",
+        "That single pinch could power a rocket straight to Mars — or erase an entire city.",
+        "Subscribe for daily reality shocks, because nothing costs more than",
+    ],
+    "space-without-helmet-15-seconds": [
+        "Movies lied — you do not explode or freeze instantly in outer space without a helmet.",
+        "What happens to your body in space without a helmet is far stranger according to NASA.",
+        "With zero air pressure, saliva on your tongue boils immediately at normal body heat.",
+        "Your skin stretches to double size, yet stays tough enough to keep your blood inside.",
+        "In just fifteen seconds, vacuum rips oxygen straight out of your lungs and you black out.",
+        "Subscribe for real physics daily, because ninety seconds is all you survive before",
+    ],
+    "airplane-seats-misaligned-windows": [
+        "Ever pay extra for a window seat and stare straight at a blank plastic wall?",
+        "Why airplane windows dont line up with seats has nothing to do with bad engineering.",
+        "Boeing and Airbus cut fixed window spacing into the metal fuselage decades ago for wider rows.",
+        "Inside the cabin, every seat bolts onto hidden sliding floor tracks like train rails.",
+        "Airlines slide seats tighter from thirty five inches to twenty eight to pack twenty four extra tickets.",
+        "Subscribe for hidden everyday tricks, because greedy floor rails explain",
+    ],
+    "all-humans-sugar-cube-density": [
+        "Squeeze out empty atomic space, and all eight billion humans fit inside one single sugar cube.",
+        "How all humans fit inside one sugar cube starts with ninety nine point nine nine percent emptiness.",
+        "If an atom's nucleus were a marble on a football field, its electrons would orbit top seats.",
+        "You only feel solid because invisible electric fields push back before atoms ever touch.",
+        "Crush that empty space away, and humanity becomes one tiny cube weighing four hundred million tons.",
+        "Subscribe for wild scale facts daily, because reality is emptier than you think when you",
+    ],
+    "deepest-hole-mariana-everest-scale": [
+        "Drop Mount Everest into the deepest ocean trench, and its peak completely disappears underwater.",
+        "To picture Mount Everest inside Mariana Trench depth, imagine pitch black crushing water.",
+        "Everest towers eight thousand eight hundred meters high, yet Challenger Deep drops nearly eleven thousand.",
+        "That leaves over two full kilometers of freezing dark ocean still sitting above the summit.",
+        "Down there, water slams every square inch with over one thousand atmospheres of deadly pressure.",
+        "Subscribe for extreme scale daily, because Earth's tallest mountain looks tiny when you",
+    ],
+    "highway-cat-eyes-secret-colors": [
+        "If the glowing reflectors on a highway ever flash bright red ahead, stop your car immediately.",
+        "The secret meaning of highway road reflector colors can literally save your life at night.",
+        "White markers trace your lane, and yellow warns you where oncoming traffic begins.",
+        "Spot a bright blue reflector in the road? That pinpoints a hidden fire hydrant for firefighters.",
+        "And glowing red means you entered a highway ramp backwards straight into oncoming cars.",
+        "Subscribe for life saving secrets daily, because zero electricity powers them, yet",
+    ],
+    "amazon-money-per-second-scale": [
+        "In the twenty seconds you watch this video, Amazon just made four hundred thousand dollars.",
+        "How much money Amazon makes every second breaks human intuition — twenty thousand dollars nonstop.",
+        "Every single day, over one point seven billion dollars flows across its global logistics machine.",
+        "Its giant robotic warehouses ship more than one hundred eighty cardboard boxes every single second.",
+        "Yet the wildest plot twist? Most of Amazon's real profit comes from cloud servers, not packages.",
+        "Subscribe for wild money scale daily, because by the time this loops",
+    ],
+    "lightning-5x-hotter-than-sun": [
+        "A single bolt of lightning flashes five times hotter than the blazing surface of the Sun.",
+        "How lightning gets hotter than the surface of the Sun happens in thirty millionths of a second.",
+        "While the Sun burns at five thousand five hundred degrees, lightning superheats air to thirty thousand.",
+        "Even crazier, that blinding plasma channel is barely two centimeters wide — thinner than your thumb.",
+        "That instant explosion blasts air outward faster than sound, creating the shockwave we call thunder.",
+        "Subscribe for wild science daily, because over eight million times a day",
+    ],
+    "deadliest-depth-free-dive-limit": [
+        "Dive two hundred meters on one breath, and ocean pressure crushes your lungs down to fist size.",
+        "How deep can a human freedive under lung compression reveals an ancient survival reflex.",
+        "At two hundred fourteen meters, twenty one atmospheres of seawater squeeze chest air to one twentieth.",
+        "Your heart automatically plunges to twenty beats per minute like a diving whale conserving oxygen.",
+        "Blood floods into chest vessels to stiffen your ribcage so the ocean cannot collapse it.",
+        "Subscribe for wild human limits daily, because your body still remembers the ocean when you",
+    ],
 }
 
 
@@ -1791,6 +1872,51 @@ class ScriptEngine:
             b["accent_word"] = acc_word
             b["source_credit"] = source_credit
 
+    def _enrich_v10_cinema_beats(
+        self, normalized_beats: List[Dict[str, Any]], topic: Dict[str, Any]
+    ) -> None:
+        """VELUM V10 Full-Screen Broadcast Cinema: 100% real moving HD video + floating Apple/Vox glass pills."""
+        raw_queries = [str(q).strip() for q in topic.get("visual_queries", []) if str(q).strip()]
+        primary_kw = str(topic.get("primary_keyword", "science technology documentary")).strip()
+        if not raw_queries:
+            raw_queries = [primary_kw]
+        facts = list(topic.get("key_facts", []))
+        pillar = str(topic.get("pillar", "science_anomalies"))
+        accent = {
+            "money_scale": "amber",
+            "hidden_tech": "cyan",
+            "science_anomalies": "coral",
+            "mind_glitches": "mint",
+        }.get(pillar, "amber")
+        motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"]
+        n_total = len(normalized_beats)
+
+        # Pick 3 punchy numeric stat pills on beats 1, 2, 4 (leaving Beat 0 for Frame-0 Hook & Beat 5 for climax loop)
+        stat_beats = {1: 0, 2: 1, 4: min(2, max(0, len(facts) - 1))}
+        for idx, b in enumerate(normalized_beats):
+            b["visual_type"] = "photo_grade"
+            b["visual_query"] = raw_queries[idx % len(raw_queries)]
+            b["topic_visual_queries"] = raw_queries
+            b["camera_motion"] = motions[idx % len(motions)]
+            b["v10_accent"] = accent
+            b["is_twist_beat"] = n_total >= 5 and idx == (n_total - 2)
+            if idx == 0 or b["is_twist_beat"]:
+                b["sfx"] = "sub_boom"
+            elif idx % 2 == 1:
+                b["sfx"] = "whoosh"
+            else:
+                b["sfx"] = "tick"
+
+            if idx in stat_beats and facts:
+                f_obj = facts[stat_beats[idx] % len(facts)]
+                b["v10_show_stat"] = True
+                b["v10_stat_metric"] = str(f_obj.get("value", "")).strip()
+                b["v10_stat_label"] = str(f_obj.get("label", "")).strip()
+            else:
+                b["v10_show_stat"] = False
+                b["v10_stat_metric"] = ""
+                b["v10_stat_label"] = ""
+
     def generate_script(self, topic: Dict[str, Any], fmt: str = "shorts") -> Dict[str, Any]:
         """Generate a validated scene-by-scene script for 'shorts' (9:16) or 'longform' (16:9)."""
         beats: Optional[List[Dict[str, Any]]] = None
@@ -1866,12 +1992,13 @@ class ScriptEngine:
             vseo_ok = self._verify_vseo_first_15s(normalized_beats, topic["primary_keyword"])
 
         if fmt == "shorts":
-            self._enrich_v6_schematic_beats(normalized_beats, topic)
+            self._enrich_v10_cinema_beats(normalized_beats, topic)
 
         full_narration = " ".join(b["narration"] for b in normalized_beats)
         script_payload = {
             "format": fmt,
-            "v6_schematic_mode": fmt == "shorts",
+            "v10_cinema_mode": fmt == "shorts",
+            "v6_schematic_mode": False,
             "episode_num": int(topic.get("episode_num", 9)),
             "topic_id": topic["topic_id"],
             "pillar": topic["pillar"],

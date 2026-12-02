@@ -414,12 +414,14 @@ def _synthesize_shorts_per_beat(
     base_rate: str,
     voice_dir: Path,
     lang: str,
+    sub_cut_cinema: bool = False,
 ) -> Tuple[Path, float, List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """V9 Per-Beat TTS: 100% exact chapter boundaries + true 220ms twist silence + zero-typo captions!"""
+    """V9/V10 Per-Beat TTS: exact beat boundaries + 180ms twist silence + optional 1.7s V10 cinema sub-cuts!"""
     pcm_chunks: List[np.ndarray] = []
     timed_beats: List[Dict[str, Any]] = []
     all_words: List[Dict[str, Any]] = []
     cursor_sec = 0.0
+    motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"]
 
     # Parse base rate percentage (e.g. "+18%") for natural dynamic cadence per chapter
     m_rate = re.search(r"([+-]?\d+)", base_rate)
@@ -485,21 +487,50 @@ def _synthesize_shorts_per_beat(
         )
         all_words.extend(beat_words)
 
-        entry = dict(beat)
-        entry["index"] = len(timed_beats) + 1
-        entry["start"] = round(beat_start, 3)
-        entry["end"] = round(beat_end, 3)
-        entry["duration"] = round(actual_dur, 3)
-        entry["hud_progress"] = round((idx + 1) / max(n_beats, 1), 3)
-        timed_beats.append(entry)
+        # VELUM V10 Rapid Cinema Rhythm: split any spoken beat >2.35s into rapid ~1.7-2.0s visual sub-cuts!
+        if sub_cut_cinema and actual_dur > 2.35:
+            pieces = 3 if actual_dur > 4.65 else 2
+            step = actual_dur / pieces
+            q_pool = [
+                str(q).strip()
+                for q in (beat.get("topic_visual_queries") or [])
+                if str(q).strip()
+            ]
+            for p in range(pieces):
+                sub_s = round(beat_start + p * step, 3)
+                sub_e = round(beat_end if p == pieces - 1 else beat_start + (p + 1) * step, 3)
+                entry = dict(beat)
+                entry["index"] = len(timed_beats) + 1
+                entry["start"] = sub_s
+                entry["end"] = sub_e
+                entry["duration"] = round(sub_e - sub_s, 3)
+                if p > 0:
+                    if q_pool:
+                        entry["visual_query"] = q_pool[(idx + p * 3) % len(q_pool)]
+                    entry["camera_motion"] = motions[(len(timed_beats) + p) % len(motions)]
+                    entry["sfx"] = "whoosh"
+                    entry["is_twist_beat"] = False
+                    entry["v10_show_stat"] = False
+                timed_beats.append(entry)
+        else:
+            entry = dict(beat)
+            entry["index"] = len(timed_beats) + 1
+            entry["start"] = round(beat_start, 3)
+            entry["end"] = round(beat_end, 3)
+            entry["duration"] = round(actual_dur, 3)
+            timed_beats.append(entry)
 
     clean_wav = voice_dir / "narration_clean.wav"
     combined = np.concatenate(pcm_chunks, axis=0) if pcm_chunks else np.zeros((48000, 2), dtype=np.int16)
     total_dur = _write_pcm_stereo_48k(clean_wav, combined)
     if timed_beats:
         timed_beats[-1]["end"] = total_dur
+        n_vis = len(timed_beats)
+        for i, tb in enumerate(timed_beats):
+            tb["hud_progress"] = round((i + 1) / max(n_vis, 1), 3)
     logger.info(
-        "V9 Per-Beat TTS complete: %d beats | %.2fs total | %d ground-truth synced words (0 drift, 220ms twist pause)",
+        "%s Per-Beat TTS complete: %d visual cuts | %.2fs total | %d ground-truth synced words (0 drift, 180ms twist pause)",
+        "V10 Cinema" if sub_cut_cinema else "V9",
         len(timed_beats),
         total_dur,
         len(all_words),
@@ -516,24 +547,31 @@ def synthesize_voice_and_align(
     """Generate Edge-TTS voiceover, strip silence, extract exact word timings, and align beats."""
     brand = load_brand_config()
     fmt = script.get("format", "shorts")
+    is_v10 = bool(script.get("v10_cinema_mode"))
     is_v6 = bool(script.get("v6_schematic_mode"))
-    # VELUM V9.3: AndrewMultilingualNeural at high-retention +22% Shorts cadence (~20-22s target -> 75%+ APV!)
-    if lang == "en" and is_v6:
+    is_per_beat_mode = is_v10 or is_v6
+    # VELUM V9.3/V10: AndrewMultilingualNeural at high-retention +22% Shorts cadence (~21-24s target -> 80%+ APV!)
+    if lang == "en" and is_per_beat_mode:
         voice = "en-US-AndrewMultilingualNeural"
     else:
         voice = brand.get("voices", {}).get(lang, "en-US-BrianMultilingualNeural")
-    effective_rate = speech_rate or ("+22%" if is_v6 else ("+20%" if fmt == "shorts" else "+10%"))
+    effective_rate = speech_rate or ("+22%" if is_per_beat_mode else ("+20%" if fmt == "shorts" else "+10%"))
 
     voice_dir = work_dir / "voice"
     voice_dir.mkdir(parents=True, exist_ok=True)
     raw_mp3 = voice_dir / "narration_raw.mp3"
     clean_wav = voice_dir / "narration_clean.wav"
 
-    # V9 Shorts Per-Beat Synthesis: 100% sample-exact chapter timing + real 220ms twist pause + zero caption typos!
-    if is_v6 and fmt == "shorts" and len(script.get("beats", [])) >= 2:
-        logger.info("Synthesizing V9 Per-Beat Edge-TTS voiceover (%s, base_rate=%s)...", voice, effective_rate)
+    # V9/V10 Shorts Per-Beat Synthesis: sample-exact beat timing + 180ms twist pause + 1.7s V10 cinema sub-cuts!
+    if is_per_beat_mode and fmt == "shorts" and len(script.get("beats", [])) >= 2:
+        logger.info(
+            "Synthesizing %s Per-Beat Edge-TTS voiceover (%s, base_rate=%s)...",
+            "V10 Cinema" if is_v10 else "V9",
+            voice,
+            effective_rate,
+        )
         clean_wav, clean_dur, words, timed_beats = _synthesize_shorts_per_beat(
-            script["beats"], voice, effective_rate, voice_dir, lang
+            script["beats"], voice, effective_rate, voice_dir, lang, sub_cut_cinema=is_v10
         )
         raw_dur = clean_dur
     else:

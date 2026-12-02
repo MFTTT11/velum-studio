@@ -36,6 +36,7 @@ from engine.schematic_engine import (
     render_v6_stream_frame_bgr,
 )
 from engine.sfx_music_engine import SAMPLE_RATE, generate_audio_pack
+from engine.v10_cinema import render_v10_cinema_overlay
 
 logger = get_logger("video_composer")
 
@@ -606,11 +607,17 @@ def compose_cinematic_video(
     )
 
     # 1. Generate royalty-free SFX & duration-matched tension underscore (+ V8 X-Ray Scan & Twist Silence Shock)
+    is_v10 = bool(script.get("v10_cinema_mode"))
+    is_v6 = bool(script.get("v6_schematic_mode"))
     sfx_assets = generate_audio_pack(work_dir, total_dur)
     twist_drop_sec: Optional[float] = None
-    if bool(script.get("v6_schematic_mode")) and len(timed_beats) >= 2:
+    if is_v6 and len(timed_beats) >= 2:
         timed_beats[1]["sfx"] = "xray_scan"
-    if len(timed_beats) >= 5:
+    twist_beat = next((b for b in timed_beats if b.get("is_twist_beat")), None)
+    if twist_beat is not None:
+        twist_drop_sec = float(twist_beat.get("start", 0.0))
+        twist_beat["sfx"] = "sub_boom"
+    elif len(timed_beats) >= 5:
         twist_drop_sec = float(timed_beats[-2].get("start", 0.0))
         timed_beats[-2]["sfx"] = "sub_boom"
     sfx_stem = _build_sfx_stem(
@@ -626,12 +633,11 @@ def compose_cinematic_video(
         twist_drop_sec=twist_drop_sec,
     )
 
-    is_v6 = bool(script.get("v6_schematic_mode"))
     ep_num = int(script.get("episode_num", 9))
 
-    # 2. Generate Whisper-synced editorial V6 or kinetic ASS subtitle file
+    # 2. Generate ground-truth synced 3-word popping editorial ASS subtitle file
     ass_path = build_kinetic_ass_subtitles(
-        words, work_dir / "kinetic_captions.ass", size, editorial_v6=is_v6
+        words, work_dir / "kinetic_captions.ass", size, editorial_v6=(is_v6 or is_v10)
     )
 
     # 3. Prefetch & resolve lightweight beat asset descriptors (frames load 1 beat at a time to prevent OOM)
@@ -911,21 +917,36 @@ def compose_cinematic_video(
                 if abs((t_sec + 1.0 / fps) - next_start) < (1.2 / fps):
                     prev_beat_last_frame = frame_bgr.copy()
 
-            # Refresh live HUD at 15fps (every 4 frames) + always on frame 0 and beat switches
+            # Refresh live overlay at 15fps (every 4 frames) + always on frame 0 and beat switches
             if frame_idx % 4 == 0 or local_frame == 0 or cached_hud_blend is None:
-                in_hook = t_sec <= hook_window
-                hud_pil = render_hud_overlay(
-                    size=size,
-                    global_progress=global_prog,
-                    hud_tag=beat["hud_tag"],
-                    hud_metric=beat["hud_metric"],
-                    hud_delta=beat["hud_delta"],
-                    time_sec=t_sec,
-                    shock_hook_text=hook_text if in_hook else None,
-                    shock_hook_sub=hook_sub if in_hook else None,
-                    shock_progress=(t_sec / hook_window) if in_hook else -1.0,
-                    total_duration=total_dur,
-                )
+                if is_v10:
+                    hud_pil = render_v10_cinema_overlay(
+                        size=size,
+                        global_progress=global_prog,
+                        time_sec=t_sec,
+                        total_duration=total_dur,
+                        hook_title=hook_text,
+                        hook_sub=hook_sub,
+                        stat_metric=str(beat.get("v10_stat_metric", "")),
+                        stat_label=str(beat.get("v10_stat_label", "")),
+                        beat_local_t=local_t,
+                        show_stat_pill=bool(beat.get("v10_show_stat", False)),
+                        accent_name=str(beat.get("v10_accent", "amber")),
+                    )
+                else:
+                    in_hook = t_sec <= hook_window
+                    hud_pil = render_hud_overlay(
+                        size=size,
+                        global_progress=global_prog,
+                        hud_tag=beat["hud_tag"],
+                        hud_metric=beat["hud_metric"],
+                        hud_delta=beat["hud_delta"],
+                        time_sec=t_sec,
+                        shock_hook_text=hook_text if in_hook else None,
+                        shock_hook_sub=hook_sub if in_hook else None,
+                        shock_progress=(t_sec / hook_window) if in_hook else -1.0,
+                        total_duration=total_dur,
+                    )
                 cached_hud_blend = _prepare_hud_blend_cache(np.asarray(hud_pil, dtype=np.uint8))
 
             composited = _apply_hud_blend_fast(frame_bgr, *cached_hud_blend)

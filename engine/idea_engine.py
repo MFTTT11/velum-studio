@@ -1696,6 +1696,381 @@ CURATED_BLUEPRINTS: List[Dict[str, Any]] = [
         ],
         "visual_queries": ["modern bathroom plumbing pipe architecture"],
     },
+    # ===================== VELUM V10 PRIMAL VIRAL FULL-SCREEN CINEMA SLATE =====================
+    {
+        "topic_id": "pilots-never-eat-same-meal",
+        "pillar": "hidden_tech",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "why airline pilots never eat the same meal",
+        "title_variants": [
+            "Why Airline Pilots Are Forbidden From Eating the Same Meal",
+            "The Secret Cockpit Rule Every Commercial Pilot Must Obey",
+            "Why Two Pilots Sitting Inches Apart Eat Completely Different Food",
+        ],
+        "thumbnail_hooks": [["PILOTS NEVER", "EAT SAME MEAL"], ["SECRET", "COCKPIT RULE"], ["36,000 FT", "FOOD BAN"]],
+        "shock_hook_stat": "PILOTS NEVER EAT SAME MEAL",
+        "hook_subtext": "REAL AVIATION SURVIVAL RULE",
+        "debate_hook": {
+            "question": "WOULD YOU TRUST AN AUTOPILOT TO LAND IF BOTH PILOTS GOT SICK?",
+            "option_a": "TRUST AUTOPILOT",
+            "option_b": "TERRIFYING",
+            "pinned": "In 1982, spoiled airline food poisoned 10 crew members on one transatlantic flight — since then, captains and co-pilots eat completely separate meals so food poisoning can never incapacitate both pilots. Did you know this?",
+        },
+        "wiki_entity": "Airline_meal",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "COCKPIT RULE", "value": "2 DIFFERENT MEALS", "numeric": 2, "unit": "MEALS"},
+            {"label": "1982 INCIDENT", "value": "10 CREW POISONED", "numeric": 10, "unit": "CREW"},
+            {"label": "CRUISE ALTITUDE", "value": "36,000 FEET", "numeric": 36000, "unit": "FT"},
+            {"label": "FAILSAFE", "value": "1 PILOT HEALTHY", "numeric": 1, "unit": "PILOT"},
+        ],
+        "visual_queries": [
+            "airplane cockpit pilots flying clouds",
+            "commercial airplane taking off runway sunset",
+            "airline meal tray food cabin",
+            "passenger jet flying high altitude sky",
+            "pilot hand aircraft controls cockpit instruments",
+            "commercial airplane landing runway night lights",
+        ],
+    },
+    {
+        "topic_id": "antimatter-62-trillion-one-gram",
+        "pillar": "money_scale",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "most expensive substance on earth antimatter",
+        "title_variants": [
+            "The Substance That Costs $62 Trillion for One Single Gram",
+            "Why One Gram of Antimatter Costs More Than Earth's Economy",
+            "Inside the $62 Trillion Material Scientists Make Atom by Atom",
+        ],
+        "thumbnail_hooks": [["$62 TRILLION", "ONE GRAM"], ["MOST EXPENSIVE", "ON EARTH"], ["ATOM BY", "ATOM"]],
+        "shock_hook_stat": "1 GRAM = $62 TRILLION",
+        "hook_subtext": "MOST EXPENSIVE MATERIAL ON EARTH",
+        "debate_hook": {
+            "question": "IF HUMANITY EVER HARVESTED 1 GRAM OF ANTIMATTER, WOULD IT POWER MARS OR DESTROY US?",
+            "option_a": "POWER MARS",
+            "option_b": "TOO DANGEROUS",
+            "pinned": "Gold costs ~$85 per gram. Antimatter costs an estimated $62.5 trillion per gram — and all particle colliders on Earth have produced less than 20 nanograms in history. Worth the chase?",
+        },
+        "wiki_entity": "Antimatter",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "ANTIMATTER COST", "value": "$62.5 TRILLION", "numeric": 62.5, "unit": "T USD"},
+            {"label": "GOLD PER GRAM", "value": "$85 PER GRAM", "numeric": 85, "unit": "USD"},
+            {"label": "TOTAL EVER MADE", "value": "20 NANOGRAMS", "numeric": 20, "unit": "NG"},
+            {"label": "ENERGY BLAST", "value": "43 KILOTONS", "numeric": 43, "unit": "KT"},
+        ],
+        "visual_queries": [
+            "particle accelerator physics laboratory glowing",
+            "gold bullion bars gleaming dark vault",
+            "nuclear energy plasma light physics",
+            "outer space galaxy nebula stars",
+            "futuristic science laboratory laser beam",
+            "rocket launch fire night sky",
+        ],
+    },
+    {
+        "topic_id": "space-without-helmet-15-seconds",
+        "pillar": "science_anomalies",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "what happens to your body in space without a helmet",
+        "title_variants": [
+            "What Really Happens to Your Body After 15 Seconds in Space",
+            "You Don't Explode in Space — What Actually Happens Is Wilder",
+            "15 Seconds Without a Spacesuit: The Real NASA Physics",
+        ],
+        "thumbnail_hooks": [["15 SECONDS", "IN SPACE"], ["YOU DON'T", "EXPLODE"], ["REAL NASA", "VACUUM"]],
+        "shock_hook_stat": "15 SECONDS IN SPACE",
+        "hook_subtext": "NO — YOU DON'T EXPLODE",
+        "debate_hook": {
+            "question": "DID MOVIES CONVINCE YOU THAT HUMANS EXPLODE OR FREEZE INSTANTLY IN SPACE?",
+            "option_a": "BELIEVED MOVIES",
+            "option_b": "KNEW THE REALITY",
+            "pinned": "Movies got space totally wrong: skin is elastic enough to stop you from exploding, and vacuum acts like a thermos so you don't freeze instantly — you actually black out in 15 seconds as oxygen pulls out of your blood!",
+        },
+        "wiki_entity": "Effect_of_spaceflight_on_the_human_body",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "CONSCIOUSNESS", "value": "15 SECONDS", "numeric": 15, "unit": "SEC"},
+            {"label": "BODY SWELLING", "value": "2X SIZE MAX", "numeric": 2, "unit": "X"},
+            {"label": "SALIVA BOILS", "value": "AT 37°C", "numeric": 37, "unit": "C"},
+            {"label": "SURVIVAL WINDOW", "value": "90 SECONDS", "numeric": 90, "unit": "SEC"},
+        ],
+        "visual_queries": [
+            "astronaut floating outer space earth",
+            "earth horizon view from space orbit",
+            "boiling water bubbles macro slow motion",
+            "space station solar panels dark void",
+            "human eye closeup reflection dark",
+            "stars deep space universe galaxy",
+        ],
+    },
+    {
+        "topic_id": "airplane-seats-misaligned-windows",
+        "pillar": "hidden_tech",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "why airplane windows dont line up with seats",
+        "title_variants": [
+            "Why Your Airplane Window Never Lines Up With Your Seat",
+            "The Greedy Reason Airplane Seats Miss the Window",
+            "Why You Got Stuck With a Wall Instead of an Airplane Window",
+        ],
+        "thumbnail_hooks": [["NO WINDOW", "SEAT TRAP"], ["AIRLINE SEAT", "SECRET"], ["MISALIGNED", "WINDOWS"]],
+        "shock_hook_stat": "WHY WINDOWS MISS SEATS",
+        "hook_subtext": "THE HIDDEN AIRLINE SEAT TRACK",
+        "debate_hook": {
+            "question": "EVER PAID FOR A WINDOW SEAT AND GOT A BLANK PLASTIC WALL?",
+            "option_a": "HAPPENED TO ME",
+            "option_b": "ALWAYS AISLE",
+            "pinned": "Boeing and Airbus cut fixed window spacing into the fuselage decades ago, but airlines slide seats onto adjustable floor rails to cram in extra rows — shrinking legroom and pushing seats straight off the windows!",
+        },
+        "wiki_entity": "Airline_seat",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 9, "search_demand": 10},
+        "key_facts": [
+            {"label": "1970S PITCH", "value": "35 INCHES", "numeric": 35, "unit": "IN"},
+            {"label": "MODERN PITCH", "value": "28 INCHES", "numeric": 28, "unit": "IN"},
+            {"label": "FLOOR SYSTEM", "value": "SLIDING RAILS", "numeric": 1, "unit": "RAIL"},
+            {"label": "EXTRA SEATS", "value": "+24 PASSENGERS", "numeric": 24, "unit": "SEATS"},
+        ],
+        "visual_queries": [
+            "airplane passenger window clouds view",
+            "airplane cabin seats aisle interior",
+            "aircraft factory fuselage manufacturing metal",
+            "airport terminal passengers boarding plane",
+            "commercial jet wing flying above clouds",
+            "busy international airport runway planes",
+        ],
+    },
+    {
+        "topic_id": "all-humans-sugar-cube-density",
+        "pillar": "science_anomalies",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "all humans fit inside one sugar cube",
+        "title_variants": [
+            "All 8 Billion Humans Could Fit Inside One Single Sugar Cube",
+            "Why Your Body Is 99.9999999% Completely Empty Space",
+            "Squeeze Out Empty Atomic Space and Humanity Fits in One Cube",
+        ],
+        "thumbnail_hooks": [["8 BILLION", "IN 1 CUBE"], ["99.99999%", "EMPTY SPACE"], ["400 MILLION", "TON CUBE"]],
+        "shock_hook_stat": "8 BILLION IN 1 SUGAR CUBE",
+        "hook_subtext": "THE ATOMIC EMPTY SPACE SHOCK",
+        "debate_hook": {
+            "question": "IF WE ARE 99.9999999% EMPTY SPACE, DOES REALITY FEEL SOLID TO YOU ANYMORE?",
+            "option_a": "MIND BENT",
+            "option_b": "PHYSICS IS WILD",
+            "pinned": "If you magnified an atom's nucleus to the size of a marble on a football field, its electrons would orbit out in the top stadium seats — remove that empty space from all 8 billion humans and we fit inside one sugar cube weighing 400 million tons!",
+        },
+        "wiki_entity": "Atom",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 9},
+        "key_facts": [
+            {"label": "EMPTY ATOM SPACE", "value": "99.9999999%", "numeric": 99.99, "unit": "%"},
+            {"label": "ALL 8B HUMANS", "value": "1 SUGAR CUBE", "numeric": 1, "unit": "CUBE"},
+            {"label": "CUBE WEIGHT", "value": "400M TONS", "numeric": 400, "unit": "M TONS"},
+            {"label": "NUCLEUS SCALE", "value": "MARBLE IN STADIUM", "numeric": 100000, "unit": "X"},
+        ],
+        "visual_queries": [
+            "crowded city crosswalk people aerial",
+            "white sugar cubes macro close up",
+            "giant football stadium aerial view",
+            "microscopic atomic glowing particles light",
+            "earth planet population city lights night",
+            "neutron star space cosmos glowing",
+        ],
+    },
+    {
+        "topic_id": "deepest-hole-mariana-everest-scale",
+        "pillar": "science_anomalies",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "mount everest inside mariana trench depth",
+        "title_variants": [
+            "Drop Mount Everest Into the Ocean and It Completely Vanishes",
+            "How Terrifyingly Deep the Mariana Trench Actually Is",
+            "Mount Everest Still Sits 2 Kilometers Underwater Down Here",
+        ],
+        "thumbnail_hooks": [["EVEREST", "DISAPPEARS"], ["11 KM DEEP", "ABYSS"], ["1,086 ATM", "CRUSH ZONE"]],
+        "shock_hook_stat": "EVEREST VANISHES +2 KM UNDER",
+        "hook_subtext": "MARIANA TRENCH REAL SCALE",
+        "debate_hook": {
+            "question": "WOULD YOU RATHER FLY TO THE MOON OR DIVE TO THE BOTTOM OF MARIANA TRENCH?",
+            "option_a": "FLY TO MOON",
+            "option_b": "DIVE THE ABYSS",
+            "pinned": "Mount Everest is 8,849 meters tall, yet Challenger Deep plunges 10,984 meters down — leaving over 2 full kilometers of pitch-black crushing ocean above Everest's summit!",
+        },
+        "wiki_entity": "Mariana_Trench",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "MOUNT EVEREST", "value": "8,849 METERS", "numeric": 8849, "unit": "M"},
+            {"label": "MARIANA TRENCH", "value": "10,984 METERS", "numeric": 10984, "unit": "M"},
+            {"label": "WATER ABOVE PEAK", "value": "+2,135 METERS", "numeric": 2135, "unit": "M"},
+            {"label": "BOTTOM PRESSURE", "value": "1,086 ATM", "numeric": 1086, "unit": "ATM"},
+        ],
+        "visual_queries": [
+            "mount everest snow mountain peak clouds",
+            "deep blue ocean waves aerial dark",
+            "underwater sunlight rays fading dark abyss",
+            "deep sea submarine ocean exploration",
+            "bioluminescent deep sea jellyfish dark",
+            "pacific ocean storm waves massive",
+        ],
+    },
+    {
+        "topic_id": "highway-cat-eyes-secret-colors",
+        "pillar": "hidden_tech",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "secret meaning of highway road reflector colors",
+        "title_variants": [
+            "The Secret Color Code Hidden on Every Highway Road",
+            "If You See Red Road Reflectors Ahead, Stop Immediately",
+            "Why Highway Cat's Eyes Have Four Secret Life-Saving Colors",
+        ],
+        "thumbnail_hooks": [["RED MEANS", "WRONG WAY"], ["SECRET ROAD", "COLOR CODE"], ["BLUE MEANS", "FIRE HYDRANT"]],
+        "shock_hook_stat": "RED REFLECTORS = WRONG WAY",
+        "hook_subtext": "HIGHWAY COLOR CODE SECRET",
+        "debate_hook": {
+            "question": "DID YOU KNOW BLUE ROAD REFLECTORS MARK FIRE HYDRANTS FOR FIREFIGHTERS?",
+            "option_a": "NEVER KNEW",
+            "option_b": "KNEW BLUE!",
+            "pinned": "White marks lane lines, yellow marks the median, blue pinpoints fire hydrants in pitch darkness — and if those reflectors suddenly turn bright red, you are driving the wrong way into oncoming traffic!",
+        },
+        "wiki_entity": "Raised_pavement_marker",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 9, "search_demand": 10},
+        "key_facts": [
+            {"label": "WHITE / YELLOW", "value": "LANES & MEDIAN", "numeric": 2, "unit": "COLORS"},
+            {"label": "RED FLASH", "value": "WRONG WAY!", "numeric": 1, "unit": "ALERT"},
+            {"label": "BLUE MARKER", "value": "FIRE HYDRANT", "numeric": 1, "unit": "HYDRANT"},
+            {"label": "POWER NEEDED", "value": "ZERO ELECTRICITY", "numeric": 0, "unit": "WATTS"},
+        ],
+        "visual_queries": [
+            "highway road night car headlights driving",
+            "car driving night rain asphalt road",
+            "fire truck emergency lights night street",
+            "traffic red taillights highway night",
+            "empty highway sunset road lines",
+            "sports car driving night tunnel lights",
+        ],
+    },
+    {
+        "topic_id": "amazon-money-per-second-scale",
+        "pillar": "money_scale",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "how much money amazon makes every second",
+        "title_variants": [
+            "How Much Money Amazon Makes Every Single Second",
+            "In the 20 Seconds You Watch This, Amazon Makes $400,000",
+            "Inside the $20,000-Per-Second Machine Running Global Shopping",
+        ],
+        "thumbnail_hooks": [["$20,000", "PER SECOND"], ["180 BOXES", "EVERY SECOND"], ["$1.7 BILLION", "EVERY DAY"]],
+        "shock_hook_stat": "$20,000 EVERY SINGLE SECOND",
+        "hook_subtext": "AMAZON LIVE REVENUE VELOCITY",
+        "debate_hook": {
+            "question": "HOW MANY PACKAGES DID YOU ORDER THIS MONTH?",
+            "option_a": "TOO MANY",
+            "option_b": "ZERO",
+            "pinned": "At over $630 billion in annual revenue, Amazon pulls in roughly $20,000 every single second — shipping more than 180 packages per second worldwide. Wildest part? Most of its profit comes from cloud servers, not boxes!",
+        },
+        "wiki_entity": "Amazon_(company)",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "PER SECOND", "value": "$20,000 / SEC", "numeric": 20000, "unit": "USD"},
+            {"label": "DAILY REVENUE", "value": "$1.7 BILLION", "numeric": 1.7, "unit": "B USD"},
+            {"label": "BOXES SHIPPED", "value": "180 / SECOND", "numeric": 180, "unit": "BOX/S"},
+            {"label": "PROFIT ENGINE", "value": "AWS CLOUD", "numeric": 60, "unit": "%"},
+        ],
+        "visual_queries": [
+            "giant logistics warehouse conveyor boxes",
+            "delivery van cargo packages city",
+            "modern server room data center lights",
+            "cargo airplane freight airport night",
+            "dollar bills cash money counting",
+            "global shipping port containers aerial",
+        ],
+    },
+    {
+        "topic_id": "lightning-5x-hotter-than-sun",
+        "pillar": "science_anomalies",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "lightning hotter than the surface of the sun",
+        "title_variants": [
+            "Lightning Is 5 Times Hotter Than the Surface of the Sun",
+            "What Happens in 30 Microseconds When Lightning Splits the Air",
+            "Why Thunder Is Actually a Miniature Sonic Boom Over Your Head",
+        ],
+        "thumbnail_hooks": [["5X HOTTER", "THAN SUN"], ["30,000°C", "PLASMA BOLT"], ["SONIC BOOM", "THUNDER"]],
+        "shock_hook_stat": "30,000°C = 5X THE SUN",
+        "hook_subtext": "WHY THUNDER IS A SONIC BOOM",
+        "debate_hook": {
+            "question": "DO YOU LOVE WATCHING THUNDERSTORMS OR DO THEY TERRIFY YOU?",
+            "option_a": "LOVE STORMS",
+            "option_b": "STAY INDOORS",
+            "pinned": "A single lightning bolt heats the surrounding air to 30,000°C in millionths of a second — 5x hotter than the Sun's surface. That air explodes outward faster than sound, creating the sonic boom we call thunder!",
+        },
+        "wiki_entity": "Lightning",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "LIGHTNING HEAT", "value": "30,000 °C", "numeric": 30000, "unit": "C"},
+            {"label": "SUN SURFACE", "value": "5,500 °C", "numeric": 5500, "unit": "C"},
+            {"label": "BOLT WIDTH", "value": "2.5 CM WIDE", "numeric": 2.5, "unit": "CM"},
+            {"label": "DAILY STRIKES", "value": "8.6 MILLION", "numeric": 8.6, "unit": "M/DAY"},
+        ],
+        "visual_queries": [
+            "lightning bolt thunderstorm dark night sky",
+            "solar flare sun surface fire space",
+            "dramatic storm clouds rain lightning",
+            "electric plasma arc high voltage sparks",
+            "city skyline thunderstorm lightning strike",
+            "earth storm clouds from space",
+        ],
+    },
+    {
+        "topic_id": "deadliest-depth-free-dive-limit",
+        "pillar": "science_anomalies",
+        "format_signature": "v10_fullscreen_cinema",
+        "primary_keyword": "how deep can a human freedive lung compression",
+        "title_variants": [
+            "The Invisible Depth Where Human Lungs Shrink to Fist Size",
+            "How Freedivers Survive 200 Meters Down on One Single Breath",
+            "The Ancient Sea-Mammal Reflex Hidden Inside Your Human Body",
+        ],
+        "thumbnail_hooks": [["LUNGS SHRINK", "TO FIST SIZE"], ["214 METERS", "1 BREATH"], ["HIDDEN HUMAN", "DIVE REFLEX"]],
+        "shock_hook_stat": "LUNGS SHRINK TO 1/20TH SIZE",
+        "hook_subtext": "THE MAMMALIAN DIVE REFLEX",
+        "debate_hook": {
+            "question": "HOW LONG CAN YOU ACTUALLY HOLD YOUR BREATH RIGHT NOW?",
+            "option_a": "UNDER 60 SEC",
+            "option_b": "OVER 2 MIN!",
+            "pinned": "At 200 meters deep, ocean pressure compresses a freediver's lungs down to the size of two oranges — and your body triggers the ancient Mammalian Dive Reflex, flooding blood into chest vessels so your ribs don't crush!",
+        },
+        "wiki_entity": "Freediving",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 9},
+        "key_facts": [
+            {"label": "WORLD RECORD", "value": "214 METERS", "numeric": 214, "unit": "M"},
+            {"label": "PRESSURE AT 200M", "value": "21 ATM", "numeric": 21, "unit": "ATM"},
+            {"label": "HEART RATE DROP", "value": "DOWN TO 20 BPM", "numeric": 20, "unit": "BPM"},
+            {"label": "LUNG VOLUME", "value": "FIST SIZED", "numeric": 5, "unit": "%"},
+        ],
+        "visual_queries": [
+            "freediver swimming deep blue ocean underwater",
+            "underwater swimmer diving sunlight rays",
+            "deep dark blue ocean abyss water",
+            "human heart rate monitor pulse",
+            "whale swimming deep blue ocean",
+            "swimmer surfacing ocean water sunlight",
+        ],
+    },
+]
+
+# VELUM V10 Primal Viral Full-Screen Cinema Priority Slate (runs FIRST for maximum breakout & sub velocity!)
+V10_CINEMA_PRIORITY_IDS: List[str] = [
+    "pilots-never-eat-same-meal",
+    "antimatter-62-trillion-one-gram",
+    "space-without-helmet-15-seconds",
+    "airplane-seats-misaligned-windows",
+    "all-humans-sugar-cube-density",
+    "deepest-hole-mariana-everest-scale",
+    "highway-cat-eyes-secret-colors",
+    "amazon-money-per-second-scale",
+    "lightning-5x-hotter-than-sun",
+    "deadliest-depth-free-dive-limit",
 ]
 
 # VELUM V7/V8 Priority Signature Slate: next unused high-curiosity physical mechanism episodes run FIRST!
@@ -2099,6 +2474,31 @@ class IdeaEngine:
                 scored_viewer["total_score"],
             )
             return scored_viewer
+
+        # 0.4 PRIORITY CHECK: VELUM V10 Primal Viral Full-Screen Cinema Slate (100% real moving HD video!)
+        if preferred_pillar is None:
+            for v10_id in V10_CINEMA_PRIORITY_IDS:
+                if v10_id in used_ids:
+                    continue
+                v10_bp = next((bp for bp in CURATED_BLUEPRINTS if bp["topic_id"] == v10_id), None)
+                if v10_bp is not None:
+                    scored_v10 = self.score_idea(v10_bp)
+                    wiki_entity = scored_v10.get("wiki_entity", "")
+                    if wiki_entity and not scored_v10.get("wiki_summary"):
+                        summary = self._enrich_with_wikipedia_fact(wiki_entity)
+                        if summary:
+                            scored_v10["wiki_summary"] = summary
+                    self.db.save_topic(
+                        scored_v10,
+                        format_signature="v10_fullscreen_cinema",
+                    )
+                    logger.info(
+                        "VELUM V10 PRIMAL CINEMA TOPIC ACTIVATED -> %s | pillar=%s | score=%d/100",
+                        scored_v10["topic_id"],
+                        scored_v10["pillar"],
+                        scored_v10["total_score"],
+                    )
+                    return scored_v10
 
         # 0.5 PRIORITY CHECK: VELUM V7 Signature Physical Mechanism Slate (unmistakable CAD animations)
         if preferred_pillar is None:
