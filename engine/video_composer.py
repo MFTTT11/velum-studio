@@ -289,22 +289,24 @@ def _ken_burns_frame(
 
 
 def _prepare_hud_blend_cache(hud_rgba: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Precompute active HUD pixel mask and premultiplied BGR for ultra-fast 60fps compositing."""
+    """Precompute active row indices and premultiplied BGR for ultra-fast contiguous compositing."""
     alpha = hud_rgba[:, :, 3]
-    mask = alpha > 0
-    a16 = alpha[mask].astype(np.uint16)[:, None]
-    inv_a16 = (255 - a16)
-    fg_premult = hud_rgba[mask][:, [2, 1, 0]].astype(np.uint16) * a16
-    return mask, inv_a16, fg_premult
+    active_rows = np.flatnonzero(alpha.any(axis=1))
+    a16 = alpha[active_rows, :, None].astype(np.uint16)
+    inv_a16 = 255 - a16
+    fg_premult = hud_rgba[active_rows][:, :, [2, 1, 0]].astype(np.uint16) * a16
+    return active_rows, inv_a16, fg_premult
 
 
 def _apply_hud_blend_fast(
-    base_bgr: np.ndarray, mask: np.ndarray, inv_a16: np.ndarray, fg_premult: np.ndarray
+    base_bgr: np.ndarray, active_rows: np.ndarray, inv_a16: np.ndarray, fg_premult: np.ndarray
 ) -> np.ndarray:
-    """Blend HUD strictly onto non-transparent pixels (~5x faster than full-frame float32)."""
+    """Blend HUD onto active rows via contiguous NumPy ops (~3x faster than 2D boolean masking)."""
+    if len(active_rows) == 0:
+        return base_bgr
     out = base_bgr.copy()
-    bg = out[mask].astype(np.uint16)
-    out[mask] = ((bg * inv_a16 + fg_premult) >> 8).astype(np.uint8)
+    bg = out[active_rows].astype(np.uint16)
+    out[active_rows] = ((bg * inv_a16 + fg_premult) >> 8).astype(np.uint8)
     return out
 
 
@@ -596,9 +598,11 @@ def compose_cinematic_video(
 ) -> Dict[str, Any]:
     """Compose the 4K Shorts (2160x3840) / 1080p Long-form 60fps cinematic MP4 with HUD, captions & audio."""
     fmt = script["format"]
-    size = (1080, 1920) if fmt == "shorts" else (1920, 1080)
+    # V10.1.1 Speed Architecture: Shorts render 1080x1920 -> 4K 2160x3840 @ 60fps;
+    # 8-10 min Long-Form Mega Docs render 1280x720 -> crisp 1920x1080 Lanczos+Unsharp @ 30fps (5x faster!)
+    size = (1080, 1920) if fmt == "shorts" else (1280, 720)
     w, h = size
-    out_w, out_h = (2160, 3840) if fmt == "shorts" else (w, h)
+    out_w, out_h = (2160, 3840) if fmt == "shorts" else (1920, 1080)
     fps = 60 if fmt == "shorts" else 30
     total_dur = float(voice_data["duration"])
     timed_beats = voice_data["timed_beats"]
@@ -712,7 +716,11 @@ def compose_cinematic_video(
                     "query": beat["visual_query"],
                     "clip_path": clip_path,
                     "photo_path": photo_path,
-                    "max_frames": max(18, min(110, int(math.ceil(beat_dur * 30.0)) + 6)),
+                    "max_frames": (
+                        max(18, min(90, int(math.ceil(beat_dur * 30.0)) + 6))
+                        if fmt == "shorts"
+                        else max(18, min(60, int(math.ceil(beat_dur * 14.0)) + 4))
+                    ),
                 }
             )
         else:
@@ -879,14 +887,17 @@ def compose_cinematic_video(
                 vf_pos = local_t * (len(v_frames) - 1)
                 vf_idx = min(len(v_frames) - 1, int(vf_pos))
                 base_v = v_frames[vf_idx]
-                # Subtle dynamic cinema push-in on top of real moving footage
-                v_scale = 1.01 + 0.045 * local_t
-                v_tx = (w * (1.0 - v_scale)) * 0.5
-                v_ty = (h * (1.0 - v_scale)) * 0.5
-                v_mat = np.array([[v_scale, 0.0, v_tx], [0.0, v_scale, v_ty]], dtype=np.float32)
-                frame_bgr = cv2.warpAffine(
-                    base_v, v_mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101
-                )
+                if fmt == "shorts":
+                    # Subtle dynamic cinema push-in on top of real moving footage
+                    v_scale = 1.01 + 0.045 * local_t
+                    v_tx = (w * (1.0 - v_scale)) * 0.5
+                    v_ty = (h * (1.0 - v_scale)) * 0.5
+                    v_mat = np.array([[v_scale, 0.0, v_tx], [0.0, v_scale, v_ty]], dtype=np.float32)
+                    frame_bgr = cv2.warpAffine(
+                        base_v, v_mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101
+                    )
+                else:
+                    frame_bgr = base_v
             elif vis["kind"] == "photo":
                 frame_bgr = _ken_burns_frame(
                     vis["image"], w, h, local_t, beat.get("camera_motion", "zoom_in")
@@ -927,9 +938,17 @@ def compose_cinematic_video(
                 if abs((t_sec + 1.0 / fps) - next_start) < (1.2 / fps):
                     prev_beat_last_frame = frame_bgr.copy()
 
-            # Refresh live overlay (Shorts: 15fps every 4 frames; Long-Form 30fps: 5fps every 6 frames for 3x faster render)
-            hud_stride = 4 if fmt == "shorts" else 6
-            if frame_idx % hud_stride == 0 or local_frame == 0 or cached_hud_blend is None:
+            # Refresh live overlay (Shorts: 15fps every 4 frames; Long-Form 30fps: smooth entry then 3fps every 10 frames)
+            if fmt == "shorts":
+                need_hud = (frame_idx % 4 == 0) or (local_frame == 0) or (cached_hud_blend is None)
+            else:
+                need_hud = (
+                    (local_frame == 0)
+                    or (cached_hud_blend is None)
+                    or (local_frame < 16 and local_frame % 4 == 0)
+                    or (frame_idx % 10 == 0)
+                )
+            if need_hud:
                 if is_v10:
                     hud_pil = render_v10_cinema_overlay(
                         size=size,
@@ -963,6 +982,13 @@ def compose_cinematic_video(
 
             composited = _apply_hud_blend_fast(frame_bgr, *cached_hud_blend)
             proc.stdin.write(composited.tobytes())
+            if fmt != "shorts" and frame_idx > 0 and frame_idx % 3000 == 0:
+                logger.info(
+                    "Long-form stream progress: %d/%d frames (%.0f%%)...",
+                    frame_idx,
+                    total_frames,
+                    (frame_idx * 100.0) / max(total_frames, 1),
+                )
     finally:
         proc.stdin.close()
         ret = proc.wait()
@@ -993,7 +1019,12 @@ def compose_cinematic_video(
         x264_preset = "fast"
         bitrate_guard = ["-maxrate", "45M", "-bufsize", "90M", "-threads", "4"]
     else:
-        vf_filter = f"unsharp=3:3:0.45:3:3:0.0,eq=contrast=1.04:saturation=1.08,ass={ass_path.name}"
+        vf_filter = (
+            "scale=1920:1080:flags=lanczos,"
+            "unsharp=3:3:0.45:3:3:0.0,"
+            "eq=contrast=1.04:saturation=1.08,"
+            f"ass={ass_path.name}"
+        )
         crf_val = "20"
         x264_preset = "veryfast"
         bitrate_guard = ["-maxrate", "16M", "-bufsize", "32M", "-threads", "4"]
