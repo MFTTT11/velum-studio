@@ -1707,7 +1707,7 @@ CURATED_BLUEPRINTS: List[Dict[str, Any]] = [
             "The Secret Cockpit Rule Every Commercial Pilot Must Obey",
             "Why Two Pilots Sitting Inches Apart Eat Completely Different Food",
         ],
-        "thumbnail_hooks": [["PILOTS NEVER", "EAT SAME MEAL"], ["SECRET", "COCKPIT RULE"], ["36,000 FT", "FOOD BAN"]],
+        "thumbnail_hooks": [["FORBIDDEN", "COCKPIT MEAL"], ["SECRET", "COCKPIT RULE"], ["36,000 FT", "FOOD BAN"]],
         "shock_hook_stat": "PILOTS NEVER EAT SAME MEAL",
         "hook_subtext": "REAL AVIATION SURVIVAL RULE",
         "debate_hook": {

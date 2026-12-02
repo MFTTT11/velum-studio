@@ -287,8 +287,22 @@ def run_single_cycle(
     idea_engine = IdeaEngine(state_db, llm=llm)
     topic = idea_engine.select_next_topic()
     topic["episode_num"] = len(state_db.get_all_videos()) + 1
+    topic["is_mega_documentary"] = target_format == "longform"
 
-    # 4. Retention-Engineered Script Architecture (V6 2D Schematic Chapters + VSEO<15s)
+    # Find latest live 16:9 Mega Documentary so every Short funnels viewers into Watch Hours & Subs!
+    latest_longform: Optional[Dict[str, str]] = None
+    if target_format == "shorts":
+        for v_row in reversed(state_db.get_all_videos()):
+            if v_row.get("format") == "longform" and v_row.get("youtube_id"):
+                try:
+                    t_list = json.loads(v_row.get("titles_json") or "[]")
+                    lf_t = str(t_list[0]) if t_list else "Full 9-Minute Documentary"
+                except Exception:
+                    lf_t = "Full 9-Minute Documentary"
+                latest_longform = {"youtube_id": str(v_row["youtube_id"]), "title": lf_t}
+                break
+
+    # 4. Retention-Engineered Script Architecture (V10 Full-Screen Cinema + 10-Chapter Mega Docs + VSEO<15s)
     script_engine = ScriptEngine(llm=llm)
     script = script_engine.generate_script(topic, fmt=target_format)
 
@@ -307,11 +321,13 @@ def run_single_cycle(
         json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
-    # 6. Edge-TTS Voice Synthesis + FFmpeg silenceremove + Faster-Whisper Word Alignment
+    # 6. Edge-TTS Voice Synthesis + FFmpeg silenceremove + Word Alignment
     voice_data = synthesize_voice_and_align(script, work_dir, lang="en")
 
-    # 7. Omni-SEO Package (VSEO + 300+ word SEO + GEO + AEO FAQ + Pinned Comment + 5x SRT)
-    seo_package = generate_omni_seo_package(topic, script, voice_data, out_dir, llm=llm)
+    # 7. Omni-SEO Package (VSEO + 300+ word SEO + GEO + AEO FAQ + Pinned Comment + Shorts->Long-Form Funnel)
+    seo_package = generate_omni_seo_package(
+        topic, script, voice_data, out_dir, llm=llm, latest_longform=latest_longform
+    )
     seo_package.setdefault("format", target_format)
     final_video_path = out_dir / seo_package["slug_filename"]
 

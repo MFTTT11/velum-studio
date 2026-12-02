@@ -28,12 +28,14 @@ def _hex(h: str) -> Tuple[int, int, int]:
 
 
 def _enforce_max_three_words(lines: List[str]) -> List[str]:
-    """Strictly cap total thumbnail headline to <= 3 bold words without ever leaving dangling filler."""
-    joined = " ".join(lines).strip()
+    """Keep thumbnail headlines ultra-punchy (<=4 words across 2 lines, never clipping mid-thought)."""
+    clean_lines = [ln.strip().upper() for ln in lines if ln and ln.strip()]
+    if len(clean_lines) == 2 and sum(len(l.split()) for l in clean_lines) <= 4:
+        return clean_lines
+    joined = " ".join(clean_lines).strip()
     tokens = joined.split()
     filler = {"A", "AN", "THE", "OF", "TO", "IN", "ON", "VS"}
-    while len(tokens) > 3:
-        # Prefer dropping weak filler words first so meaning stays punchy
+    while len(tokens) > 4:
         dropped = False
         for idx, tok in enumerate(tokens):
             if tok.upper() in filler:
@@ -46,10 +48,9 @@ def _enforce_max_three_words(lines: List[str]) -> List[str]:
         return [tokens[0].upper()] if tokens else ["SCALE SHOCK"]
     if len(tokens) == 2:
         return [tokens[0].upper(), tokens[1].upper()]
-    # Keep natural 2-line split (e.g. ["11 DAYS", "vs 31Y"] or ["$1B IS", "BROKEN"])
-    if len(lines) == 2 and len(lines[0].split()) + len(lines[1].split()) <= 3:
-        return [lines[0].upper(), lines[1].upper()]
-    return [f"{tokens[0]} {tokens[1]}".upper(), tokens[2].upper()]
+    if len(tokens) == 3:
+        return [f"{tokens[0]} {tokens[1]}".upper(), tokens[2].upper()]
+    return [f"{tokens[0]} {tokens[1]}".upper(), f"{tokens[2]} {tokens[3]}".upper()]
 
 
 def _draw_stroked_text(
@@ -70,16 +71,17 @@ def _draw_stroked_text(
 
 def _prepare_bg_photo(photo_path: Path, w: int = 1280, h: int = 720, tint: Tuple[int, int, int] = (0, 229, 255)) -> Image.Image:
     img = Image.open(photo_path).convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
-    img = ImageEnhance.Contrast(img).enhance(1.25)
-    img = ImageEnhance.Brightness(img).enhance(0.58)
+    img = ImageEnhance.Contrast(img).enhance(1.18)
+    img = ImageEnhance.Color(img).enhance(1.22)
+    img = ImageEnhance.Brightness(img).enhance(0.92)
     arr = np.asarray(img, dtype=np.float32)
 
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     nx = xx / max(w - 1, 1)
     ny = yy / max(h - 1, 1)
-    # Dark left-side gradient scrim for extreme text readability
-    scrim = np.clip(0.22 + 0.78 * (nx**0.85), 0.22, 1.0)[:, :, None]
-    glow = np.exp(-(((nx - 0.78) ** 2) / 0.16 + ((ny - 0.45) ** 2) / 0.22)) * 0.28
+    # Soft directional scrim ONLY behind left headline so right 60% of real photo pops brightly!
+    scrim = np.clip(0.30 + 0.70 * np.clip(nx * 1.45, 0.0, 1.0) ** 0.9, 0.30, 1.0)[:, :, None]
+    glow = np.exp(-(((nx - 0.80) ** 2) / 0.18 + ((ny - 0.45) ** 2) / 0.24)) * 0.16
     tint_arr = np.array(tint, dtype=np.float32)
 
     out = arr * scrim
@@ -125,68 +127,72 @@ def generate_ab_thumbnails(
 
     saved_paths: List[str] = []
 
-    # --- VARIANT A: SPLIT SCALE CONTRAST (Amber + Cyan Dramatic Data Bar) ---
+    # --- VARIANT A: FULL-BLEED CINEMA SHOCK (High-CTR Bright Real Photo + Giant Left Hook + Floating Stat Pill) ---
     bg_a_path = fetcher.fetch_photo_plate(queries[0], (w, h), variant_index=0)
     canvas_a = _prepare_bg_photo(bg_a_path, w, h, tint=amber)
     ov_a = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     da = ImageDraw.Draw(ov_a)
 
-    # Diagonal power accent slash + comparison bars on right half
-    da.polygon([(720, 0), (w, 0), (w, h), (620, h)], fill=(*obsidian, 215))
-    da.line([(720, 0), (620, h)], fill=(*amber, 255), width=8)
+    # Top-left urgency badge
+    badge_f = get_font("mono", 28)
+    badge_txt = "10 HIDDEN REALITIES" if topic.get("is_mega_documentary") else "VERIFIED REALITY"
+    bbb = da.textbbox((0, 0), badge_txt, font=badge_f)
+    bw = (bbb[2] - bbb[0]) + 44
+    da.rounded_rectangle([58, 56, 58 + bw, 112], radius=12, fill=(*crimson, 245))
+    da.text((80, 69 - bbb[1]), badge_txt, font=badge_f, fill=(*white, 255))
 
-    # Dramatic short vs towering comparison bars on right
-    da.rounded_rectangle([770, 515, 920, 610], radius=10, fill=(*cyan, 245), outline=(*white, 220), width=3)
-    da.rounded_rectangle([985, 115, 1155, 610], radius=12, fill=(*amber, 250), outline=(*white, 230), width=4)
-    stat_f = get_font("headline", 44)
-    _draw_stroked_text(da, (760, 452), left_stat[:10], stat_f, (*cyan, 255), stroke_width=6)
-    _draw_stroked_text(da, (965, 52), right_stat[:10], stat_f, (*amber, 255), stroke_width=6)
-
-    # Giant left-side max-3-word hook (auto-fitted for Windows & Ubuntu fonts)
-    y_txt = 155
+    # Giant left-side max-3-word hook (massive readability on mobile home feed!)
+    y_txt = 152
     for idx, line in enumerate(hooks[0]):
-        col = amber if idx == 0 else white
-        f_huge = fit_font(da, line, "headline", max_size=136, max_width=575, min_size=72)
-        _draw_stroked_text(da, (62, y_txt), line, f_huge, (*col, 255), stroke_width=12)
-        y_txt += 155
+        col = white if idx == 0 else amber
+        f_huge = fit_font(da, line, "headline", max_size=152, max_width=700, min_size=78)
+        _draw_stroked_text(da, (58, y_txt), line, f_huge, (*col, 255), stroke_width=14)
+        y_txt += 168
 
-    # Crisp corner channel pill
-    pill_f = get_font("mono", 28)
-    da.rounded_rectangle([62, 595, 345, 650], radius=10, fill=(*crimson, 245))
-    da.text((84, 608), "VELUM", font=pill_f, fill=(*white, 255))
+    # Floating glass stat pill bottom-left (complete single stat — NEVER clipped mid-number!)
+    stat_pill_txt = (
+        f"10 CHAPTERS  ·  {right_stat}"
+        if topic.get("is_mega_documentary")
+        else f"{right_stat}"
+    ).upper()
+    sp_f = fit_font(da, stat_pill_txt, "headline", max_size=40, max_width=640, min_size=24)
+    sbb = da.textbbox((0, 0), stat_pill_txt, font=sp_f)
+    spw = (sbb[2] - sbb[0]) + 56
+    da.rounded_rectangle(
+        [58, 575, 58 + spw, 652],
+        radius=16,
+        fill=(8, 12, 22, 224),
+        outline=(*cyan, 245),
+        width=4,
+    )
+    da.text((86, 594 - sbb[1]), stat_pill_txt, font=sp_f, fill=(*cyan, 255))
 
     canvas_a.alpha_composite(ov_a)
     path_a = out_dir / "thumbnail_A_scale_contrast.png"
     canvas_a.convert("RGB").save(path_a, format="PNG", optimize=True)
     saved_paths.append(str(path_a))
 
-    # --- VARIANT B: CRIMSON ANOMALY ALERT (High-Urgency Editorial Frame) ---
+    # --- VARIANT B: FULL-BLEED CRIMSON SPOTLIGHT (Second Real Scene + Bold Center-Left Shock) ---
     bg_b_path = fetcher.fetch_photo_plate(queries[min(1, len(queries) - 1)], (w, h), variant_index=1)
     canvas_b = _prepare_bg_photo(bg_b_path, w, h, tint=crimson)
     ov_b = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     db = ImageDraw.Draw(ov_b)
 
-    # Bold outer crimson telemetry border + dark glass central slab
-    db.rectangle([18, 18, w - 18, h - 18], outline=(*crimson, 245), width=8)
-    db.rounded_rectangle([54, 105, 860, 615], radius=24, fill=(8, 10, 18, 222), outline=(*crimson, 210), width=4)
+    # Subtle glowing frame border only (zero dark boxes hiding the photograph!)
+    db.rectangle([14, 14, w - 14, h - 14], outline=(*amber, 235), width=6)
 
-    # Top warning badge
-    db.rounded_rectangle([88, 138, 435, 198], radius=8, fill=(*crimson, 255))
-    db.text((108, 152), "SYSTEM ANOMALY", font=get_font("mono", 30), fill=(*white, 255))
-
-    y_txt = 232
+    y_txt = 148
     for idx, line in enumerate(hooks[1]):
-        col = white if idx == 0 else amber
-        f_b = fit_font(db, line, "headline", max_size=142, max_width=730, min_size=76)
-        _draw_stroked_text(db, (88, y_txt), line, f_b, (*col, 255), stroke_width=12)
-        y_txt += 162
+        col = amber if idx == 0 else white
+        f_b = fit_font(db, line, "headline", max_size=156, max_width=760, min_size=80)
+        _draw_stroked_text(db, (64, y_txt), line, f_b, (*col, 255), stroke_width=14)
+        y_txt += 172
 
-    # Right-side circular glowing anomaly reticle (auto-fit stat cleanly, zero clipping)
-    rcx, rcy = 1065, 360
-    db.ellipse([rcx - 148, rcy - 148, rcx + 148, rcy + 148], outline=(*crimson, 235), width=8)
-    db.ellipse([rcx - 108, rcy - 108, rcx + 108, rcy + 108], fill=(*obsidian, 215), outline=(*amber, 240), width=5)
+    # High-contrast bottom-right focal stat badge (clean floating glass circle)
+    rcx, rcy = 1075, 530
+    db.ellipse([rcx - 134, rcy - 134, rcx + 134, rcy + 134], fill=(8, 12, 22, 215), outline=(*crimson, 250), width=7)
     stat_text = right_stat.upper()
-    rf = fit_font(db, stat_text, "headline", max_size=48, max_width=182, min_size=24)
+    rf = fit_font(db, stat_text, "headline", max_size=48, max_width=210, min_size=24)
     rb = db.textbbox((0, 0), stat_text, font=rf)
     _draw_stroked_text(
         db,
@@ -194,7 +200,7 @@ def generate_ab_thumbnails(
         stat_text,
         rf,
         (*amber, 255),
-        stroke_width=5,
+        stroke_width=6,
     )
 
     canvas_b.alpha_composite(ov_b)

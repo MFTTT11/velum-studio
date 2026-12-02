@@ -141,26 +141,16 @@ def compute_warmup_plan(
     shorts_hours = [15, 21]  # Peak US/EU Tier-1 English Shorts browsing windows (UTC)
 
     all_videos = state_db.get_all_videos()
-    total_channel_views = sum(int(v.get("views", 0) or 0) for v in all_videos)
-    max_short_views = max(
-        (int(v.get("views", 0) or 0) for v in all_videos if v.get("format") == "shorts"),
-        default=0,
-    )
-    has_longform_traction = (
-        total_channel_views >= 25_000 or max_short_views >= 3_000 or day_num >= 14
-    )
-
-    if not has_longform_traction:
-        allow_longform = False
-        phase = f"V9_BREAKOUT_DAY_{day_num} (2 High-Craft Reality->X-Ray 4K Shorts/day)"
-    else:
-        allow_longform = True
-        phase = f"V9_MONETIZATION_SCALE_DAY_{day_num} (2 X-Ray Shorts/day + 16:9 Doc every 3d)"
+    # VELUM V10.1 WATCH-HOUR BLITZ: Long-form 8-9 min Mega Documentaries UNLOCKED immediately!
+    # Cadence: 2 V10 4K Shorts/day (15:00 & 21:00 UTC) + 1 8-9 min 16:9 Mega Doc every 2 days (18:30 UTC)
+    # -> Hammers BOTH 3,000 Watch Hours + 500/1,000 Subscribers AND Shorts Engaged Views simultaneously!
+    allow_longform = True
+    phase = f"V10.1_WATCH_HOUR_BLITZ_DAY_{day_num} (2 V10 4K Shorts/day + 1 Mega 9m Doc/2d)"
 
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
-    three_days_ago = (now - timedelta(days=3)).isoformat()
+    two_days_ago = (now - timedelta(days=2)).isoformat()
     shorts_today = state_db.count_videos_by_format_since("shorts", today_start)
-    longform_recent = state_db.count_videos_by_format_since("longform", three_days_ago)
+    longform_recent = state_db.count_videos_by_format_since("longform", two_days_ago)
 
     if allow_longform and longform_recent == 0 and shorts_today >= 1:
         recommended_format = "longform"

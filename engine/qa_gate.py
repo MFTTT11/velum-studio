@@ -135,7 +135,7 @@ def _detect_frozen_frames(video_path: Path, max_freeze_sec: float = 1.85) -> Tup
 def run_qa_gate(video_path: Path, fmt: str = "shorts") -> Dict[str, Any]:
     """Execute full automated QA audit on a rendered MP4."""
     expected_w, expected_h = (2160, 3840) if fmt == "shorts" else (1920, 1080)
-    min_dur, max_dur = (17.5, 58.0) if fmt == "shorts" else (60.0, 420.0)
+    min_dur, max_dur = (17.5, 58.0) if fmt == "shorts" else (180.0, 900.0)
 
     failures: List[str] = []
     remediation: Dict[str, Any] = {}
@@ -183,10 +183,11 @@ def run_qa_gate(video_path: Path, fmt: str = "shorts") -> Dict[str, Any]:
     if not res_ok:
         failures.append(f"Resolution mismatch: got {actual_w}x{actual_h}, expected {expected_w}x{expected_h}")
 
-    # 2. FPS check
-    fps_ok = actual_fps >= 59.0
+    # 2. FPS check (Shorts: true 60fps; Long-form 8-10m cinema documentary: 30fps+ broadcast)
+    min_fps = 59.0 if fmt == "shorts" else 29.0
+    fps_ok = actual_fps >= min_fps
     if not fps_ok:
-        failures.append(f"Frame rate below 60fps target: got {actual_fps:.2f}fps")
+        failures.append(f"Frame rate below {min_fps:.0f}fps target: got {actual_fps:.2f}fps")
 
     # 3. Duration bounds check (auto-remediate Shorts >39.5s by bumping TTS speed targeting 33.0s)
     dur_ok = min_dur <= duration <= max_dur

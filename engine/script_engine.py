@@ -1182,156 +1182,345 @@ def _topic_specific_beats(topic: Dict[str, Any], fmt: str) -> List[Dict[str, Any
             )
 
     if fmt == "longform":
-        # VELUM V8.1: True 3.2-4.2 minute (440-560w) 4-Chapter Hidden Mechanics Compilation Documentary!
-        # Chains the lead mechanism + 3 complementary verified engineering/physics mysteries for 4,000-hour watch time!
+        # VELUM V10.1 WATCH-HOUR ENGINE: True 8.0-9.5 minute (1,150-1,380w) 10-Chapter Full-Screen HD Mega Documentary!
+        # Chains the lead topic + 9 high-curiosity verified stories -> mid-roll ad eligible, real clickable YouTube Chapters,
+        # 100% real moving HD cinema (photo_grade), floating Apple/Vox glass pills, zero PowerPoint slide boxes!
         f0, f1, f2, f3 = facts[0], facts[1], facts[2], facts[3]
         kw = topic["primary_keyword"]
-        lead_beats = [dict(b) for b in shorts_beats]
-        if lead_beats and lead_beats[-1]["narration"].rstrip().endswith(("to", "you", "why", "never", "can")):
-            lead_beats[-1]["narration"] = (
-                f"And that single hidden physical principle behind {kw} is only the first of four engineering secrets hiding in plain sight."
-            )
+        lead_title = _trim_at_word_boundary(str(topic.get("shock_hook_stat", kw)).upper(), 28)
+
+        def _clean_doc_line(line: str, fallback_subject: str) -> str:
+            txt = str(line or "").strip()
+            # Strip per-Short "Subscribe..." micro-CTAs so a 10-chapter doc doesn't repeat Subscribe 10 times
+            if re.match(r"^subscribe\b", txt, flags=re.IGNORECASE):
+                return (
+                    f"And that single hidden rule behind {fallback_subject.lower()} proves how tiny details "
+                    f"quietly control huge outcomes in everyday life."
+                )
+            if txt.rstrip().endswith(("to", "you", "why", "never", "can", "how", "before", "loops", "day", "than", "yet", "explain")):
+                return (
+                    f"Once you see the real numbers behind {fallback_subject.lower()}, "
+                    f"the entire system suddenly makes total sense."
+                )
+            return txt
+
+        lead_beats: List[Dict[str, Any]] = []
+        for idx_l, b in enumerate(shorts_beats):
+            nb = dict(b)
+            nb["narration"] = _clean_doc_line(nb["narration"], lead_title)
+            nb["visual_type"] = "photo_grade"
+            nb["visual_query"] = q(idx_l)
+            nb["chapter_index"] = 1
+            nb["chapter_title"] = f"1. {lead_title.title()}"
+            nb["v10_chapter_badge"] = f"CH 01 / 10 · {lead_title[:24]}"
+            nb["v10_accent"] = "cyan"
+            if idx_l in (1, 3):
+                cf = facts[0] if idx_l == 1 else facts[min(1, len(facts) - 1)]
+                nb["v10_show_stat"] = True
+                nb["v10_stat_metric"] = str(cf["value"])
+                nb["v10_stat_label"] = str(cf["label"])
+            else:
+                nb["v10_show_stat"] = False
+                nb["v10_stat_metric"] = ""
+                nb["v10_stat_label"] = ""
+            lead_beats.append(nb)
+
         expanded: List[Dict[str, Any]] = [
             {
                 "narration": (
-                    f"Every single day, billions of people trust hidden engineering mechanisms without ever seeing how they work. "
-                    f"Today we slice open four unbelievable systems — starting with {kw}."
+                    f"Hidden inside ordinary flights, oceans, highways, and the laws of physics are ten shocking realities "
+                    f"most people walk past every day without ever noticing. "
+                    f"Over the next eight minutes, we are breaking down ten verified mysteries that completely shatter human intuition — "
+                    f"starting right now with {kw}."
                 ),
                 "visual_type": "photo_grade",
-                "plate_mode": "metric_hero",
-                "plate_data": {},
                 "visual_query": q(0),
-                "hud_tag": "CH.01 · X-RAY INTRO",
-                "hud_metric": str(topic.get("shock_hook_stat", f0["value"])).upper(),
-                "hud_delta": "4 HIDDEN MECHANISMS",
+                "chapter_index": 1,
+                "chapter_title": f"1. {lead_title.title()}",
+                "v10_chapter_badge": f"CH 01 / 10 · {lead_title[:24]}",
+                "v10_show_stat": False,
+                "v10_stat_metric": "",
+                "v10_stat_label": "",
+                "v10_accent": "amber",
+                "hud_tag": "CH 01 / 10 · INTRO",
+                "hud_metric": lead_title[:18],
+                "hud_delta": "10 HIDDEN REALITIES",
                 "sfx": "sub_boom",
                 "camera_motion": "zoom_in",
             }
         ]
         expanded.extend(lead_beats)
 
-        # Pull 3 complementary verified mechanisms from TOPIC_STORY_ARCS (excluding current topic)
-        companion_pool = [
+        # Rich 15-story companion pool (combining our 10 Primal Viral V10 stories + top physical mysteries)
+        # Each tuple: (topic_id, short_title, stat_metric, stat_label, queries_list, accent, bridge_narration)
+        mega_pool = [
+            (
+                "pilots-never-eat-same-meal",
+                "PILOT MEAL BAN",
+                "10 CREW POISONED",
+                "1982 INCIDENT",
+                [
+                    "airplane cockpit pilots flying clouds",
+                    "commercial airplane taking off runway sunset",
+                    "airline meal tray food cabin",
+                    "passenger jet flying high altitude sky",
+                    "pilot hand aircraft controls cockpit instruments",
+                    "commercial airplane landing runway night lights",
+                ],
+                "cyan",
+                "Next, step inside the cockpit of a commercial airliner at thirty six thousand feet, where one strict survival rule forbids two pilots from sharing lunch.",
+            ),
+            (
+                "antimatter-62-trillion-one-gram",
+                "$62T ANTIMATTER",
+                "$62.5 TRILLION",
+                "PER SINGLE GRAM",
+                [
+                    "particle accelerator physics laboratory glowing",
+                    "gold bullion bars gleaming dark vault",
+                    "nuclear energy plasma light physics",
+                    "outer space galaxy nebula stars",
+                    "futuristic science laboratory laser beam",
+                    "rocket launch fire night sky",
+                ],
+                "amber",
+                "Moving from hidden aviation rules to extreme value, imagine a material so difficult to manufacture that one single gram costs more than half the global economy.",
+            ),
+            (
+                "space-without-helmet-15-seconds",
+                "15 SEC IN SPACE",
+                "15 SECONDS",
+                "CONSCIOUSNESS LIMIT",
+                [
+                    "astronaut floating outer space earth",
+                    "earth horizon view from space orbit",
+                    "boiling water bubbles macro slow motion",
+                    "space station solar panels dark void",
+                    "human eye closeup reflection dark",
+                    "stars deep space universe galaxy",
+                ],
+                "coral",
+                "Hollywood movies love showing astronauts exploding in outer space, yet real NASA vacuum physics reveals something far eerier happens in just fifteen seconds.",
+            ),
+            (
+                "airplane-seats-misaligned-windows",
+                "MISALIGNED WINDOWS",
+                "35 IN -> 28 IN",
+                "SEAT PITCH DROP",
+                [
+                    "airplane passenger window clouds view",
+                    "airplane cabin seats aisle interior",
+                    "aircraft factory fuselage manufacturing metal",
+                    "airport terminal passengers boarding plane",
+                    "commercial jet wing flying above clouds",
+                    "busy international airport runway planes",
+                ],
+                "cyan",
+                "Have you ever paid extra for a window seat only to spend five hours staring at a blank plastic wall? The hidden reason is bolted straight into the cabin floor.",
+            ),
+            (
+                "all-humans-sugar-cube-density",
+                "HUMANITY IN 1 CUBE",
+                "99.9999999%",
+                "EMPTY ATOM SPACE",
+                [
+                    "crowded city crosswalk people aerial",
+                    "white sugar cubes macro close up",
+                    "giant football stadium aerial view",
+                    "microscopic atomic glowing particles light",
+                    "earth planet population city lights night",
+                    "neutron star space cosmos glowing",
+                ],
+                "coral",
+                "We are halfway through our ten realities — if you are enjoying deep verified breakdowns like this, hit subscribe right now so you never miss our next documentary. Now picture every single human alive compressed into one sugar cube.",
+            ),
+            (
+                "deepest-hole-mariana-everest-scale",
+                "EVEREST IN MARIANA",
+                "+2,135 METERS",
+                "WATER ABOVE SUMMIT",
+                [
+                    "mount everest snow mountain peak clouds",
+                    "deep blue ocean waves aerial dark",
+                    "underwater sunlight rays fading dark abyss",
+                    "deep sea submarine ocean exploration",
+                    "bioluminescent deep sea jellyfish dark",
+                    "pacific ocean storm waves massive",
+                ],
+                "cyan",
+                "Now leave the atomic scale behind and plunge straight into the darkest trench on planet Earth, where the tallest mountain on land vanishes without a trace.",
+            ),
+            (
+                "highway-cat-eyes-secret-colors",
+                "HIGHWAY COLOR CODE",
+                "RED = WRONG WAY",
+                "LIFE-SAVING SIGNAL",
+                [
+                    "highway road night car headlights driving",
+                    "car driving night rain asphalt road",
+                    "fire truck emergency lights night street",
+                    "traffic red taillights highway night",
+                    "empty highway sunset road lines",
+                    "sports car driving night tunnel lights",
+                ],
+                "coral",
+                "Back on dry land, every highway you drive at night hides a silent, zero-electricity color code embedded in the asphalt that can literally save your life.",
+            ),
+            (
+                "amazon-money-per-second-scale",
+                "AMAZON $20K/SEC",
+                "$20,000 / SEC",
+                "LIVE REVENUE SPEED",
+                [
+                    "giant logistics warehouse conveyor boxes",
+                    "delivery van cargo packages city",
+                    "modern server room data center lights",
+                    "cargo airplane freight airport night",
+                    "dollar bills cash money counting",
+                    "global shipping port containers aerial",
+                ],
+                "amber",
+                "While you watch the next sixty seconds of this documentary, one global logistics giant will pull in more than a million dollars — mostly from a business you cannot even hold in your hand.",
+            ),
+            (
+                "lightning-5x-hotter-than-sun",
+                "LIGHTNING 5X SUN",
+                "30,000 °C",
+                "5X SOLAR SURFACE",
+                [
+                    "lightning bolt thunderstorm dark night sky",
+                    "solar flare sun surface fire space",
+                    "dramatic storm clouds rain lightning",
+                    "electric plasma arc high voltage sparks",
+                    "city skyline thunderstorm lightning strike",
+                    "earth storm clouds from space",
+                ],
+                "amber",
+                "Look up during any summer storm and you are watching a razor-thin bolt of plasma flash five times hotter than the surface of our own Sun.",
+            ),
+            (
+                "deadliest-depth-free-dive-limit",
+                "FREEDIVE REFLEX",
+                "214 METERS",
+                "ONE SINGLE BREATH",
+                [
+                    "freediver swimming deep blue ocean underwater",
+                    "underwater swimmer diving sunlight rays",
+                    "deep dark blue ocean abyss water",
+                    "human heart rate monitor pulse",
+                    "whale swimming deep blue ocean",
+                    "swimmer surfacing ocean water sunlight",
+                ],
+                "cyan",
+                "Even more unbelievable than ocean trenches is what happens inside your own ribcage when a human dives two hundred meters down on a single breath.",
+            ),
             (
                 "elevator-freefall-wedge-brake",
                 "ELEVATOR WEDGE BRAKE",
                 "0.12 SEC LOCK",
-                "modern glass elevator shaft cables steel",
-                "Mechanism number two sits right beneath your feet every time you step into a skyscraper elevator.",
+                "MECHANICAL CLAMP",
+                [
+                    "modern glass skyscraper elevator interior",
+                    "steel wire rope cables industrial macro",
+                    "skyscraper city skyline aerial view",
+                    "mechanical gears steel engineering close up",
+                    "high rise building lobby architecture",
+                    "industrial hydraulic machinery metal",
+                ],
+                "cyan",
+                "Next time you step into a skyscraper elevator and worry about snapping cables, remember the century-old mechanical trap waiting silently underneath your shoes.",
             ),
             (
                 "sr71-blackbird-fuel-leak-mach3",
-                "SR-71 MACH 3.2 SEAL",
-                "315 C EXPANSION",
-                "sr71 blackbird supersonic jet aircraft",
-                "Next, look at the fastest jet ever built — an aircraft engineered to leak fuel straight onto the runway.",
-            ),
-            (
-                "train-wheels-cone-steering-trick",
-                "CONICAL TRAIN WHEELS",
-                "1 : 20 CONE SLOPE",
-                "freight train steel wheels railway track",
-                "Mechanism number three moves ten thousand tons of steel around sharp curves without a steering wheel.",
-            ),
-            (
-                "airplane-window-tiny-hole-secret",
-                "AIRPLANE BLEED HOLE",
-                "1.5 MM SAFETY VALVE",
-                "airplane passenger window clouds sky",
-                "Our next hidden safeguard is a microscopic hole sitting inches from your face at thirty six thousand feet.",
-            ),
-            (
-                "bridge-metal-expansion-teeth",
-                "BRIDGE THERMAL TEETH",
-                "+40 CM SHIFT",
-                "suspension bridge steel highway deck",
-                "Even the giant highway bridges you drive across every week are secretly growing and shrinking with the sun.",
-            ),
-            (
-                "nuclear-submarine-25-years-underwater",
-                "NUCLEAR SUB LIMIT",
-                "25 YR vs 90 DAYS",
-                "nuclear submarine underwater ocean",
-                "Now dive beneath the ocean into a three billion dollar nuclear machine with infinite air, infinite water, and one human flaw.",
-            ),
-            (
-                "spacesuit-vacuum-balloon-layers",
-                "SPACESUIT 14 LAYERS",
-                "0.3 ATM DACRON",
-                "astronaut spacewalk earth nasa",
-                "Finally, step outside into the total vacuum of space where ordinary pressure turns cloth into an unbendable balloon.",
+                "SR-71 MACH 3.2",
+                "315 °C HEAT",
+                "TITANIUM EXPANSION",
+                [
+                    "supersonic fighter jet aircraft runway",
+                    "jet engine afterburner flame night",
+                    "titanium metal aerospace engineering",
+                    "high altitude blue sky stratosphere earth",
+                    "military aircraft hangar silhouette",
+                    "supersonic jet flying clouds sunset",
+                ],
+                "amber",
+                "Finally, look at the fastest jet ever built — a titanium spy plane engineered so radically that it had to drip fuel straight onto the tarmac before takeoff.",
             ),
         ]
-        eligible_companions = [c for c in companion_pool if c[0] != base_tid]
-        rot_offset = int(hashlib.md5(base_tid.encode("utf-8")).hexdigest()[:8], 16) % max(len(eligible_companions), 1)
-        rotated = eligible_companions[rot_offset:] + eligible_companions[:rot_offset]
-        chosen_companions = rotated[:3]
-        for ch_idx, (c_tid, c_title, c_metric, c_query, c_bridge) in enumerate(chosen_companions, start=2):
+
+        eligible = [c for c in mega_pool if c[0] != base_tid]
+        rot_offset = int(hashlib.md5(base_tid.encode("utf-8")).hexdigest()[:8], 16) % max(len(eligible), 1)
+        rotated = eligible[rot_offset:] + eligible[:rot_offset]
+        chosen_companions = rotated[:9]
+
+        motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"]
+        for ch_idx, (c_tid, c_title, c_metric, c_stat_lbl, c_queries, c_accent, c_bridge) in enumerate(chosen_companions, start=2):
             arc_lines = list(TOPIC_STORY_ARCS.get(c_tid, []))
             if not arc_lines:
                 continue
-            # Clean trailing loop connector on the final beat of each chapter so documentary narration completes cleanly
-            if arc_lines[-1].rstrip().endswith(("to", "you", "why", "never", "can")):
-                arc_lines[-1] = f"It is pure physics doing the heavy lifting silently behind the scenes of {c_title.lower()}."
+            ch_title_clean = f"{ch_idx}. {c_title.title()}"
+            ch_badge = f"CH {ch_idx:02d} / 10 · {c_title[:24]}"
             expanded.append(
                 {
                     "narration": c_bridge,
-                    "visual_type": "data_plate",
-                    "plate_mode": "metric_hero",
-                    "plate_data": {
-                        "title": f"CHAPTER 0{ch_idx} // {c_title}",
-                        "hero_value": c_metric,
-                        "subtitle": "VERIFIED ENGINEERING BREAKDOWN",
-                        "accent": "cyan" if ch_idx % 2 == 0 else "amber",
-                    },
-                    "visual_query": c_query,
-                    "hud_tag": f"CH.0{ch_idx} · {c_title[:16]}",
+                    "visual_type": "photo_grade",
+                    "visual_query": c_queries[0],
+                    "chapter_index": ch_idx,
+                    "chapter_title": ch_title_clean,
+                    "v10_chapter_badge": ch_badge,
+                    "v10_show_stat": True,
+                    "v10_stat_metric": c_metric,
+                    "v10_stat_label": c_stat_lbl,
+                    "v10_accent": c_accent,
+                    "hud_tag": ch_badge,
                     "hud_metric": c_metric,
-                    "hud_delta": f"MECHANISM {ch_idx}/4",
-                    "sfx": "xray_scan",
-                    "camera_motion": "zoom_in",
+                    "hud_delta": f"CHAPTER {ch_idx}/10",
+                    "sfx": "whoosh",
+                    "camera_motion": motions[ch_idx % len(motions)],
                 }
             )
-            for l_idx, line in enumerate(arc_lines):
+            for l_idx, raw_line in enumerate(arc_lines):
+                cleaned_line = _clean_doc_line(raw_line, c_title)
                 expanded.append(
                     {
-                        "narration": line,
-                        "visual_type": "photo_grade" if l_idx % 2 == 0 else "data_plate",
-                        "plate_mode": "metric_hero" if l_idx % 4 == 1 else "radar_alert",
-                        "plate_data": {
-                            "title": c_title,
-                            "hero_value": c_metric,
-                            "metric": c_metric,
-                            "subtitle": _trim_at_word_boundary(line.upper(), 44),
-                            "accent": "amber" if l_idx % 2 else "cyan",
-                            "severity": "HIGH",
-                        },
-                        "visual_query": c_query,
-                        "hud_tag": f"CH.0{ch_idx} · {l_idx + 1:02d}",
+                        "narration": cleaned_line,
+                        "visual_type": "photo_grade",
+                        "visual_query": c_queries[(l_idx + 1) % len(c_queries)],
+                        "chapter_index": ch_idx,
+                        "chapter_title": ch_title_clean,
+                        "v10_chapter_badge": ch_badge,
+                        "v10_show_stat": l_idx == 2,
+                        "v10_stat_metric": c_metric if l_idx == 2 else "",
+                        "v10_stat_label": c_stat_lbl if l_idx == 2 else "",
+                        "v10_accent": c_accent,
+                        "hud_tag": f"CH {ch_idx:02d} · {l_idx + 1:02d}",
                         "hud_metric": c_metric,
                         "hud_delta": c_title[:18],
-                        "sfx": "whoosh" if l_idx == 0 else ("sub_boom" if l_idx == len(arc_lines) - 2 else "tick"),
-                        "camera_motion": ["zoom_in", "pan_right", "zoom_out", "pan_left"][l_idx % 4],
+                        "sfx": "sub_boom" if l_idx == len(arc_lines) - 2 else ("whoosh" if l_idx % 2 == 0 else "tick"),
+                        "camera_motion": motions[(ch_idx + l_idx) % len(motions)],
                     }
                 )
 
-        # High-converting documentary conclusion targeting our 25-34 adult engineering audience
+        # High-converting documentary finale driving subscriptions + comment velocity
         expanded.append(
             {
                 "narration": (
-                    "Every one of these four systems solves an extreme physical problem with deceptively simple geometry and physics. "
-                    "Subscribe to Velum Dispatch for daily sixty frames per second X-Ray breakdowns, and tell us in the comments which machine we should slice open next."
+                    "Ten completely different corners of reality — from cockpit survival rules and sixty two trillion dollar antimatter "
+                    "to the crushing depths of the Mariana Trench — all governed by hidden numbers most people never see. "
+                    "Which of these ten shocked you the most? Drop the number in the comments right now, and subscribe to Velum Dispatch "
+                    "for daily full-screen reality breakdowns and weekly deep-dive documentaries."
                 ),
-                "visual_type": "data_plate",
-                "plate_mode": "debate_cta_plate",
-                "plate_data": {
-                    "question": "WHICH HIDDEN MECHANISM SURPRISED YOU MOST?",
-                    "option_a": "DROP YOUR PICK",
-                    "option_b": "+ SUBSCRIBE",
-                },
-                "visual_query": q(0),
+                "visual_type": "photo_grade",
+                "visual_query": "earth from space night city lights glowing",
+                "chapter_index": 11,
+                "chapter_title": "Outro: Which Reality Shocked You Most?",
+                "v10_chapter_badge": "VELUM DISPATCH · SUBSCRIBE",
+                "v10_show_stat": True,
+                "v10_stat_metric": "10 / 10 DECODED",
+                "v10_stat_label": "COMMENT YOUR PICK",
+                "v10_accent": "amber",
                 "hud_tag": "VELUM DISPATCH · NEXT",
-                "hud_metric": "4 / 4 DECODED",
+                "hud_metric": "10 / 10 DECODED",
                 "hud_delta": "SUBSCRIBE",
                 "sfx": "sonar",
                 "camera_motion": "zoom_out",
@@ -1969,6 +2158,13 @@ class ScriptEngine:
                         "camera_motion",
                         ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"][idx % 5],
                     ),
+                    "chapter_index": raw.get("chapter_index"),
+                    "chapter_title": raw.get("chapter_title", ""),
+                    "v10_chapter_badge": raw.get("v10_chapter_badge", ""),
+                    "v10_show_stat": bool(raw.get("v10_show_stat", False)),
+                    "v10_stat_metric": str(raw.get("v10_stat_metric", "")),
+                    "v10_stat_label": str(raw.get("v10_stat_label", "")),
+                    "v10_accent": str(raw.get("v10_accent", "amber")),
                 }
             )
 
@@ -1993,12 +2189,17 @@ class ScriptEngine:
 
         if fmt == "shorts":
             self._enrich_v10_cinema_beats(normalized_beats, topic)
+        else:
+            # Ensure every long-form Mega Documentary beat is full-screen V10 cinema
+            for b in normalized_beats:
+                b["visual_type"] = "photo_grade"
 
         full_narration = " ".join(b["narration"] for b in normalized_beats)
         script_payload = {
             "format": fmt,
-            "v10_cinema_mode": fmt == "shorts",
+            "v10_cinema_mode": True,
             "v6_schematic_mode": False,
+            "is_mega_documentary": fmt == "longform",
             "episode_num": int(topic.get("episode_num", 9)),
             "topic_id": topic["topic_id"],
             "pillar": topic["pillar"],

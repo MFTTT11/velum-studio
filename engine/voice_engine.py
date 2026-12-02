@@ -538,6 +538,106 @@ def _synthesize_shorts_per_beat(
     return clean_wav, total_dur, all_words, timed_beats
 
 
+def _synthesize_longform_per_chapter(
+    beats: List[Dict[str, Any]],
+    voice: str,
+    rate: str,
+    voice_dir: Path,
+    lang: str,
+) -> Tuple[Path, float, List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """V10.1 Mega-Documentary Per-Chapter TTS: ~11 clean Edge-TTS chunks -> exact YouTube Chapters & 0-typo captions!"""
+    # Group consecutive beats by chapter_index so Edge-TTS gets natural ~115-word paragraphs (fast & zero timeouts)
+    chapters: List[List[Dict[str, Any]]] = []
+    cur_key: Any = None
+    for b in beats:
+        ch_key = b.get("chapter_index")
+        if not chapters or ch_key != cur_key:
+            chapters.append([b])
+            cur_key = ch_key
+        else:
+            chapters[-1].append(b)
+
+    pcm_chunks: List[np.ndarray] = []
+    timed_beats: List[Dict[str, Any]] = []
+    all_words: List[Dict[str, Any]] = []
+    cursor_sec = 0.0
+    locked_voice = voice
+
+    for c_idx, ch_beats in enumerate(chapters):
+        ch_text = " ".join(str(b.get("narration", "")).strip() for b in ch_beats if str(b.get("narration", "")).strip())
+        if not ch_text:
+            continue
+        if c_idx > 0:
+            asyncio.run(asyncio.sleep(0.55))
+            # Natural 420ms documentary chapter breath pause
+            pause_samples = int(0.42 * 48000)
+            pcm_chunks.append(np.zeros((pause_samples, 2), dtype=np.int16))
+            cursor_sec += pause_samples / 48000.0
+
+        c_mp3 = voice_dir / f"chapter_{c_idx:02d}_raw.mp3"
+        c_wav = voice_dir / f"chapter_{c_idx:02d}_clean.wav"
+        used_voice_holder: List[str] = []
+        raw_bounds = asyncio.run(
+            _synthesize_edge_tts_async(ch_text, locked_voice, c_mp3, rate=rate, voice_out=used_voice_holder)
+        )
+        if used_voice_holder and used_voice_holder[0] != locked_voice:
+            locked_voice = used_voice_holder[0]
+
+        raw_dur = _probe_duration(c_mp3)
+        _clean_voice_with_silenceremove(c_mp3, c_wav)
+        c_pcm = _read_pcm_stereo_48k(c_wav)
+        actual_dur = len(c_pcm) / 48000.0
+
+        ch_start = cursor_sec
+        pcm_chunks.append(c_pcm)
+        cursor_sec += actual_dur
+        ch_end = cursor_sec
+
+        scaled_w = _scale_fallback_words(raw_bounds, raw_dur, actual_dur)
+        ch_words = _reconcile_words_to_script(scaled_w, ch_text, offset_sec=ch_start, dur_sec=actual_dur)
+        all_words.extend(ch_words)
+
+        # Distribute chapter's visual beats proportionally by word count across [ch_start, ch_end]
+        b_counts = [max(1, len(re.findall(r"\S+", str(b.get("narration", ""))))) for b in ch_beats]
+        total_cw = sum(b_counts)
+        b_cursor = ch_start
+        w_cursor = 0
+        for b_local_idx, (b_item, wc) in enumerate(zip(ch_beats, b_counts)):
+            is_last_in_ch = b_local_idx == len(ch_beats) - 1
+            if is_last_in_ch:
+                b_end = ch_end
+            elif ch_words and (w_cursor + wc - 1) < len(ch_words):
+                b_end = max(b_cursor + 1.2, min(ch_end - 0.6, float(ch_words[w_cursor + wc - 1]["end"])))
+            else:
+                b_end = min(ch_end, b_cursor + actual_dur * (wc / max(total_cw, 1)))
+            entry = dict(b_item)
+            entry["index"] = len(timed_beats) + 1
+            entry["start"] = round(b_cursor, 3)
+            entry["end"] = round(b_end, 3)
+            entry["duration"] = round(max(0.5, b_end - b_cursor), 3)
+            timed_beats.append(entry)
+            b_cursor = b_end
+            w_cursor += wc
+
+    clean_wav = voice_dir / "narration_clean.wav"
+    combined = np.concatenate(pcm_chunks, axis=0) if pcm_chunks else np.zeros((48000, 2), dtype=np.int16)
+    total_dur = _write_pcm_stereo_48k(clean_wav, combined)
+    if timed_beats:
+        timed_beats[-1]["end"] = total_dur
+        n_vis = len(timed_beats)
+        for i, tb in enumerate(timed_beats):
+            tb["hud_progress"] = round((i + 1) / max(n_vis, 1), 3)
+    logger.info(
+        "V10.1 Mega-Doc Per-Chapter TTS complete: %d chapters -> %d shots | %.2fs (%.1f min) | %d words",
+        len(chapters),
+        len(timed_beats),
+        total_dur,
+        total_dur / 60.0,
+        len(all_words),
+    )
+    return clean_wav, total_dur, all_words, timed_beats
+
+
 def synthesize_voice_and_align(
     script: Dict[str, Any],
     work_dir: Path,
@@ -550,12 +650,14 @@ def synthesize_voice_and_align(
     is_v10 = bool(script.get("v10_cinema_mode"))
     is_v6 = bool(script.get("v6_schematic_mode"))
     is_per_beat_mode = is_v10 or is_v6
-    # VELUM V9.3/V10: AndrewMultilingualNeural at high-retention +22% Shorts cadence (~21-24s target -> 80%+ APV!)
+    # VELUM V9.3/V10: AndrewMultilingualNeural (+22% crisp Shorts cadence / +11% authoritative Mega-Doc cadence)
     if lang == "en" and is_per_beat_mode:
         voice = "en-US-AndrewMultilingualNeural"
     else:
         voice = brand.get("voices", {}).get(lang, "en-US-BrianMultilingualNeural")
-    effective_rate = speech_rate or ("+22%" if is_per_beat_mode else ("+20%" if fmt == "shorts" else "+10%"))
+    effective_rate = speech_rate or (
+        "+22%" if (fmt == "shorts" and is_per_beat_mode) else ("+20%" if fmt == "shorts" else "+11%")
+    )
 
     voice_dir = work_dir / "voice"
     voice_dir.mkdir(parents=True, exist_ok=True)
@@ -572,6 +674,17 @@ def synthesize_voice_and_align(
         )
         clean_wav, clean_dur, words, timed_beats = _synthesize_shorts_per_beat(
             script["beats"], voice, effective_rate, voice_dir, lang, sub_cut_cinema=is_v10
+        )
+        raw_dur = clean_dur
+    # V10.1 Long-Form Per-Chapter Synthesis: 10 chapters -> exact YouTube timestamps & 0-typo captions!
+    elif is_v10 and fmt == "longform" and len(script.get("beats", [])) >= 4:
+        logger.info(
+            "Synthesizing V10.1 Mega-Documentary Per-Chapter Edge-TTS (%s, rate=%s)...",
+            voice,
+            effective_rate,
+        )
+        clean_wav, clean_dur, words, timed_beats = _synthesize_longform_per_chapter(
+            script["beats"], voice, effective_rate, voice_dir, lang
         )
         raw_dur = clean_dur
     else:

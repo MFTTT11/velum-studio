@@ -210,6 +210,7 @@ def _build_native_omni_seo(
     script: Dict[str, Any],
     voice_data: Dict[str, Any],
     brand: Dict[str, Any],
+    latest_longform: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     """Construct a verified 300+ word micro-article SEO + GEO + AEO package natively."""
     kw = topic["primary_keyword"]
@@ -219,24 +220,37 @@ def _build_native_omni_seo(
 
     f0, f1, f2, f3 = facts[0], facts[1], facts[2], facts[3]
 
-    # Build chapter markers from timed beats (4 clean chapters)
+    # Build REAL clickable YouTube chapter markers from timed beats (all 10 chapters for Mega Docs!)
     timed_beats = voice_data.get("timed_beats", [])
     total_dur = float(voice_data.get("duration", 40.0))
-    chapters = [
-        f"00:00 — The Shock Hook: {topic['shock_hook_stat']}",
-        f"{_format_chapter_ts(total_dur * 0.22)} — Why {kw.title()} Breaks Human Intuition",
-        f"{_format_chapter_ts(total_dur * 0.52)} — Real-World Visual Comparison ({f1['value']} vs {f3['value']})",
-        f"{_format_chapter_ts(total_dur * 0.80)} — The Exponential System Behind the Numbers",
-    ]
+    chapters: List[str] = []
+    seen_ch_idx: set[Any] = set()
+    for tb in timed_beats:
+        ch_title = str(tb.get("chapter_title") or "").strip()
+        ch_idx = tb.get("chapter_index")
+        if ch_title and ch_idx not in seen_ch_idx:
+            seen_ch_idx.add(ch_idx)
+            ts = "00:00" if not chapters else _format_chapter_ts(float(tb.get("start", 0.0)))
+            chapters.append(f"{ts} — {ch_title}")
+    if len(chapters) < 3:
+        chapters = [
+            f"00:00 — The Shock Hook: {topic['shock_hook_stat']}",
+            f"{_format_chapter_ts(total_dur * 0.22)} — Why {kw.title()} Breaks Human Intuition",
+            f"{_format_chapter_ts(total_dur * 0.52)} — Real-World Visual Comparison ({f1['value']} vs {f3['value']})",
+            f"{_format_chapter_ts(total_dur * 0.80)} — The Exponential System Behind the Numbers",
+        ]
 
-    # Build 100% unique episode-specific documentary description (V8: zero boilerplate template openings!)
+    # Build 100% unique episode-specific documentary description (V10.1: zero boilerplate!)
     spoken_summary = re.sub(r"\s+", " ", str(script.get("full_narration") or "").strip())
+    if len(spoken_summary) > 1100:
+        spoken_summary = spoken_summary[:1097].rsplit(" ", 1)[0] + "..."
     hook_sub = str(topic.get("hook_subtext") or kw).strip()
+    is_mega_doc = bool(script.get("is_mega_documentary") or script.get("format") == "longform")
     article_paragraphs = [
         (
             f"{spoken_summary} "
-            f"In this {brand['channel_name']} 60fps X-Ray engineering breakdown of {kw}, we peel back the outer surface "
-            f"to show the exact physical mechanism at work ({hook_sub.lower()})."
+            f"In this {brand['channel_name']} full-screen cinema breakdown of {kw}, we reveal the real verified numbers "
+            f"and hidden rules most people walk past every day ({hook_sub.lower()})."
         ),
         (
             f"Key physical measurements behind {kw}: {f0['label'].lower()} hits {f0['value']}, "
@@ -292,6 +306,29 @@ def _build_native_omni_seo(
         "#Shorts" if script["format"] == "shorts" else "#Documentary",
     ]
 
+    # V10.1 High-CTR Evergreen Mega-Documentary Titles & Shorts -> Long-Form Watch-Hour Funnel!
+    raw_titles = list(topic["title_variants"][:3])
+    if is_mega_doc:
+        hook_clean = re.sub(r"\s+", " ", str(topic.get("shock_hook_stat") or kw).strip()).title()
+        cand_a = f"10 Wild Realities That Break Intuition ({hook_clean})"
+        if len(cand_a) > 74:
+            cand_a = "10 Wild Realities That Break Human Intuition"
+        titles_ab = [
+            cand_a,
+            "10 Hidden Rules & Science Secrets Nobody Ever Explained",
+            "10 Extreme Real-World Numbers Your Brain Cannot Picture",
+        ]
+    else:
+        titles_ab = raw_titles
+
+    lf_yt_id = str((latest_longform or {}).get("youtube_id") or "").strip()
+    lf_title = str((latest_longform or {}).get("title") or "Full 9-Minute Documentary").strip()
+    funnel_banner = (
+        f"WATCH THE FULL 9-MIN DOCUMENTARY -> https://youtu.be/{lf_yt_id} ({lf_title})\n\n"
+        if (script.get("format") == "shorts" and lf_yt_id)
+        else ""
+    )
+
     faq_text = "\n\n".join(f"Q: {item['q']}\nA: {item['a']}" for item in aeo_faq)
     chapters_section = (
         "\n\n--- CHAPTERS ---\n" + "\n".join(chapters)
@@ -299,22 +336,33 @@ def _build_native_omni_seo(
         else ""
     )
     description_full = (
-        f"{topic['title_variants'][0]}\n\n"
+        f"{funnel_banner}{titles_ab[0]}\n\n"
         + "\n\n".join(article_paragraphs)
-        + "\n\n--- VERIFIED ENGINEERING DATA ---\n"
+        + "\n\n--- VERIFIED DATA SUMMARY ---\n"
         + "\n".join(geo_bullets)
         + chapters_section
         + "\n\n--- QUICK FAQ ---\n"
         + faq_text
-        + f"\n\nSubscribe to {brand['channel_name']} ({brand['handle']}) for daily X-Ray breakdowns of hidden engineering & physics.\n\n"
+        + f"\n\nSubscribe to {brand['channel_name']} ({brand['handle']}) for daily full-screen reality breakdowns & weekly deep-dive documentaries.\n\n"
         + " ".join(hashtags)
     )
 
     debate = topic.get("debate_hook") or {}
-    pinned_comment = debate.get("pinned") or (
-        f"Honest question: did you expect {f0['value']} vs {f1['value']}? "
-        f"Drop which hidden machine or physics mystery we should X-Ray next — top comment gets built tomorrow."
-    )
+    if is_mega_doc:
+        pinned_comment = (
+            "Which of these 10 hidden realities shocked you the most? Drop the chapter number below — "
+            "and subscribe for our next 9-minute deep-dive documentary!"
+        )
+    else:
+        base_pin = debate.get("pinned") or (
+            f"Honest question: did you expect {f0['value']} vs {f1['value']}? "
+            f"Drop which hidden reality we should decode next — top comment gets made!"
+        )
+        pinned_comment = (
+            f"{base_pin}\n\nWant 10 wild realities in one full documentary? Watch here -> https://youtu.be/{lf_yt_id}"
+            if lf_yt_id
+            else base_pin
+        )
 
     tags = list(
         dict.fromkeys(
@@ -323,19 +371,19 @@ def _build_native_omni_seo(
                 topic["topic_id"].replace("-", " "),
                 f"{kw} explained",
                 "how it works",
-                "engineering explained",
-                "physics animation",
-                "hidden mechanics",
-                "x-ray animation",
+                "mind blowing facts",
+                "hidden realities",
+                "science explained",
+                "engineering secrets",
                 "velum dispatch",
                 pillar.lower(),
-                "science shorts" if script["format"] == "shorts" else "engineering documentary",
+                "science shorts" if script["format"] == "shorts" else "mini documentary",
             ]
         )
     )
 
     return {
-        "titles_ab": topic["title_variants"][:3],
+        "titles_ab": titles_ab[:3],
         "description_full": description_full,
         "geo_summary_bullets": geo_bullets,
         "aeo_faq": aeo_faq,
@@ -376,6 +424,7 @@ def generate_omni_seo_package(
     voice_data: Dict[str, Any],
     out_dir: Path,
     llm: Optional[ZeroCostLLMClient] = None,
+    latest_longform: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     """Generate complete VSEO/SEO/GEO/AEO package + multi-language SRT tracks."""
     brand = load_brand_config()
@@ -385,7 +434,7 @@ def generate_omni_seo_package(
     slug_filename = f"{slug}.mp4"
     vseo_audit = _verify_vseo_in_whisper(voice_data.get("words", []), topic["primary_keyword"])
 
-    package = _build_native_omni_seo(topic, script, voice_data, brand)
+    package = _build_native_omni_seo(topic, script, voice_data, brand, latest_longform=latest_longform)
 
     # Optionally enrich via free-tier LLM if key is configured (keeping >=300 word floor)
     if llm.is_available:
@@ -408,17 +457,22 @@ def generate_omni_seo_package(
             if isinstance(llm_seo.get("aeo_faq"), list) and len(llm_seo["aeo_faq"]) == 3:
                 package["aeo_faq"] = llm_seo["aeo_faq"]
 
-    # V9: Shorts use burned-in English captions & strictly English metadata (zero unsubtitled foreign bait!)
+    # V10.1: Clean Tier-1 English targeting (Shorts: burned-in 4K captions; Long-Form: clean English .srt, zero foreign-click AVD drag!)
     if script.get("format") == "shorts":
         srt_tracks: Dict[str, str] = {}
         localizations: Dict[str, Dict[str, str]] = {}
     else:
-        srt_tracks = generate_multilang_srt_tracks(
-            voice_data.get("timed_beats", []), out_dir, slug, llm=llm
-        )
-        localizations = generate_video_localizations(
-            package["titles_ab"][0], package["description_full"]
-        )
+        srt_dir = out_dir / "subtitles"
+        srt_dir.mkdir(parents=True, exist_ok=True)
+        cues = _build_srt_cues_from_beats(voice_data.get("timed_beats", []))
+        srt_blocks = [
+            f"{idx}\n{_format_srt_ts(c['start'])} --> {_format_srt_ts(c['end'])}\n{c['text']}\n"
+            for idx, c in enumerate(cues, start=1)
+        ]
+        en_srt_file = srt_dir / f"{slug}.en.srt"
+        en_srt_file.write_text("\n".join(srt_blocks), encoding="utf-8")
+        srt_tracks = {"en": str(en_srt_file)}
+        localizations = {}
 
     word_count = len(package["description_full"].split())
     full_seo = {

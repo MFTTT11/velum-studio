@@ -158,6 +158,7 @@ def render_v10_cinema_overlay(
     beat_local_t: float = 1.0,
     show_stat_pill: bool = False,
     accent_name: str = "amber",
+    chapter_badge: str = "",
 ) -> Image.Image:
     """Render minimal floating Apple/Vox glass overlays directly onto full-screen real footage."""
     w, h = size
@@ -178,6 +179,22 @@ def render_v10_cinema_overlay(
     cx = (safe_left + safe_right) // 2 if is_vertical else (w // 2)
 
     pulse = 0.5 + 0.5 * math.sin(time_sec * math.tau * 1.4)
+
+    # 0. Landscape 16:9 Mega-Documentary Chapter Pill (top-left sleek glass badge, never blocks subject!)
+    if not is_vertical and chapter_badge and time_sec > 2.35:
+        cb_txt = chapter_badge.upper()[:46]
+        cb_f = _v10_font("mono", 22)
+        cbb = draw.textbbox((0, 0), cb_txt, font=cb_f)
+        cb_w = (cbb[2] - cbb[0]) + 46
+        draw.rounded_rectangle(
+            [48, 36, 48 + cb_w, 80],
+            radius=12,
+            fill=(*DARK_GLASS, 192),
+            outline=(*accent, 210),
+            width=2,
+        )
+        draw.ellipse([64, 52, 74, 62], fill=(*accent, 245))
+        draw.text((84, 46 - cbb[1]), cb_txt, font=cb_f, fill=(*WHITE, 248))
 
     # 1. 0.0-2.35s Giant Frame-0 100% Opaque Shock Hook (stops scrolling thumb immediately!)
     hook_dur = 2.35

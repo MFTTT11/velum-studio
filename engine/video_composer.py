@@ -359,6 +359,13 @@ def build_kinetic_ass_subtitles(
         outline_w = 4
         shadow_w = 3
         spacing = 0.8
+    elif editorial_v6 and not is_vertical:
+        font_size = 54
+        margin_v = 68
+        margin_lr = 140
+        outline_w = 4
+        shadow_w = 3
+        spacing = 0.6
     else:
         font_size = 88 if is_vertical else 68
         margin_v = 470 if is_vertical else 78
@@ -397,10 +404,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         else:
             merged_words.append(dict(raw_w, word=tok))
 
-    # Group words cleanly (V8.1 punchy 3-word dopamine bursts; kinetic mode: 2-word punch)
+    # Group words cleanly (V8.1 punchy 3-word Shorts bursts; 5-word cinema documentary lines on 16:9)
     if editorial_v6 and is_vertical:
         max_words_grp = 3
         max_chars_grp = 21
+    elif editorial_v6 and not is_vertical:
+        max_words_grp = 5
+        max_chars_grp = 38
     else:
         max_words_grp = 2 if is_vertical else 3
         max_chars_grp = 15 if is_vertical else 22
@@ -589,7 +599,7 @@ def compose_cinematic_video(
     size = (1080, 1920) if fmt == "shorts" else (1920, 1080)
     w, h = size
     out_w, out_h = (2160, 3840) if fmt == "shorts" else (w, h)
-    fps = 60
+    fps = 60 if fmt == "shorts" else 30
     total_dur = float(voice_data["duration"])
     timed_beats = voice_data["timed_beats"]
     words = voice_data["words"]
@@ -917,8 +927,9 @@ def compose_cinematic_video(
                 if abs((t_sec + 1.0 / fps) - next_start) < (1.2 / fps):
                     prev_beat_last_frame = frame_bgr.copy()
 
-            # Refresh live overlay at 15fps (every 4 frames) + always on frame 0 and beat switches
-            if frame_idx % 4 == 0 or local_frame == 0 or cached_hud_blend is None:
+            # Refresh live overlay (Shorts: 15fps every 4 frames; Long-Form 30fps: 5fps every 6 frames for 3x faster render)
+            hud_stride = 4 if fmt == "shorts" else 6
+            if frame_idx % hud_stride == 0 or local_frame == 0 or cached_hud_blend is None:
                 if is_v10:
                     hud_pil = render_v10_cinema_overlay(
                         size=size,
@@ -932,6 +943,7 @@ def compose_cinematic_video(
                         beat_local_t=local_t,
                         show_stat_pill=bool(beat.get("v10_show_stat", False)),
                         accent_name=str(beat.get("v10_accent", "amber")),
+                        chapter_badge=str(beat.get("v10_chapter_badge", "")),
                     )
                 else:
                     in_hook = t_sec <= hook_window
@@ -978,11 +990,13 @@ def compose_cinematic_video(
             f"ass={ass_path.name}"
         )
         crf_val = "18"
+        x264_preset = "fast"
         bitrate_guard = ["-maxrate", "45M", "-bufsize", "90M", "-threads", "4"]
     else:
         vf_filter = f"unsharp=3:3:0.45:3:3:0.0,eq=contrast=1.04:saturation=1.08,ass={ass_path.name}"
-        crf_val = "17"
-        bitrate_guard = ["-maxrate", "25M", "-bufsize", "50M", "-threads", "4"]
+        crf_val = "20"
+        x264_preset = "veryfast"
+        bitrate_guard = ["-maxrate", "16M", "-bufsize", "32M", "-threads", "4"]
 
     final_cmd = [
         ffmpeg,
@@ -996,7 +1010,7 @@ def compose_cinematic_video(
         "-c:v",
         "libx264",
         "-preset",
-        "fast",
+        x264_preset,
         "-crf",
         crf_val,
         *bitrate_guard,
