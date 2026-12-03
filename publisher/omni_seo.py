@@ -324,7 +324,7 @@ def _build_native_omni_seo(
     lf_yt_id = str((latest_longform or {}).get("youtube_id") or "").strip()
     lf_title = str((latest_longform or {}).get("title") or "Full 9-Minute Documentary").strip()
     funnel_banner = (
-        f"WATCH THE FULL 9-MIN DOCUMENTARY -> https://youtu.be/{lf_yt_id} ({lf_title})\n\n"
+        f"WATCH THE FULL 9-MIN DOCUMENTARY: https://youtu.be/{lf_yt_id} ({lf_title})\n\n"
         if (script.get("format") == "shorts" and lf_yt_id)
         else ""
     )
@@ -359,7 +359,7 @@ def _build_native_omni_seo(
             f"Drop which hidden reality we should decode next — top comment gets made!"
         )
         pinned_comment = (
-            f"{base_pin}\n\nWant 10 wild realities in one full documentary? Watch here -> https://youtu.be/{lf_yt_id}"
+            f"{base_pin}\n\nWant 10 wild realities in one full documentary? Watch here: https://youtu.be/{lf_yt_id}"
             if lf_yt_id
             else base_pin
         )

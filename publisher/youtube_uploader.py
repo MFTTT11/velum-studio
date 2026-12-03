@@ -126,6 +126,7 @@ def compute_warmup_plan(
     state_db: StateDB,
     now_utc: Optional[datetime] = None,
     exclude_video_uid: Optional[str] = None,
+    fmt_override: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Determine V9 blitz day, 2/day Shorts quota, spacing guard, and next non-colliding slot."""
     now = now_utc or datetime.now(timezone.utc)
@@ -152,13 +153,18 @@ def compute_warmup_plan(
     shorts_today = state_db.count_videos_by_format_since("shorts", today_start)
     longform_recent = state_db.count_videos_by_format_since("longform", two_days_ago)
 
-    if allow_longform and longform_recent == 0 and shorts_today >= 1:
+    if fmt_override in ("shorts", "longform"):
+        recommended_format = fmt_override
+    elif allow_longform and longform_recent == 0 and shorts_today >= 1:
         recommended_format = "longform"
+    else:
+        recommended_format = "shorts"
+
+    if recommended_format == "longform":
         candidate_hours = [18]
         minute_offset = 30
         daily_quota_reached = False
     else:
-        recommended_format = "shorts"
         candidate_hours = shorts_hours
         minute_offset = 0
         daily_quota_reached = shorts_today >= daily_shorts_cap
@@ -517,7 +523,7 @@ def upload_video_package(
     fmt: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Upload video + thumbnail + quota-safe captions + pinned comment via YouTube API v3."""
-    plan = compute_warmup_plan(state_db, exclude_video_uid=video_uid)
+    plan = compute_warmup_plan(state_db, exclude_video_uid=video_uid, fmt_override=fmt)
     publish_at = plan["publish_at"]
     effective_fmt = _resolve_upload_format(video_uid, video_path, seo_package, state_db, plan, explicit_fmt=fmt)
     env_dry = os.getenv("AUTOPILOT_DRY_RUN", "false").lower() == "true"
@@ -653,7 +659,13 @@ def upload_video_package(
                 ).execute()
                 logger.info("Uploaded Variant A thumbnail for %s", yt_id)
             except Exception as exc:
-                logger.warning("Thumbnail upload skipped/deferred (%s)", type(exc).__name__)
+                status = getattr(getattr(exc, "resp", None), "status", None)
+                logger.warning(
+                    "Thumbnail upload skipped/deferred (%s status=%s: %s)",
+                    type(exc).__name__,
+                    status,
+                    str(exc)[:180],
+                )
 
         # 2. Quota-Safe Captions:
         #    - Shorts: SKIP captions().insert completely (burned-in kinetic captions + 10-language

@@ -357,21 +357,24 @@ def build_kinetic_ass_subtitles(
     if editorial_v6 and is_vertical:
         font_size = 66
         margin_v = 425
-        margin_lr = 70
+        margin_l = 64
+        margin_r = 175
         outline_w = 4
         shadow_w = 3
         spacing = 0.8
     elif editorial_v6 and not is_vertical:
         font_size = 54
         margin_v = 68
-        margin_lr = 140
+        margin_l = 140
+        margin_r = 140
         outline_w = 4
         shadow_w = 3
         spacing = 0.6
     else:
         font_size = 88 if is_vertical else 68
         margin_v = 470 if is_vertical else 78
-        margin_lr = 58 if is_vertical else 120
+        margin_l = 58 if is_vertical else 120
+        margin_r = 165 if is_vertical else 120
         outline_w = 8
         shadow_w = 4
         spacing = 1.2
@@ -385,7 +388,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Kinetic,{font_name},{font_size},&H00FAF7F5,&H000B9EF5,&H00070C14,&H88070C14,-1,0,0,0,100,100,{spacing},0,1,{outline_w},{shadow_w},2,{margin_lr},{margin_lr},{margin_v},1
+Style: Kinetic,{font_name},{font_size},&H00FAF7F5,&H000B9EF5,&H00070C14,&H88070C14,-1,0,0,0,100,100,{spacing},0,1,{outline_w},{shadow_w},2,{margin_l},{margin_r},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

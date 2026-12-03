@@ -54,6 +54,8 @@ BREAKOUT_FAST_VPH = 80.0
 
 FAST_RESCUE_MIN_AGE_HOURS = 24.0
 FAST_RESCUE_MAX_VIEWS = 250
+ZERO_TRACTION_AGE_HOURS = 14.0
+ZERO_TRACTION_MAX_VIEWS = 25
 TITLE_RESCUE_MIN_AGE_HOURS = 36.0
 TITLE_RESCUE_MAX_VIEWS = 950
 TITLE_RESCUE_COOLDOWN_HOURS = 24.0
@@ -370,7 +372,10 @@ def _should_trigger_18h_title_rescue(
         return False
     if hours_since_last_mut < TITLE_RESCUE_COOLDOWN_HOURS:
         return False
-    # Fast 4-hour rescue on fresh stalled uploads (Variant A -> B while still inside fresh feed push!)
+    # Zero-traction early rescue on stalled uploads (e.g., <25 views after 14h live -> swap immediately!)
+    if cur_var == 0 and age_hours >= ZERO_TRACTION_AGE_HOURS and views < ZERO_TRACTION_MAX_VIEWS:
+        return True
+    # Fast 24-hour rescue on fresh stalled uploads (Variant A -> B while still inside fresh feed push!)
     if cur_var == 0 and age_hours >= FAST_RESCUE_MIN_AGE_HOURS and views < FAST_RESCUE_MAX_VIEWS:
         return True
     if views >= TITLE_RESCUE_MAX_VIEWS:
@@ -594,12 +599,23 @@ def run_growth_mutation_cycle(
                     if is_public_live and _should_trigger_18h_title_rescue(vid, age_hours, views, titles, hours_since_mut):
                         next_var = cur_var + 1
                         new_title = titles[next_var]
+                        is_zero_traction = (
+                            cur_var == 0
+                            and age_hours >= ZERO_TRACTION_AGE_HOURS
+                            and views < ZERO_TRACTION_MAX_VIEWS
+                        )
                         is_fast_rescue = (
                             cur_var == 0
                             and age_hours >= FAST_RESCUE_MIN_AGE_HOURS
                             and views < FAST_RESCUE_MAX_VIEWS
                         )
-                        if is_fast_rescue:
+                        if is_zero_traction:
+                            reason = (
+                                f"Zero-Traction 14h Title Rescue: age={age_hours:.1f}h >= "
+                                f"{ZERO_TRACTION_AGE_HOURS:.0f}h & "
+                                f"views={views} < {ZERO_TRACTION_MAX_VIEWS}"
+                            )
+                        elif is_fast_rescue:
                             reason = (
                                 f"Fast 24h Title Rescue: age={age_hours:.1f}h >= "
                                 f"{FAST_RESCUE_MIN_AGE_HOURS:.0f}h & "

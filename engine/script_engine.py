@@ -626,7 +626,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "In nineteen eighty two, spoiled flight food poisoned ten crew members over the Atlantic.",
         "At thirty six thousand feet, if both pilots collapse together, nobody lands the plane.",
         "So captains and co-pilots eat totally separate menus and avoid risky seafood before flying.",
-        "Subscribe for wild real rules daily, because one bad tray explains why",
+        "One spoiled inflight tray in nineteen eighty two changed cockpit safety forever, proving why",
     ],
     "antimatter-62-trillion-one-gram": [
         "Forget diamonds and gold — the most expensive substance on Earth costs sixty two trillion dollars a gram.",
@@ -634,7 +634,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Every particle collider in human history combined has created less than twenty nanograms total.",
         "Just one single gram touching regular matter would unleash a forty three kiloton explosion.",
         "That single pinch could power a rocket straight to Mars — or erase an entire city.",
-        "Subscribe for daily reality shocks, because nothing costs more than",
+        "Twenty nanograms total ever made — yet nothing on Earth costs more than",
     ],
     "space-without-helmet-15-seconds": [
         "Movies lied — you do not explode or freeze instantly in outer space without a helmet.",
@@ -642,7 +642,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "With zero air pressure, saliva on your tongue boils immediately at normal body heat.",
         "Your skin stretches to double size, yet stays tough enough to keep your blood inside.",
         "In just fifteen seconds, vacuum rips oxygen straight out of your lungs and you black out.",
-        "Subscribe for real physics daily, because ninety seconds is all you survive before",
+        "Ninety seconds is all the time you survive in open vacuum before",
     ],
     "airplane-seats-misaligned-windows": [
         "Ever pay extra for a window seat and stare straight at a blank plastic wall?",
@@ -650,7 +650,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Boeing and Airbus cut fixed window spacing into the metal fuselage decades ago for wider rows.",
         "Inside the cabin, every seat bolts onto hidden sliding floor tracks like train rails.",
         "Airlines slide seats tighter from thirty five inches to twenty eight to pack twenty four extra tickets.",
-        "Subscribe for hidden everyday tricks, because greedy floor rails explain",
+        "Those greedy sliding floor rails under your shoes explain why",
     ],
     "all-humans-sugar-cube-density": [
         "Squeeze out empty atomic space, and all eight billion humans fit inside one single sugar cube.",
@@ -658,7 +658,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "If an atom's nucleus were a marble on a football field, its electrons would orbit top seats.",
         "You only feel solid because invisible electric fields push back before atoms ever touch.",
         "Crush that empty space away, and humanity becomes one tiny cube weighing four hundred million tons.",
-        "Subscribe for wild scale facts daily, because reality is emptier than you think when you",
+        "Every solid object you touch is ninety nine point nine nine percent empty space, which explains why",
     ],
     "deepest-hole-mariana-everest-scale": [
         "Drop Mount Everest into the deepest ocean trench, and its peak completely disappears underwater.",
@@ -666,7 +666,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Everest towers eight thousand eight hundred meters high, yet Challenger Deep drops nearly eleven thousand.",
         "That leaves over two full kilometers of freezing dark ocean still sitting above the summit.",
         "Down there, water slams every square inch with over one thousand atmospheres of deadly pressure.",
-        "Subscribe for extreme scale daily, because Earth's tallest mountain looks tiny when you",
+        "Two full kilometers of ocean still bury Earth's tallest mountain, proving why",
     ],
     "highway-cat-eyes-secret-colors": [
         "If the glowing reflectors on a highway ever flash bright red ahead, stop your car immediately.",
@@ -674,7 +674,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "White markers trace your lane, and yellow warns you where oncoming traffic begins.",
         "Spot a bright blue reflector in the road? That pinpoints a hidden fire hydrant for firefighters.",
         "And glowing red means you entered a highway ramp backwards straight into oncoming cars.",
-        "Subscribe for life saving secrets daily, because zero electricity powers them, yet",
+        "Zero electricity powers those tiny glass eyes, yet one color shift warns you when",
     ],
     "amazon-money-per-second-scale": [
         "In the twenty seconds you watch this video, Amazon just made four hundred thousand dollars.",
@@ -682,7 +682,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Every single day, over one point seven billion dollars flows across its global logistics machine.",
         "Its giant robotic warehouses ship more than one hundred eighty cardboard boxes every single second.",
         "Yet the wildest plot twist? Most of Amazon's real profit comes from cloud servers, not packages.",
-        "Subscribe for wild money scale daily, because by the time this loops",
+        "Every three seconds another sixty thousand dollars clears, which explains how",
     ],
     "lightning-5x-hotter-than-sun": [
         "A single bolt of lightning flashes five times hotter than the blazing surface of the Sun.",
@@ -690,7 +690,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "While the Sun burns at five thousand five hundred degrees, lightning superheats air to thirty thousand.",
         "Even crazier, that blinding plasma channel is barely two centimeters wide — thinner than your thumb.",
         "That instant explosion blasts air outward faster than sound, creating the shockwave we call thunder.",
-        "Subscribe for wild science daily, because over eight million times a day",
+        "Over eight million lightning bolts strike Earth every single day, flashing hotter than",
     ],
     "deadliest-depth-free-dive-limit": [
         "Dive two hundred meters on one breath, and ocean pressure crushes your lungs down to fist size.",
@@ -698,7 +698,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "At two hundred fourteen meters, twenty one atmospheres of seawater squeeze chest air to one twentieth.",
         "Your heart automatically plunges to twenty beats per minute like a diving whale conserving oxygen.",
         "Blood floods into chest vessels to stiffen your ribcage so the ocean cannot collapse it.",
-        "Subscribe for wild human limits daily, because your body still remembers the ocean when you",
+        "At two hundred meters down, your body awakens a million-year-old whale reflex before",
     ],
 }
 
@@ -1228,10 +1228,9 @@ def _topic_specific_beats(topic: Dict[str, Any], fmt: str) -> List[Dict[str, Any
         expanded: List[Dict[str, Any]] = [
             {
                 "narration": (
-                    f"Hidden inside ordinary flights, oceans, highways, and the laws of physics are ten shocking realities "
-                    f"most people walk past every day without ever noticing. "
-                    f"Over the next eight minutes, we are breaking down ten verified mysteries that completely shatter human intuition — "
-                    f"starting right now with {kw}."
+                    f"Starting right now with {kw}: hidden inside ordinary flights, oceans, highways, and the laws of physics "
+                    f"are ten shocking realities most people walk past every day without noticing. "
+                    f"Over the next eight minutes, we are decoding all ten verified mysteries from first principles."
                 ),
                 "visual_type": "photo_grade",
                 "visual_query": q(0),

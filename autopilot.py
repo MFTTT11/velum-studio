@@ -413,6 +413,7 @@ def run_single_cycle(
         state_db=state_db,
         out_dir=out_dir,
         dry_run=dry_run or None,
+        fmt=target_format,
     )
 
     # 11. Multilingual Anti-Spam Comment Responder (15–45 min human delay)
