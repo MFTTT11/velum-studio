@@ -505,8 +505,8 @@ def _synthesize_shorts_per_beat(
                 entry["end"] = sub_e
                 entry["duration"] = round(sub_e - sub_s, 3)
                 if p > 0:
-                    if q_pool:
-                        entry["visual_query"] = q_pool[(idx + p * 3) % len(q_pool)]
+                    # Keep sub-cut strictly topic-matched (same visual_query with distinct clip variant_index,
+                    # avoiding unrelated jumps like showing a scale while talking about rockets!)
                     entry["camera_motion"] = motions[(len(timed_beats) + p) % len(motions)]
                     entry["sfx"] = "whoosh"
                     entry["is_twist_beat"] = False

@@ -1077,8 +1077,8 @@ def run_comment_cycle(
         except Exception as exc:
             logger.debug("Could not resolve own channel ID (%s)", type(exc).__name__)
 
-        # Batch statistics lookup (1 quota unit for up to 25 active videos so older hits are never missed!)
-        active_videos = videos[:25]
+        # Batch statistics lookup (1 quota unit for up to 40 active videos so older hits are never missed!)
+        active_videos = videos[:40]
         batch_ids = [str(v["youtube_id"]) for v in active_videos if v.get("youtube_id")]
         stats_map: Dict[str, Dict[str, Any]] = {}
         if batch_ids:

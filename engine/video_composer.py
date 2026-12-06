@@ -440,13 +440,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         groups.append(cur)
 
     lines: List[str] = [header]
-    for grp in groups:
+    for grp_idx, grp in enumerate(groups):
+        next_grp_start = (
+            float(groups[grp_idx + 1][0]["start"])
+            if (grp_idx + 1 < len(groups) and groups[grp_idx + 1])
+            else None
+        )
         for active_idx, active_w in enumerate(grp):
             start = float(active_w["start"])
             if active_idx + 1 < len(grp):
                 end = max(start + 0.07, float(grp[active_idx + 1]["start"]))
             else:
-                end = max(start + 0.11, float(active_w["end"]))
+                raw_end = max(start + 0.12, float(active_w["end"]))
+                # V11.1 Zero-Blink Caption Bridge: close micro-gaps (<=0.26s) between beats so captions never flash empty!
+                if next_grp_start is not None and 0.0 < (next_grp_start - raw_end) <= 0.26:
+                    end = next_grp_start
+                else:
+                    end = raw_end
 
             parts: List[str] = []
             for j, w_obj in enumerate(grp):

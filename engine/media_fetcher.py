@@ -279,49 +279,54 @@ class MediaFetcher:
     def _search_pexels_videos(self, query: str, orientation: str) -> List[Tuple[str, float]]:
         if not self.pexels_key:
             return []
-        try:
-            resp = requests.get(
-                "https://api.pexels.com/videos/search",
-                headers={"Authorization": self.pexels_key, "User-Agent": USER_AGENT},
-                params={"query": query, "orientation": orientation, "size": "large", "per_page": 8},
-                timeout=SEARCH_TIMEOUT_SEC,
-            )
-            if resp.status_code != 200:
-                return []
-            out: List[Tuple[str, float]] = []
-            want_portrait = orientation == "portrait"
-            for v in resp.json().get("videos", []):
-                dur = float(v.get("duration", 6.0))
-                mp4s = [
-                    f
-                    for f in v.get("video_files", [])
-                    if f.get("file_type") == "video/mp4" and f.get("link")
-                ]
-                if not mp4s:
+        core_terms = _extract_core_terms(query)
+        attempts = [query]
+        short_q = " ".join(core_terms[:2])
+        if short_q and short_q.lower() != query.lower():
+            attempts.append(short_q)
+        want_portrait = orientation == "portrait"
+        for q_try in attempts:
+            try:
+                resp = requests.get(
+                    "https://api.pexels.com/videos/search",
+                    headers={"Authorization": self.pexels_key, "User-Agent": USER_AGENT},
+                    params={"query": q_try, "orientation": orientation, "per_page": 10},
+                    timeout=SEARCH_TIMEOUT_SEC,
+                )
+                if resp.status_code != 200:
                     continue
-                # V11 Crystal-Glass Resolution Lock: strictly prefer native portrait 1080x1920 / 4K for Shorts!
-                def _rank(f: Dict[str, Any]) -> Tuple[int, int, int]:
-                    fw = int(f.get("width") or 0)
-                    fh = int(f.get("height") or 0)
-                    orient_ok = 1 if ((want_portrait and fh >= fw) or (not want_portrait and fw >= fh)) else 0
-                    # Reject tiny blurry sources; prefer native 1080p-4K (sweet spot: 1080..2160)
-                    min_dim = min(fw, fh)
-                    hi_res = 2 if 1080 <= min_dim <= 2160 else (1 if min_dim >= 720 else 0)
-                    # Among HD/4K candidates, prefer 1080p/1440p/4K cleanly without picking 8K giants
-                    px_score = min(fw * fh, 3840 * 2160)
-                    return (orient_ok, hi_res, px_score)
+                out: List[Tuple[str, float]] = []
+                for v in resp.json().get("videos", []):
+                    dur = float(v.get("duration", 6.0))
+                    mp4s = [
+                        f
+                        for f in v.get("video_files", [])
+                        if f.get("file_type") == "video/mp4" and f.get("link")
+                    ]
+                    if not mp4s:
+                        continue
+                    # V11.1 Crystal-Glass Resolution Lock: strictly prefer native portrait 1080x1920 / 4K!
+                    def _rank(f: Dict[str, Any]) -> Tuple[int, int, int]:
+                        fw = int(f.get("width") or 0)
+                        fh = int(f.get("height") or 0)
+                        orient_ok = 1 if ((want_portrait and fh >= fw) or (not want_portrait and fw >= fh)) else 0
+                        min_dim = min(fw, fh)
+                        hi_res = 2 if 1080 <= min_dim <= 2160 else (1 if min_dim >= 720 else 0)
+                        px_score = min(fw * fh, 3840 * 2160)
+                        return (orient_ok, hi_res, px_score)
 
-                best = max(mp4s, key=_rank)
-                bw, bh = int(best.get("width") or 0), int(best.get("height") or 0)
-                if want_portrait and bh < 1080:
-                    continue
-                if not want_portrait and bw < 1280:
-                    continue
-                out.append((best["link"], dur))
-            return out
-        except Exception as exc:
-            logger.debug("Pexels video search skipped (%s)", type(exc).__name__)
-            return []
+                    best = max(mp4s, key=_rank)
+                    bw, bh = int(best.get("width") or 0), int(best.get("height") or 0)
+                    if want_portrait and bh < 1080:
+                        continue
+                    if not want_portrait and bw < 1280:
+                        continue
+                    out.append((best["link"], dur))
+                if out:
+                    return out
+            except Exception as exc:
+                logger.debug("Pexels video search skipped (%s)", type(exc).__name__)
+        return []
 
     def _search_pixabay_videos(self, query: str, orientation: str) -> List[Tuple[str, float]]:
         """High-bitrate HD/4K real moving cinema footage via Pixabay Video API (when PIXABAY_API_KEY is set)."""
@@ -657,18 +662,26 @@ class MediaFetcher:
     def _search_pexels(self, query: str, orientation: str) -> List[str]:
         if not self.pexels_key:
             return []
-        try:
-            resp = requests.get(
-                "https://api.pexels.com/v1/search",
-                headers={"Authorization": self.pexels_key, "User-Agent": USER_AGENT},
-                params={"query": query, "orientation": orientation, "per_page": 6},
-                timeout=SEARCH_TIMEOUT_SEC,
-            )
-            if resp.status_code == 200:
-                photos = resp.json().get("photos", [])
-                return [p["src"]["large2x"] for p in photos if p.get("src", {}).get("large2x")]
-        except Exception as exc:
-            logger.debug("Pexels photo search skipped (%s)", type(exc).__name__)
+        core = _extract_core_terms(query)
+        attempts = [query]
+        short_q = " ".join(core[:2])
+        if short_q and short_q.lower() != query.lower():
+            attempts.append(short_q)
+        for q_try in attempts:
+            try:
+                resp = requests.get(
+                    "https://api.pexels.com/v1/search",
+                    headers={"Authorization": self.pexels_key, "User-Agent": USER_AGENT},
+                    params={"query": q_try, "orientation": orientation, "per_page": 8},
+                    timeout=SEARCH_TIMEOUT_SEC,
+                )
+                if resp.status_code == 200:
+                    photos = resp.json().get("photos", [])
+                    urls = [p["src"]["large2x"] for p in photos if p.get("src", {}).get("large2x")]
+                    if urls:
+                        return urls
+            except Exception as exc:
+                logger.debug("Pexels photo search skipped (%s)", type(exc).__name__)
         return []
 
     def _search_pixabay(self, query: str, orientation: str) -> List[str]:

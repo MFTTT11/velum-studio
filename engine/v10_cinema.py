@@ -260,25 +260,25 @@ def render_v10_cinema_overlay(
             ty += 34
         draw.text((x0 + 38, ty - vbb[1]), rolled_val, font=val_f, fill=(*WHITE, int(255 * e_in)))
 
-    # 3. 74%+ V11 Polarizing Comment-War Pill (topic-specific A/B choice -> drives real comments & algo breakout!)
+    # 3. 74%+ V11 Polarizing Comment-War Pill (bold 28px mobile-readable A/B trigger -> drives real comments!)
     if is_vertical and global_progress >= 0.74:
-        clean_debate = debate_prompt.strip().upper()[:42] if debate_prompt else ""
-        cta_txt = clean_debate or "A OR B?  ->  DROP YOUR PICK BELOW"
+        clean_debate = debate_prompt.strip().upper()[:38] if debate_prompt else ""
+        cta_txt = clean_debate or "A OR B?  ->  COMMENT NOW"
         pill_col = CYAN if global_progress >= 0.88 else CORAL
-        cta_f = _fit_v10_font(draw, cta_txt, "mono", 22, safe_w - 76, min_size=16)
+        cta_f = _fit_v10_font(draw, cta_txt, "headline", 30, safe_w - 84, min_size=20)
         cbb = draw.textbbox((0, 0), cta_txt, font=cta_f)
-        cw = (cbb[2] - cbb[0]) + 56
+        cw = (cbb[2] - cbb[0]) + 64
         cx0 = max(safe_left, cx - cw // 2)
-        cy0 = 1236
+        cy0 = 1228
         draw.rounded_rectangle(
-            [cx0, cy0, cx0 + cw, cy0 + 48],
-            radius=24,
-            fill=(*DARK_GLASS, 212),
-            outline=(*pill_col, int(195 + 60 * pulse)),
-            width=2,
+            [cx0, cy0, cx0 + cw, cy0 + 58],
+            radius=29,
+            fill=(*DARK_GLASS, 224),
+            outline=(*pill_col, int(200 + 55 * pulse)),
+            width=3,
         )
-        draw.ellipse([cx0 + 18, cy0 + 18, cx0 + 30, cy0 + 30], fill=(*pill_col, int(200 + 55 * pulse)))
-        draw.text((cx0 + 40, cy0 + 13 - cbb[1]), cta_txt, font=cta_f, fill=(*WHITE, 252))
+        draw.ellipse([cx0 + 20, cy0 + 22, cx0 + 34, cy0 + 36], fill=(*pill_col, int(205 + 50 * pulse)))
+        draw.text((cx0 + 46, cy0 + 14 - cbb[1]), cta_txt, font=cta_f, fill=(*WHITE, 255))
 
     # 4. Ultra-minimal 4px glowing hairline progress bar at very bottom edge
     bar_h = 6 if is_vertical else 5
