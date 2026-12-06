@@ -42,24 +42,26 @@ logger = get_logger("video_composer")
 
 
 def _build_grade_luts() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Precompute vibrant cinema S-curve, adaptive shadow-lift LUT, and split-tone LUTs."""
+    """V11 Crystal-Glass OLED HDR LUTs: pure deep blacks (0->0), sparkling highlights (1->1), zero gray haze."""
     x = np.arange(256, dtype=np.float32) / 255.0
-    exp_x = np.clip(x * 0.96 + 0.015, 0.0, 1.0)
-    scurve = np.clip(exp_x * exp_x * (3.0 - 2.0 * exp_x) * 0.45 + exp_x * 0.55, 0.0, 1.0)
+    # True anchor-locked cinema S-curve (0.0 stays 0.0, 1.0 stays 1.0 -> razor-sharp HDR contrast!)
+    scurve = np.clip(x * x * (3.0 - 2.0 * x) * 0.36 + x * 0.64, 0.0, 1.0)
     curve_lut = np.clip(np.rint(scurve * 255.0), 0, 255).astype(np.uint8)
 
-    lifted = np.clip((x**0.82) * 1.06 + 0.02, 0.0, 1.0)
-    lifted_scurve = np.clip(lifted * lifted * (3.0 - 2.0 * lifted) * 0.35 + lifted * 0.65, 0.0, 1.0)
+    # Gentle adaptive shadow recovery ONLY for genuinely dark night/space footage (keeps deep blacks clean!)
+    lifted = np.clip(x**0.84, 0.0, 1.0)
+    lifted_scurve = np.clip(lifted * lifted * (3.0 - 2.0 * lifted) * 0.30 + lifted * 0.70, 0.0, 1.0)
     dark_lift_lut = np.clip(np.rint(lifted_scurve * 255.0), 0, 255).astype(np.uint8)
 
+    # Subtle modern Sony/Apple cinema split-tone (clean cool shadows + crisp warm highlights, never muddy)
     luma = np.arange(256, dtype=np.float32) / 255.0
-    shadow_w = np.clip(1.0 - luma * 1.7, 0.0, 1.0)
-    high_w = np.clip((luma - 0.48) * 1.8, 0.0, 1.0)
+    shadow_w = np.clip((0.42 - luma) / 0.42, 0.0, 1.0) * np.clip(luma / 0.08, 0.0, 1.0)
+    high_w = np.clip((luma - 0.56) / 0.44, 0.0, 1.0) * np.clip((1.0 - luma) / 0.06, 0.0, 1.0)
     split_lut = np.stack(
         [
-            np.rint((shadow_w * 0.042 - high_w * 0.018) * 255.0),  # B
-            np.rint((shadow_w * 0.016 + high_w * 0.012) * 255.0),  # G
-            np.rint((-shadow_w * 0.014 + high_w * 0.040) * 255.0),  # R
+            np.rint((shadow_w * 0.026 - high_w * 0.012) * 255.0),  # B
+            np.rint((shadow_w * 0.010 + high_w * 0.008) * 255.0),  # G
+            np.rint((-shadow_w * 0.010 + high_w * 0.026) * 255.0),  # R
         ],
         axis=1,
     ).astype(np.int16)
@@ -71,24 +73,27 @@ _GRADE_CURVE_LUT, _DARK_LIFT_LUT, _SPLIT_TONE_LUT = _build_grade_luts()
 
 @lru_cache(maxsize=8)
 def _get_vignette_mask_u16(h: int, w: int) -> np.ndarray:
-    """Precompute and cache subtle Q8 radial vignette mask (keeps edges bright and crisp)."""
+    """Precompute whisper-light Q8 edge vignette (0.88..1.0 so center & skies stay 100% luminous glass)."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     nx = (xx / max(w - 1, 1) - 0.5) * 2.0
     ny = (yy / max(h - 1, 1) - 0.5) * 2.0
     dist2 = nx * nx + ny * ny
-    vig = np.clip(1.0 - 0.16 * (dist2**1.25), 0.78, 1.0)[:, :, None]
+    vig = np.clip(1.0 - 0.10 * (dist2**1.35), 0.88, 1.0)[:, :, None]
     return np.rint(vig * 256.0).astype(np.uint16)
 
 
 def _apply_cinematic_grade(bgr: np.ndarray) -> np.ndarray:
-    """Apply crisp, bright Netflix/Vox teal-amber cinema grade with adaptive dark-scene lift."""
+    """V11 Crystal-Glass HDR Cinema Grade: pure OLED blacks, luminous highlights & micro-clarity pop."""
     sample_mean = float(bgr[::16, ::16].mean())
-    lut = _DARK_LIFT_LUT if sample_mean < 66.0 else _GRADE_CURVE_LUT
+    lut = _DARK_LIFT_LUT if sample_mean < 52.0 else _GRADE_CURVE_LUT
     base = cv2.LUT(bgr, lut)
     gray = cv2.cvtColor(base, cv2.COLOR_BGR2GRAY)
     toned = np.clip(base.astype(np.int16) + _SPLIT_TONE_LUT[gray], 0, 255).astype(np.uint16)
     h, w = bgr.shape[:2]
-    return ((toned * _get_vignette_mask_u16(h, w)) >> 8).astype(np.uint8)
+    graded = ((toned * _get_vignette_mask_u16(h, w)) >> 8).astype(np.uint8)
+    # Local micro-clarity unsharp mask (Lightroom Clarity pop — turns soft HD into glass-sharp 4K!)
+    blur = cv2.GaussianBlur(graded, (0, 0), sigmaX=1.05)
+    return cv2.addWeighted(graded, 1.32, blur, -0.32, 0.0)
 
 
 def _extract_hero_bg_pil(
@@ -195,7 +200,7 @@ def _load_beat_visual(
                     if not ok or f_bgr is None:
                         break
                     if f_bgr.shape[1] != w or f_bgr.shape[0] != h:
-                        f_bgr = cv2.resize(f_bgr, (w, h), interpolation=cv2.INTER_LINEAR)
+                        f_bgr = cv2.resize(f_bgr, (w, h), interpolation=cv2.INTER_CUBIC)
                     clip_frames.append(_apply_cinematic_grade(f_bgr))
             finally:
                 cap.release()
@@ -283,7 +288,7 @@ def _ken_burns_frame(
         src_bgr,
         mat,
         (out_w, out_h),
-        flags=cv2.INTER_LINEAR,
+        flags=cv2.INTER_CUBIC,
         borderMode=cv2.BORDER_REFLECT_101,
     )
 
@@ -720,7 +725,7 @@ def compose_cinematic_video(
                     "clip_path": clip_path,
                     "photo_path": photo_path,
                     "max_frames": (
-                        max(18, min(90, int(math.ceil(beat_dur * 30.0)) + 6))
+                        max(24, min(160, int(math.ceil(beat_dur * 60.0)) + 6))
                         if fmt == "shorts"
                         else max(18, min(60, int(math.ceil(beat_dur * 14.0)) + 4))
                     ),
@@ -774,9 +779,9 @@ def compose_cinematic_video(
         "-c:v",
         "libx264",
         "-preset",
-        "ultrafast",
+        "superfast" if fmt == "shorts" else "ultrafast",
         "-crf",
-        "14",
+        "10" if fmt == "shorts" else "14",
         "-pix_fmt",
         "yuv420p",
         str(raw_video_mp4),
@@ -891,13 +896,13 @@ def compose_cinematic_video(
                 vf_idx = min(len(v_frames) - 1, int(vf_pos))
                 base_v = v_frames[vf_idx]
                 if fmt == "shorts":
-                    # Subtle dynamic cinema push-in on top of real moving footage
-                    v_scale = 1.01 + 0.045 * local_t
+                    # Crisp cubic subpixel cinema push-in (zero bilinear blur!)
+                    v_scale = 1.005 + 0.045 * local_t
                     v_tx = (w * (1.0 - v_scale)) * 0.5
                     v_ty = (h * (1.0 - v_scale)) * 0.5
                     v_mat = np.array([[v_scale, 0.0, v_tx], [0.0, v_scale, v_ty]], dtype=np.float32)
                     frame_bgr = cv2.warpAffine(
-                        base_v, v_mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101
+                        base_v, v_mat, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101
                     )
                 else:
                     frame_bgr = base_v
@@ -928,7 +933,7 @@ def compose_cinematic_video(
                 p_ty = (h * (1.0 - p_scale)) * 0.5
                 p_mat = np.array([[p_scale, 0.0, p_tx], [0.0, p_scale, p_ty]], dtype=np.float32)
                 frame_bgr = cv2.warpAffine(
-                    frame_bgr, p_mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101
+                    frame_bgr, p_mat, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101
                 )
                 if prev_beat_last_frame is not None and local_frame < 2:
                     blend_a = 0.62 + 0.25 * local_frame
@@ -966,6 +971,7 @@ def compose_cinematic_video(
                         show_stat_pill=bool(beat.get("v10_show_stat", False)),
                         accent_name=str(beat.get("v10_accent", "amber")),
                         chapter_badge=str(beat.get("v10_chapter_badge", "")),
+                        debate_prompt=str(beat.get("v11_debate_prompt", "")),
                     )
                 else:
                     in_hook = t_sec <= hook_window
@@ -1013,14 +1019,23 @@ def compose_cinematic_video(
     output_mp4.parent.mkdir(parents=True, exist_ok=True)
     if fmt == "shorts":
         vf_filter = (
-            "scale=2160:3840:flags=lanczos,"
-            "unsharp=5:5:0.55:5:5:0.0,"
-            "eq=contrast=1.05:saturation=1.12,"
+            "scale=2160:3840:flags=lanczos+accurate_rnd+full_chroma_int,"
+            "unsharp=5:5:0.75:5:5:0.0,"
+            "eq=contrast=1.06:saturation=1.15,"
             f"ass={ass_path.name}"
         )
-        crf_val = "18"
-        x264_preset = "fast"
-        bitrate_guard = ["-maxrate", "45M", "-bufsize", "90M", "-threads", "4"]
+        crf_val = "16"
+        x264_preset = "medium"
+        bitrate_guard = [
+            "-x264-params",
+            "aq-mode=3:aq-strength=0.9:deblock=-1,-1",
+            "-maxrate",
+            "55M",
+            "-bufsize",
+            "110M",
+            "-threads",
+            "4",
+        ]
     else:
         vf_filter = (
             "scale=1920:1080:flags=lanczos,"

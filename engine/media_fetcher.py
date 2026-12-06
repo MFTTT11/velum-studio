@@ -37,9 +37,9 @@ from core.config import get_ffmpeg_bin, get_logger
 logger = get_logger("media_fetcher")
 
 USER_AGENT = "VelumBroadcastEngine/3.0 (https://github.com/MFTTT11/velum-studio; educational)"
-MAX_RAW_VIDEO_BYTES = 12_000_000
-SEARCH_TIMEOUT_SEC = 7
-DOWNLOAD_TIMEOUT_SEC = 10
+MAX_RAW_VIDEO_BYTES = 28_000_000
+SEARCH_TIMEOUT_SEC = 8
+DOWNLOAD_TIMEOUT_SEC = 18
 
 GENERIC_STOP_WORDS = {
     "dark",
@@ -274,7 +274,7 @@ class MediaFetcher:
             return lock
 
     # ------------------------------------------------------------------
-    # REAL MOVING VIDEO B-ROLL SOURCES (Pexels Video -> NASA -> Wikimedia)
+    # REAL MOVING VIDEO B-ROLL SOURCES (Pexels 4K/1080p -> Pixabay HD -> NASA -> Wikimedia)
     # ------------------------------------------------------------------
     def _search_pexels_videos(self, query: str, orientation: str) -> List[Tuple[str, float]]:
         if not self.pexels_key:
@@ -283,23 +283,89 @@ class MediaFetcher:
             resp = requests.get(
                 "https://api.pexels.com/videos/search",
                 headers={"Authorization": self.pexels_key, "User-Agent": USER_AGENT},
-                params={"query": query, "orientation": orientation, "per_page": 5},
+                params={"query": query, "orientation": orientation, "size": "large", "per_page": 8},
                 timeout=SEARCH_TIMEOUT_SEC,
             )
             if resp.status_code != 200:
                 return []
             out: List[Tuple[str, float]] = []
+            want_portrait = orientation == "portrait"
             for v in resp.json().get("videos", []):
                 dur = float(v.get("duration", 6.0))
-                files = sorted(
-                    [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4" and (f.get("width") or 0) >= 640],
-                    key=lambda f: abs((f.get("width") or 1080) - 1080),
-                )
-                if files and files[0].get("link"):
-                    out.append((files[0]["link"], dur))
+                mp4s = [
+                    f
+                    for f in v.get("video_files", [])
+                    if f.get("file_type") == "video/mp4" and f.get("link")
+                ]
+                if not mp4s:
+                    continue
+                # V11 Crystal-Glass Resolution Lock: strictly prefer native portrait 1080x1920 / 4K for Shorts!
+                def _rank(f: Dict[str, Any]) -> Tuple[int, int, int]:
+                    fw = int(f.get("width") or 0)
+                    fh = int(f.get("height") or 0)
+                    orient_ok = 1 if ((want_portrait and fh >= fw) or (not want_portrait and fw >= fh)) else 0
+                    # Reject tiny blurry sources; prefer native 1080p-4K (sweet spot: 1080..2160)
+                    min_dim = min(fw, fh)
+                    hi_res = 2 if 1080 <= min_dim <= 2160 else (1 if min_dim >= 720 else 0)
+                    # Among HD/4K candidates, prefer 1080p/1440p/4K cleanly without picking 8K giants
+                    px_score = min(fw * fh, 3840 * 2160)
+                    return (orient_ok, hi_res, px_score)
+
+                best = max(mp4s, key=_rank)
+                bw, bh = int(best.get("width") or 0), int(best.get("height") or 0)
+                if want_portrait and bh < 1080:
+                    continue
+                if not want_portrait and bw < 1280:
+                    continue
+                out.append((best["link"], dur))
             return out
         except Exception as exc:
             logger.debug("Pexels video search skipped (%s)", type(exc).__name__)
+            return []
+
+    def _search_pixabay_videos(self, query: str, orientation: str) -> List[Tuple[str, float]]:
+        """High-bitrate HD/4K real moving cinema footage via Pixabay Video API (when PIXABAY_API_KEY is set)."""
+        if not self.pixabay_key:
+            return []
+        try:
+            core_q = " ".join(_extract_core_terms(query)[:3]) or query
+            resp = requests.get(
+                "https://pixabay.com/api/videos/",
+                params={
+                    "key": self.pixabay_key,
+                    "q": core_q,
+                    "safesearch": "true",
+                    "per_page": 6,
+                },
+                timeout=SEARCH_TIMEOUT_SEC,
+            )
+            if resp.status_code != 200:
+                return []
+            want_portrait = orientation == "portrait"
+            out: List[Tuple[str, float]] = []
+            for hit in resp.json().get("hits", []):
+                dur = float(hit.get("duration", 8.0))
+                vids = hit.get("videos") or {}
+                chosen = None
+                for tier in ("large", "medium"):
+                    cand = vids.get(tier) or {}
+                    cw = int(cand.get("width") or 0)
+                    ch = int(cand.get("height") or 0)
+                    curl = cand.get("url") or ""
+                    if not curl:
+                        continue
+                    # Enforce post-crop sharpness: portrait needs >=1080px height, landscape needs >=1280px width
+                    if want_portrait and ch >= 1080:
+                        chosen = (curl, dur)
+                        break
+                    if not want_portrait and cw >= 1280:
+                        chosen = (curl, dur)
+                        break
+                if chosen:
+                    out.append(chosen)
+            return out
+        except Exception as exc:
+            logger.debug("Pixabay video search skipped (%s)", type(exc).__name__)
             return []
 
     def _search_nasa_videos(self, query: str) -> List[Tuple[str, float]]:
@@ -393,12 +459,12 @@ class MediaFetcher:
                 size_bytes = int(info.get("size") or 0)
                 dur = float(info.get("duration") or 0.0)
                 url = info.get("url", "")
-                if not url or width < 640 or height < 480:
+                if not url or width < 1080 or height < 720:
                     continue
-                if dur < 3.0 or dur > 90.0 or size_bytes <= 0 or size_bytes > 22_000_000:
+                if dur < 3.0 or dur > 90.0 or size_bytes <= 0 or size_bytes > 35_000_000:
                     continue
                 size_bonus = 1 if size_bytes <= MAX_RAW_VIDEO_BYTES else 0
-                scored.append((rel + (1 if width >= 1280 else 0) + size_bonus, url, dur))
+                scored.append((rel + (2 if width >= 1920 else 1) + size_bonus, url, dur))
             scored.sort(key=lambda x: x[0], reverse=True)
             return [(u, d) for _, u, d in scored[:3]]
         except Exception as exc:
@@ -464,10 +530,11 @@ class MediaFetcher:
         seek_s: float,
         clip_len: float,
     ) -> bool:
-        """Cover-crop a moving HD segment from a cached raw source video into out_mp4 atomically."""
+        """V11 Crystal-Glass Lanczos 60fps (Shorts) / 30fps (Doc) near-lossless clip extraction."""
+        target_fps = 60 if h > w else 30
         vf = (
-            f"scale={w}:{h}:force_original_aspect_ratio=increase,"
-            f"crop={w}:{h},fps=30,unsharp=3:3:0.6:3:3:0.0"
+            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int,"
+            f"crop={w}:{h},fps={target_fps},unsharp=3:3:0.55:3:3:0.0"
         )
         tmp_out = out_mp4.with_name(f"{out_mp4.stem}.{threading.get_ident()}.tmp.mp4")
         seek_attempts = [seek_s, 0.0] if seek_s > 0.0 else [0.0]
@@ -490,11 +557,11 @@ class MediaFetcher:
                     "-c:v",
                     "libx264",
                     "-preset",
-                    "ultrafast",
+                    "fast",
                     "-threads",
                     "2",
                     "-crf",
-                    "19",
+                    "13",
                     "-pix_fmt",
                     "yuv420p",
                     str(tmp_out),
@@ -549,7 +616,9 @@ class MediaFetcher:
                 if candidates is None:
                     found: List[Tuple[str, float]] = []
                     found.extend(self._search_pexels_videos(query, orientation))
-                    if not found:
+                    if len(found) < 2:
+                        found.extend(self._search_pixabay_videos(query, orientation))
+                    if not found and orientation != "portrait":
                         found.extend(self._search_nasa_videos(query))
                     if not found:
                         found.extend(self._search_wikimedia_videos(query))
@@ -699,7 +768,7 @@ class MediaFetcher:
                     "gsrlimit": 12,
                     "prop": "imageinfo",
                     "iiprop": "url|size|mime",
-                    "iiurlwidth": 1600,
+                    "iiurlwidth": 2400,
                 },
                 timeout=SEARCH_TIMEOUT_SEC,
             )
@@ -753,7 +822,7 @@ class MediaFetcher:
             if len(buf) < 12_000:
                 return None
             img = Image.open(io.BytesIO(bytes(buf))).convert("RGB")
-            if img.width < 560 or img.height < 420:
+            if img.width < 900 or img.height < 640:
                 return None
             # Reject flat, blank, or mostly white document scans
             arr = np.asarray(img.resize((64, 64)), dtype=np.float32)

@@ -700,6 +700,88 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Blood floods into chest vessels to stiffen your ribcage so the ocean cannot collapse it.",
         "At two hundred meters down, your body awakens a million-year-old whale reflex before",
     ],
+    # ===================== VELUM V11 CRYSTAL-GLASS SURVIVAL & COMMENT-WAR LOOP SCRIPTS =====================
+    # Strictly ZERO "Subscribe for..." swipe-killers at the end -> pure 105%+ seamless infinite loops!
+    "survival-rule-falling-elevator-lie": [
+        "Jumping right before a falling elevator crashes will actually kill you faster.",
+        "To survive a falling elevator, jump or lie flat has only one right answer in real physics.",
+        "Falling at ninety kilometers an hour, jumping up only subtracts a tiny three kilometers an hour.",
+        "Worse, you slam your skull straight into the steel ceiling right before hitting the floor.",
+        "Instead, lie completely flat on your back to spread lethal impact across five times more body area.",
+        "Would you actually remember to drop flat, or panic because you thought",
+    ],
+    "rip-current-ocean-survival-trap": [
+        "Swim straight back to the beach in a rip current, and the ocean drains all your strength.",
+        "Knowing how to escape a rip current for ocean survival could literally save your life this summer.",
+        "An invisible channel pulls water seaward at two point five meters a second — faster than Olympic swimmers.",
+        "That deadly pull causes eighty percent of all beach rescues because panicking people fight straight against it.",
+        "The trick? Most rip currents are barely fifteen meters wide, so swim sideways parallel to shore instead.",
+        "Within twenty seconds you glide into calm waves — remember this rule so you never",
+    ],
+    "billionaire-1000-dollars-every-second": [
+        "Spend one thousand dollars every single second without sleeping — guess how long three hundred billion lasts.",
+        "When you spend one thousand dollars every second of billionaire wealth, you burn eighty six million daily.",
+        "At that insane speed, your first entire billion dollars disappears completely in just eleven days.",
+        "Still think three hundred billion runs dry in a few months? Lock in your guess right now.",
+        "You would spend one thousand dollars nonstop every second for nine and a half straight years.",
+        "Did you guess months or years? Because human brains totally break when you",
+    ],
+    "titanic-vs-modern-cruise-ship-shock": [
+        "Park the Titanic right beside a modern cruise ship, and it looks like a tiny toy boat.",
+        "Titanic size compared to a modern cruise ship reveals how insanely giant engineering became in one century.",
+        "In nineteen twelve, Titanic towered as the biggest moving object on Earth at forty six thousand tons.",
+        "Today's Icon of the Seas stretches twenty stories high and weighs over five times heavier.",
+        "That single floating city carries ten thousand humans with waterparks, ice rinks, and neighborhoods across open ocean.",
+        "Would you sleep on deck twenty in mid-Atlantic? Because it feels unreal until you",
+    ],
+    "plane-door-open-midflight-impossible": [
+        "Even the strongest human on Earth physically cannot open an airplane door mid-flight.",
+        "People ask can you open an airplane door mid flight — and the answer is pure pressure physics.",
+        "Cabin doors are shaped like giant bathtub plugs wider than the frame they lock into.",
+        "At thirty six thousand feet, cabin air slams outward with eight pounds on every single square inch.",
+        "Across the whole door, that invisible seal presses shut with over eleven tons of force.",
+        "You would need to bench press six heavy SUVs at once — proving why",
+    ],
+    "nuclear-bomb-vs-hurricane-energy": [
+        "Dropping a nuclear bomb straight inside a hurricane would do literally nothing to stop it.",
+        "Hurricane energy compared to a nuclear bomb exposes the scariest math on planet Earth.",
+        "One mature hurricane unleashes six hundred trillion watts — two hundred times the entire global power grid.",
+        "Every twenty minutes, that swirling storm releases the raw energy of a full ten megaton nuke.",
+        "Detonating a warhead inside would barely warm the eye while spreading radioactive fallout onto land.",
+        "Nature outpowers our deadliest weapons ten thousand to one, which is why",
+    ],
+    "deepest-pool-60m-sunken-city-fear": [
+        "Would you dive sixty meters straight down into a dark sunken city for one hundred thousand dollars?",
+        "The deepest swimming pool in the world at sixty meters holds fourteen million liters of water.",
+        "Most beginners feel intense panic at ten meters, yet this indoor abyss plunges twenty full stories.",
+        "At the bottom sit sunken apartments, an abandoned car, and a glowing underwater arcade under seven atmospheres.",
+        "It holds six Olympic pools stacked vertically — and divers must surface slowly so nitrogen doesn't boil.",
+        "Comment yes or no for one hundred thousand — seriously,",
+    ],
+    "sleep-deprivation-72-hours-brain": [
+        "Stay awake seventy two hours straight, and your brain starts dreaming while your eyes stay wide open.",
+        "What happens to your brain after seventy two hours with no sleep turns terrifyingly fast.",
+        "At twenty four hours awake, your reaction time matches driving legally drunk at zero point one zero.",
+        "By forty eight hours, your brain hijacks control with involuntary microsleeps lasting ten blank seconds.",
+        "Hit seventy two hours, and toxic waste piles up inside neurons until real waking hallucinations begin.",
+        "What is the longest you ever lasted? Because your brain rebels the moment you",
+    ],
+    "cheetah-vs-f1-car-blink-test": [
+        "Before you finish one single eye blink, a Formula One car already clears thirty meters blind.",
+        "Formula One car speed versus human blink reaction pushes the body past its breaking point.",
+        "At three hundred sixty kilometers an hour, a racing driver outruns a sprinting cheetah three to one.",
+        "Slamming the brakes takes one hundred forty kilograms of leg force while six G tries crushing your neck.",
+        "An untrained person would pass out or snap their neck muscles before finishing one fast corner.",
+        "Could you even survive Turn One at full throttle? Because",
+    ],
+    "gold-inside-earth-core-knee-deep": [
+        "There is enough solid gold trapped inside Earth's core to bury the entire planet knee-deep.",
+        "How much gold is inside Earth's core shocks everyone — ninety nine percent of all gold on Earth.",
+        "When our young planet was molten, heavy gold sank three thousand kilometers straight down to the center.",
+        "Almost every gold ring and bank bar humans ever mined arrived later inside ancient meteorite crashes.",
+        "Pull that core gold up, and fifty centimeters of solid gold would cover every continent on Earth.",
+        "Would gold instantly drop to zero dollars tomorrow? Because",
+    ],
 }
 
 
@@ -2080,6 +2162,10 @@ class ScriptEngine:
         n_total = len(normalized_beats)
 
         # Pick 3 punchy numeric stat pills on beats 1, 2, 4 (leaving Beat 0 for Frame-0 Hook & Beat 5 for climax loop)
+        debate = topic.get("debate_hook") or {}
+        debate_pill = str(debate.get("pill") or "").strip()
+        if not debate_pill and debate.get("option_a") and debate.get("option_b"):
+            debate_pill = f"{debate['option_a']} OR {debate['option_b']}? -> COMMENT"
         stat_beats = {1: 0, 2: 1, 4: min(2, max(0, len(facts) - 1))}
         for idx, b in enumerate(normalized_beats):
             b["visual_type"] = "photo_grade"
@@ -2087,6 +2173,7 @@ class ScriptEngine:
             b["topic_visual_queries"] = raw_queries
             b["camera_motion"] = motions[idx % len(motions)]
             b["v10_accent"] = accent
+            b["v11_debate_prompt"] = debate_pill
             b["is_twist_beat"] = n_total >= 5 and idx == (n_total - 2)
             if idx == 0 or b["is_twist_beat"]:
                 b["sfx"] = "sub_boom"

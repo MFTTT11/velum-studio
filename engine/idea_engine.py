@@ -2057,6 +2057,391 @@ CURATED_BLUEPRINTS: List[Dict[str, Any]] = [
             "swimmer surfacing ocean water sunlight",
         ],
     },
+    # ===================== VELUM V11 CRYSTAL-GLASS VIRAL SURVIVAL & COMMENT-WAR SLATE =====================
+    {
+        "topic_id": "survival-rule-falling-elevator-lie",
+        "pillar": "science_anomalies",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "survive a falling elevator jump or lie flat",
+        "title_variants": [
+            "Never Jump in a Falling Elevator — Do This Instead",
+            "Can You Survive a Falling Elevator by Jumping at the Last Second?",
+            "Why Jumping Inside a Falling Elevator Actually Makes It Worse",
+        ],
+        "thumbnail_hooks": [["NEVER JUMP", "IN ELEVATOR"], ["LIE FLAT", "TO SURVIVE"], ["FALLING", "ELEVATOR LIE"]],
+        "shock_hook_stat": "NEVER JUMP IN A FALLING ELEVATOR",
+        "hook_subtext": "SURVIVAL MYTH VS REAL PHYSICS",
+        "debate_hook": {
+            "pill": "LIE FLAT OR JUMP? -> COMMENT NOW",
+            "question": "IF AN ELEVATOR SNAPPED RIGHT NOW, WOULD YOU INSTINCTIVELY JUMP OR LIE FLAT?",
+            "option_a": "LIE FLAT",
+            "option_b": "JUMP ANYWAY",
+            "pinned": "Be honest: if the cables snapped right now, would you actually remember to lie flat on your back — or panic and try to jump? Drop A (Lie Flat) or B (Jump)!",
+        },
+        "wiki_entity": "Elevator",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "FALL SPEED", "value": "90 KM/H", "numeric": 90, "unit": "KM/H"},
+            {"label": "JUMP REDUCTION", "value": "ONLY 3 KM/H", "numeric": 3, "unit": "KM/H"},
+            {"label": "SAFE POSITION", "value": "FLAT ON BACK", "numeric": 1, "unit": "POSE"},
+            {"label": "FORCE SPREAD", "value": "5X MORE AREA", "numeric": 5, "unit": "X"},
+        ],
+        "visual_queries": [
+            "modern glass skyscraper elevator interior lights",
+            "skyscraper city buildings looking down vertical",
+            "person running inside dark hallway dramatic",
+            "elevator steel cables industrial shaft",
+            "emergency red light alarm dark room",
+            "tall city tower night architecture",
+        ],
+    },
+    {
+        "topic_id": "rip-current-ocean-survival-trap",
+        "pillar": "science_anomalies",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "how to escape a rip current ocean survival",
+        "title_variants": [
+            "90% of Swimmers Fight This Ocean Trap the Wrong Way",
+            "The Invisible Beach Wave Pulling You Out Faster Than Olympic Swimmers",
+            "Never Swim Back to Shore If You Feel This Underwater Pull",
+        ],
+        "thumbnail_hooks": [["DON'T SWIM", "TO SHORE"], ["INVISIBLE", "OCEAN TRAP"], ["SWIM", "SIDEWAYS"]],
+        "shock_hook_stat": "NEVER SWIM BACK TO SHORE",
+        "hook_subtext": "THIS RULE SAVES LIVES EVERY SUMMER",
+        "debate_hook": {
+            "pill": "DID YOU KNOW THIS? YES / NO",
+            "question": "HAVE YOU EVER BEEN CAUGHT IN A RIP CURRENT AT THE BEACH?",
+            "option_a": "YES TERRIFYING",
+            "option_b": "NEVER YET",
+            "pinned": "Rip currents pull at up to 2.5 meters per second — faster than Michael Phelps swims. Swimming straight toward shore exhausts you; swimming parallel to the beach escapes in seconds. Have you ever felt one pull you?",
+        },
+        "wiki_entity": "Rip_current",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "CURRENT SPEED", "value": "2.5 M / SEC", "numeric": 2.5, "unit": "M/S"},
+            {"label": "US RESCUES", "value": "80% OF ALL", "numeric": 80, "unit": "%"},
+            {"label": "CHANNEL WIDTH", "value": "ONLY 15 METERS", "numeric": 15, "unit": "M"},
+            {"label": "ESCAPE RULE", "value": "SWIM PARALLEL", "numeric": 1, "unit": "RULE"},
+        ],
+        "visual_queries": [
+            "ocean waves beach aerial turquoise water",
+            "swimmer in rough dark blue ocean waves",
+            "powerful ocean wave crashing shore slow motion",
+            "lifeguard beach coast sunset dramatic",
+            "underwater ocean bubbles dark blue sea",
+            "stormy coastline sea foam aerial",
+        ],
+    },
+    {
+        "topic_id": "billionaire-1000-dollars-every-second",
+        "pillar": "money_scale",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "spend 1000 dollars every second billionaire wealth",
+        "title_variants": [
+            "Spend $1,000 Every Second — Guess When $300 Billion Runs Out",
+            "Spending $86 Million a Day Still Takes Years to Go Broke",
+            "Your Brain Cannot Guess How Long $1,000 Per Second Lasts",
+        ],
+        "thumbnail_hooks": [["$1,000", "PER SECOND"], ["GUESS HOW", "MANY YEARS"], ["$300 BILLION", "SHOCK"]],
+        "shock_hook_stat": "SPEND $1,000 EVERY SINGLE SECOND",
+        "hook_subtext": "GUESS BEFORE SECOND 10",
+        "debate_hook": {
+            "pill": "WHAT DID YOU GUESS? -> COMMENT",
+            "question": "BEFORE THE REVEAL, HOW LONG DID YOU GUESS $300 BILLION WOULD LAST?",
+            "option_a": "FEW MONTHS",
+            "option_b": "GUESSED YEARS",
+            "pinned": "Honest test: before the answer dropped, did you guess weeks, months, or 9.5 straight years of spending $1,000 every single second without sleeping? Drop your first guess!",
+        },
+        "wiki_entity": "Billionaire",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "SPENDING PACE", "value": "$1,000 / SEC", "numeric": 1000, "unit": "USD/S"},
+            {"label": "DAILY BURN", "value": "$86.4 MILLION", "numeric": 86.4, "unit": "M USD"},
+            {"label": "1 BILLION LASTS", "value": "11.5 DAYS", "numeric": 11.5, "unit": "DAYS"},
+            {"label": "300B RUNS OUT", "value": "9.5 YEARS", "numeric": 9.5, "unit": "YEARS"},
+        ],
+        "visual_queries": [
+            "luxury superyacht ocean aerial sunset",
+            "private jet flying clouds luxury",
+            "stacks of hundred dollar bills cash closeup",
+            "manhattan skyscrapers night luxury lights",
+            "supercar driving city night neon",
+            "gold bars bank vault luxury",
+        ],
+    },
+    {
+        "topic_id": "titanic-vs-modern-cruise-ship-shock",
+        "pillar": "hidden_tech",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "titanic size compared to modern cruise ship",
+        "title_variants": [
+            "Put the Titanic Next to a Modern Cruise Ship and It Looks Tiny",
+            "Why Today's Largest Cruise Ship Is 5 Times Heavier Than Titanic",
+            "Would You Sleep on a 20-Story Floating City in Mid-Ocean?",
+        ],
+        "thumbnail_hooks": [["TITANIC LOOKS", "LIKE A TOY"], ["5X HEAVIER", "TODAY"], ["20-STORY", "FLOATING CITY"]],
+        "shock_hook_stat": "TITANIC LOOKS LIKE A LIFEBOAT",
+        "hook_subtext": "1912 GIANT VS TODAY'S MEGA SHIP",
+        "debate_hook": {
+            "pill": "BOARD A 20-FLOOR SHIP? YES / NO",
+            "question": "WOULD YOU BOARD A 7,600-PASSENGER FLOATING CITY IN THE MIDDLE OF THE OCEAN?",
+            "option_a": "YES DREAM TRIP",
+            "option_b": "NO WAY",
+            "pinned": "Titanic was 269 meters long and 46,000 gross tons. Icon of the Seas is 365 meters long, 20 decks tall, and over 5x heavier at 250,000 tons! Would you sail on it or hard pass?",
+        },
+        "wiki_entity": "Icon_of_the_Seas",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "TITANIC TONNAGE", "value": "46,328 TONS", "numeric": 46328, "unit": "TONS"},
+            {"label": "MODERN GIANT", "value": "250,800 TONS", "numeric": 250800, "unit": "TONS"},
+            {"label": "SHIP HEIGHT", "value": "20 STORIES", "numeric": 20, "unit": "DECKS"},
+            {"label": "TOTAL ONBOARD", "value": "10,000 PEOPLE", "numeric": 10000, "unit": "PPL"},
+        ],
+        "visual_queries": [
+            "massive cruise ship ocean aerial sunset",
+            "giant ocean liner sailing deep blue sea",
+            "cruise ship deck swimming pool ocean view",
+            "dark stormy atlantic ocean waves night",
+            "iceberg floating dark arctic ocean",
+            "harbor mega ship aerial lights",
+        ],
+    },
+    {
+        "topic_id": "plane-door-open-midflight-impossible",
+        "pillar": "hidden_tech",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "can you open an airplane door mid flight",
+        "title_variants": [
+            "Why Even the Strongest Human Cannot Open a Plane Door Mid-Flight",
+            "What Actually Happens If Someone Pulls an Airplane Door at 36,000 Feet",
+            "The 11-Ton Secret Holding Airplane Doors Shut in the Sky",
+        ],
+        "thumbnail_hooks": [["11 TONS", "HOLD IT SHUT"], ["PLANE DOOR", "MID-FLIGHT"], ["PHYSICALLY", "IMPOSSIBLE"]],
+        "shock_hook_stat": "11 TONS HOLD THAT DOOR SHUT",
+        "hook_subtext": "WHY NOBODY CAN OPEN IT MID-FLIGHT",
+        "debate_hook": {
+            "pill": "DOES THIS CALM FLIGHT FEAR? YES/NO",
+            "question": "DOES KNOWING 11 TONS OF AIR PRESSURE LOCK THE DOOR CALM YOUR FLIGHT ANXIETY?",
+            "option_a": "FEEL SAFER",
+            "option_b": "STILL SCARY",
+            "pinned": "Airplane doors are wedge-shaped plug doors larger than the frame — at 36,000 feet, cabin air slams them outward with over 11 tons of force. You'd need to lift 6 SUVs at once just to budge it!",
+        },
+        "wiki_entity": "Plug_door",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "DOOR FORCE", "value": "11+ TONS", "numeric": 11, "unit": "TONS"},
+            {"label": "PRESSURE DIFF", "value": "8 PSI", "numeric": 8, "unit": "PSI"},
+            {"label": "DOOR DESIGN", "value": "PLUG WEDGE", "numeric": 1, "unit": "LOCK"},
+            {"label": "CRUISE HEIGHT", "value": "36,000 FEET", "numeric": 36000, "unit": "FT"},
+        ],
+        "visual_queries": [
+            "commercial airplane wing flying high clouds",
+            "airplane cabin interior passengers sky",
+            "aircraft door metal aviation close up",
+            "passenger jet flying bright blue sky",
+            "airport runway jet takeoff dramatic",
+            "clouds view airplane window sunset",
+        ],
+    },
+    {
+        "topic_id": "nuclear-bomb-vs-hurricane-energy",
+        "pillar": "science_anomalies",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "hurricane energy compared to nuclear bomb",
+        "title_variants": [
+            "Why Nuking a Hurricane Would Do Literally Nothing",
+            "1 Hurricane Unleashes 10,000 Nuclear Bombs of Raw Power",
+            "The Terrifying Math Behind Nature's Deadliest Engine",
+        ],
+        "thumbnail_hooks": [["1 HURRICANE =", "10,000 NUKES"], ["NUKING A", "HURRICANE?"], ["600 TRILLION", "WATTS"]],
+        "shock_hook_stat": "1 HURRICANE = 10,000 NUKES",
+        "hook_subtext": "WHY A NUCLEAR BOMB DOES NOTHING",
+        "debate_hook": {
+            "pill": "COULD HUMANS EVER STOP ONE? YES/NO",
+            "question": "DO YOU THINK HUMANITY WILL EVER INVENT TECH STRONG ENOUGH TO STOP A HURRICANE?",
+            "option_a": "IN 100 YEARS",
+            "option_b": "NEVER POSSIBLE",
+            "pinned": "A mature hurricane releases 600 trillion watts — roughly 10,000 Hiroshima bombs over its lifetime, or a nuke every 20 minutes. Dropping a bomb inside it would just make a radioactive hurricane!",
+        },
+        "wiki_entity": "Tropical_cyclone",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "STORM POWER", "value": "600 TRILLION W", "numeric": 600, "unit": "TW"},
+            {"label": "EVERY 20 MIN", "value": "1 NUCLEAR BOMB", "numeric": 1, "unit": "NUKE"},
+            {"label": "GLOBAL POWER", "value": "200X WORLD GRID", "numeric": 200, "unit": "X"},
+            {"label": "WIND SPEED", "value": "300 KM/H", "numeric": 300, "unit": "KM/H"},
+        ],
+        "visual_queries": [
+            "hurricane eye storm from space satellite",
+            "massive ocean storm waves wind palm trees",
+            "nuclear explosion mushroom cloud fire",
+            "dark supercell tornado storm clouds",
+            "lightning thunderstorm ocean sky",
+            "earth atmosphere swirling cyclone space",
+        ],
+    },
+    {
+        "topic_id": "deepest-pool-60m-sunken-city-fear",
+        "pillar": "mind_glitches",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "deepest swimming pool in the world 60 meters",
+        "title_variants": [
+            "Would You Dive Into This 60-Meter Sunken City Pool for $100K?",
+            "Inside the World's Deepest Pool With an Underwater Apartment",
+            "Most People Panic at 10 Meters — This Pool Drops 60 Meters",
+        ],
+        "thumbnail_hooks": [["60 METERS", "STRAIGHT DOWN"], ["DIVE FOR", "$100,000?"], ["SUNKEN CITY", "POOL"]],
+        "shock_hook_stat": "WOULD YOU DIVE 60 METERS DOWN?",
+        "hook_subtext": "THE WORLD'S DEEPEST INDOOR POOL",
+        "debate_hook": {
+            "pill": "DIVE FOR $100K? -> YES OR NO",
+            "question": "WOULD YOU SCUBA DIVE ALL 60 METERS DOWN INTO THIS SUNKEN CITY FOR $100,000?",
+            "option_a": "EASY $100K",
+            "option_b": "NEVER IN MY LIFE",
+            "pinned": "Deep Dive Dubai plunges 60 meters straight down — 20 stories underwater holding 14 million liters and a sunken apartment + arcade! Would you dive to the bottom for $100K?",
+        },
+        "wiki_entity": "Deep_Dive_Dubai",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "POOL DEPTH", "value": "60 METERS", "numeric": 60, "unit": "M"},
+            {"label": "WATER VOLUME", "value": "14M LITERS", "numeric": 14, "unit": "M L"},
+            {"label": "OLYMPIC POOLS", "value": "6 POOLS WORTH", "numeric": 6, "unit": "POOLS"},
+            {"label": "PRESSURE BOTTOM", "value": "7 ATMOSPHERES", "numeric": 7, "unit": "ATM"},
+        ],
+        "visual_queries": [
+            "scuba diver swimming deep blue underwater",
+            "deep swimming pool underwater blue light",
+            "underwater ruins sunken city diving",
+            "swimmer floating deep dark water",
+            "dubai futuristic architecture night lights",
+            "diver bubbles rising blue ocean",
+        ],
+    },
+    {
+        "topic_id": "sleep-deprivation-72-hours-brain",
+        "pillar": "mind_glitches",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "what happens to your brain after 72 hours no sleep",
+        "title_variants": [
+            "After 72 Hours Without Sleep, Your Brain Dreams Wide Awake",
+            "What Happens Hour by Hour If You Refuse to Sleep",
+            "The Scary Moment Your Brain Forces Microsleep Behind the Wheel",
+        ],
+        "thumbnail_hooks": [["72 HOURS", "ZERO SLEEP"], ["DREAMING", "WIDE AWAKE"], ["BRAIN SHUTS", "YOU DOWN"]],
+        "shock_hook_stat": "72 HOURS WITH ZERO SLEEP",
+        "hook_subtext": "YOUR BRAIN FORCES A SHUTDOWN",
+        "debate_hook": {
+            "pill": "LONGEST NO-SLEEP? -> COMMENT HRS",
+            "question": "WHAT IS THE LONGEST YOU HAVE EVER STAYED AWAKE STRAIGHT?",
+            "option_a": "UNDER 30 HRS",
+            "option_b": "48+ HOURS!",
+            "pinned": "At 24 hours without sleep, your reflexes match legal drunkenness. By 72 hours, your brain triggers microsleeps and waking hallucinations while your eyes stay open. What's your personal record?",
+        },
+        "wiki_entity": "Sleep_deprivation",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "24 HOURS AWAKE", "value": "0.10% BAC EQUIV", "numeric": 24, "unit": "HRS"},
+            {"label": "48 HOURS AWAKE", "value": "MICROSLEEPS", "numeric": 48, "unit": "HRS"},
+            {"label": "72 HOURS AWAKE", "value": "HALLUCINATIONS", "numeric": 72, "unit": "HRS"},
+            {"label": "WORLD RECORD", "value": "264 HOURS", "numeric": 264, "unit": "HRS"},
+        ],
+        "visual_queries": [
+            "tired person staring night city window",
+            "human eye pupil closeup dark neon",
+            "clock ticking night dark bedroom",
+            "car driving dark highway night headlights",
+            "glowing brain neural network abstract",
+            "coffee pouring dark dramatic slow motion",
+        ],
+    },
+    {
+        "topic_id": "cheetah-vs-f1-car-blink-test",
+        "pillar": "hidden_tech",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "formula 1 car speed vs human blink reaction",
+        "title_variants": [
+            "Before You Blink Once, an F1 Car Already Cleared 30 Meters",
+            "Why an Average Driver Would Black Out Inside an F1 Turn",
+            "Cheetah vs Formula 1 Car — The Speed Gap Is Terrifying",
+        ],
+        "thumbnail_hooks": [["30 METERS", "IN 1 BLINK"], ["6G CORNER", "BLACKOUT"], ["360 KM/H", "REFLEXES"]],
+        "shock_hook_stat": "30 METERS IN ONE SINGLE BLINK",
+        "hook_subtext": "WHY NORMAL HUMANS PASS OUT IN F1",
+        "debate_hook": {
+            "pill": "COULD YOU FINISH 1 LAP? YES / NO",
+            "question": "DO YOU THINK YOU COULD COMPLETE ONE FULL-SPEED F1 LAP WITHOUT CRASHING?",
+            "option_a": "YES SLOWLY",
+            "option_b": "SPIN TURN 1",
+            "pinned": "At 350 km/h, a single 0.3-second blink blinds an F1 driver for 30 meters — and braking slams 5G to 6G into their neck every corner. Could you even make it past Turn 1?",
+        },
+        "wiki_entity": "Formula_One_car",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "DISTANCE / BLINK", "value": "30 METERS", "numeric": 30, "unit": "M"},
+            {"label": "CORNERING FORCE", "value": "6 G-FORCE", "numeric": 6, "unit": "G"},
+            {"label": "BRAKING FORCE", "value": "140 KG PEDAL", "numeric": 140, "unit": "KG"},
+            {"label": "TOP SPEED", "value": "360 KM/H", "numeric": 360, "unit": "KM/H"},
+        ],
+        "visual_queries": [
+            "formula racing car speed racetrack motion",
+            "sports race car cockpit steering wheel",
+            "cheetah running fast wildlife slow motion",
+            "race car glowing hot brake discs night",
+            "asphalt race track speed blur sunset",
+            "driver helmet visor dramatic closeup",
+        ],
+    },
+    {
+        "topic_id": "gold-inside-earth-core-knee-deep",
+        "pillar": "money_scale",
+        "format_signature": "v11_crystal_cinema",
+        "primary_keyword": "how much gold is inside earths core",
+        "title_variants": [
+            "There Is Enough Gold Inside Earth's Core to Coat the Planet Knee-Deep",
+            "99% of Earth's Gold Sank Where Humans Can Never Reach",
+            "What Would Happen Tomorrow If We Mined Earth's Core Gold?",
+        ],
+        "thumbnail_hooks": [["KNEE-DEEP", "GOLD LAYER"], ["99% GOLD", "LOCKED DEEP"], ["EARTH'S", "GOLD VAULT"]],
+        "shock_hook_stat": "99% OF GOLD IS TRAPPED IN THE CORE",
+        "hook_subtext": "ENOUGH TO COAT EARTH KNEE-DEEP",
+        "debate_hook": {
+            "pill": "WORTH $0 TOMORROW? -> YES OR NO",
+            "question": "IF WE MINED EARTH'S CORE GOLD, WOULD GOLD BECOME CHEAPER THAN PLASTIC?",
+            "option_a": "WORTHLESS $0",
+            "option_b": "STILL VALUABLE",
+            "pinned": "99% of Earth's gold sank to the molten core 4.5 billion years ago — enough to wrap the entire planet in a half-meter layer of solid gold! Almost all gold we own came later from asteroid impacts.",
+        },
+        "wiki_entity": "Earth%27s_core",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "GOLD IN CORE", "value": "99% OF EARTH", "numeric": 99, "unit": "%"},
+            {"label": "SURFACE LAYER", "value": "50 CM DEEP", "numeric": 50, "unit": "CM"},
+            {"label": "CORE DEPTH", "value": "2,900 KM DOWN", "numeric": 2900, "unit": "KM"},
+            {"label": "SURFACE SOURCE", "value": "METEORITES", "numeric": 1, "unit": "SPACE"},
+        ],
+        "visual_queries": [
+            "shiny gold bullion bars bank vault macro",
+            "molten lava magma glowing volcano dark",
+            "planet earth glowing atmosphere from space",
+            "meteorite asteroid glowing space cosmos",
+            "gold mining sparkling golden metal closeup",
+            "volcanic eruption fire night dramatic",
+        ],
+    },
+]
+
+# VELUM V11 Crystal-Glass Viral Survival & Comment-War Priority Slate (RUNS FIRST!)
+V11_VIRAL_PRIORITY_IDS: List[str] = [
+    "survival-rule-falling-elevator-lie",
+    "rip-current-ocean-survival-trap",
+    "billionaire-1000-dollars-every-second",
+    "titanic-vs-modern-cruise-ship-shock",
+    "plane-door-open-midflight-impossible",
+    "nuclear-bomb-vs-hurricane-energy",
+    "deepest-pool-60m-sunken-city-fear",
+    "sleep-deprivation-72-hours-brain",
+    "cheetah-vs-f1-car-blink-test",
+    "gold-inside-earth-core-knee-deep",
 ]
 
 # VELUM V10 Primal Viral Full-Screen Cinema Priority Slate (runs FIRST for maximum breakout & sub velocity!)
@@ -2474,6 +2859,31 @@ class IdeaEngine:
                 scored_viewer["total_score"],
             )
             return scored_viewer
+
+        # 0.35 PRIORITY CHECK: VELUM V11 Crystal-Glass Survival & Comment-War Slate (105% loop + debate triggers!)
+        if preferred_pillar is None:
+            for v11_id in V11_VIRAL_PRIORITY_IDS:
+                if v11_id in used_ids:
+                    continue
+                v11_bp = next((bp for bp in CURATED_BLUEPRINTS if bp["topic_id"] == v11_id), None)
+                if v11_bp is not None:
+                    scored_v11 = self.score_idea(v11_bp)
+                    wiki_entity = scored_v11.get("wiki_entity", "")
+                    if wiki_entity and not scored_v11.get("wiki_summary"):
+                        summary = self._enrich_with_wikipedia_fact(wiki_entity)
+                        if summary:
+                            scored_v11["wiki_summary"] = summary
+                    self.db.save_topic(
+                        scored_v11,
+                        format_signature="v11_crystal_cinema",
+                    )
+                    logger.info(
+                        "VELUM V11 CRYSTAL VIRAL TOPIC ACTIVATED -> %s | pillar=%s | score=%d/100",
+                        scored_v11["topic_id"],
+                        scored_v11["pillar"],
+                        scored_v11["total_score"],
+                    )
+                    return scored_v11
 
         # 0.4 PRIORITY CHECK: VELUM V10 Primal Viral Full-Screen Cinema Slate (100% real moving HD video!)
         if preferred_pillar is None:

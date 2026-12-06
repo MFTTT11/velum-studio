@@ -92,16 +92,15 @@ def _roll_stat(raw: str, progress: float) -> str:
 
 @lru_cache(maxsize=4)
 def _cinema_scrim_rgba(w: int, h: int) -> np.ndarray:
-    """Precompute soft top & bottom gradient scrims so center real video stays 100% vibrant."""
+    """V11 Crystal-Glass Scrim: whisper-thin top/bottom edge contrast keeping center 70% 100% raw glass!"""
     yy = np.linspace(0.0, 1.0, h, dtype=np.float32)
-    # Soft top readability scrim (0..26%) + soft bottom caption scrim (68..100%), 0% center!
-    top_a = np.clip((0.27 - yy) / 0.27, 0.0, 1.0) ** 1.6 * 155.0
-    bot_a = np.clip((yy - 0.66) / 0.34, 0.0, 1.0) ** 1.5 * 185.0
-    alpha = np.clip(np.maximum(top_a, bot_a), 0.0, 215.0).astype(np.uint8)
+    top_a = np.clip((0.18 - yy) / 0.18, 0.0, 1.0) ** 1.8 * 105.0
+    bot_a = np.clip((yy - 0.72) / 0.28, 0.0, 1.0) ** 1.7 * 140.0
+    alpha = np.clip(np.maximum(top_a, bot_a), 0.0, 165.0).astype(np.uint8)
     out = np.zeros((h, w, 4), dtype=np.uint8)
-    out[:, :, 0] = 6
-    out[:, :, 1] = 10
-    out[:, :, 2] = 18
+    out[:, :, 0] = 4
+    out[:, :, 1] = 8
+    out[:, :, 2] = 16
     out[:, :, 3] = alpha[:, None]
     return out
 
@@ -159,6 +158,7 @@ def render_v10_cinema_overlay(
     show_stat_pill: bool = False,
     accent_name: str = "amber",
     chapter_badge: str = "",
+    debate_prompt: str = "",
 ) -> Image.Image:
     """Render minimal floating Apple/Vox glass overlays directly onto full-screen real footage."""
     w, h = size
@@ -260,29 +260,25 @@ def render_v10_cinema_overlay(
             ty += 34
         draw.text((x0 + 38, ty - vbb[1]), rolled_val, font=val_f, fill=(*WHITE, int(255 * e_in)))
 
-    # 3. 72%+ Dopamine Climax Subscribe Micro-Pill & Final Comment-Loop Spark (strictly inside safe zone!)
-    if is_vertical and global_progress >= 0.72:
-        is_final_spark = global_progress >= 0.89
-        cta_txt = (
-            "WHAT SHOCKED YOU MOST?  ->  COMMENTS"
-            if is_final_spark
-            else "+ SUBSCRIBE  ·  1 WILD REALITY DAILY"
-        )
-        pill_col = CYAN if is_final_spark else CORAL
-        cta_f = _v10_font("mono", 22)
+    # 3. 74%+ V11 Polarizing Comment-War Pill (topic-specific A/B choice -> drives real comments & algo breakout!)
+    if is_vertical and global_progress >= 0.74:
+        clean_debate = debate_prompt.strip().upper()[:42] if debate_prompt else ""
+        cta_txt = clean_debate or "A OR B?  ->  DROP YOUR PICK BELOW"
+        pill_col = CYAN if global_progress >= 0.88 else CORAL
+        cta_f = _fit_v10_font(draw, cta_txt, "mono", 22, safe_w - 76, min_size=16)
         cbb = draw.textbbox((0, 0), cta_txt, font=cta_f)
         cw = (cbb[2] - cbb[0]) + 56
         cx0 = max(safe_left, cx - cw // 2)
         cy0 = 1236
         draw.rounded_rectangle(
-            [cx0, cy0, cx0 + cw, cy0 + 46],
-            radius=23,
-            fill=(*DARK_GLASS, 218),
-            outline=(*pill_col, int(190 + 65 * pulse)),
+            [cx0, cy0, cx0 + cw, cy0 + 48],
+            radius=24,
+            fill=(*DARK_GLASS, 212),
+            outline=(*pill_col, int(195 + 60 * pulse)),
             width=2,
         )
-        draw.ellipse([cx0 + 18, cy0 + 17, cx0 + 30, cy0 + 29], fill=(*pill_col, int(200 + 55 * pulse)))
-        draw.text((cx0 + 40, cy0 + 12 - cbb[1]), cta_txt, font=cta_f, fill=(*WHITE, 250))
+        draw.ellipse([cx0 + 18, cy0 + 18, cx0 + 30, cy0 + 30], fill=(*pill_col, int(200 + 55 * pulse)))
+        draw.text((cx0 + 40, cy0 + 13 - cbb[1]), cta_txt, font=cta_f, fill=(*WHITE, 252))
 
     # 4. Ultra-minimal 4px glowing hairline progress bar at very bottom edge
     bar_h = 6 if is_vertical else 5
