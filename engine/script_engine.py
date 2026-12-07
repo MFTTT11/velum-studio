@@ -2165,7 +2165,14 @@ class ScriptEngine:
         debate = topic.get("debate_hook") or {}
         debate_pill = str(debate.get("pill") or "").strip()
         if not debate_pill and debate.get("option_a") and debate.get("option_b"):
-            debate_pill = f"{debate['option_a']} OR {debate['option_b']}? -> COMMENT"
+            debate_pill = f"{debate['option_a']} OR {debate['option_b']}? · COMMENT"
+        if not debate_pill:
+            debate_pill = {
+                "money_scale": "FAIR OR BROKEN? · COMMENT",
+                "hidden_tech": "GENIUS OR SCARY? · COMMENT",
+                "mind_glitches": "DID IT FOOL YOU? · YES / NO",
+            }.get(pillar, "DID YOU KNOW THIS? · YES / NO")
+        debate_pill = re.sub(r"\s*-+>\s*", " · ", debate_pill)
         stat_beats = {1: 0, 2: 1, 4: min(2, max(0, len(facts) - 1))}
         for idx, b in enumerate(normalized_beats):
             b["visual_type"] = "photo_grade"

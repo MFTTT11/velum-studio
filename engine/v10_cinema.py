@@ -260,10 +260,12 @@ def render_v10_cinema_overlay(
             ty += 34
         draw.text((x0 + 38, ty - vbb[1]), rolled_val, font=val_f, fill=(*WHITE, int(255 * e_in)))
 
-    # 3. 74%+ V11 Polarizing Comment-War Pill (bold 28px mobile-readable A/B trigger -> drives real comments!)
+    # 3. 74%+ V11 Polarizing Comment-War Pill (bold mobile-readable debate trigger -> drives real comments!)
     if is_vertical and global_progress >= 0.74:
-        clean_debate = debate_prompt.strip().upper()[:38] if debate_prompt else ""
-        cta_txt = clean_debate or "A OR B?  ->  COMMENT NOW"
+        raw_debate = re.sub(r"\s*-+>\s*", " · ", debate_prompt.strip()).upper() if debate_prompt else ""
+        if len(raw_debate) > 38:
+            raw_debate = raw_debate[:38].rsplit(" ", 1)[0].rstrip(" ·,:;-")
+        cta_txt = raw_debate or "WOULD YOU SURVIVE? · COMMENT"
         pill_col = CYAN if global_progress >= 0.88 else CORAL
         cta_f = _fit_v10_font(draw, cta_txt, "headline", 30, safe_w - 84, min_size=20)
         cbb = draw.textbbox((0, 0), cta_txt, font=cta_f)

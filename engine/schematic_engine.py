@@ -273,10 +273,22 @@ def _draw_meter_bar(
     fill_frac: float,
     color: Tuple[int, int, int],
 ) -> None:
-    lbl_f = _font("mono", 22)
-    val_f = _font("headline", 28)
-    draw.text((x0, y0), _clean_lbl(label, 24), font=lbl_f, fill=(*MUTED, 235))
+    clean_lbl = _clean_lbl(label, 22)
+    lbl_sz = 22
+    val_sz = 28
+    lbl_f = _font("mono", lbl_sz)
+    val_f = _font("headline", val_sz)
+    for _ in range(6):
+        lbb = draw.textbbox((0, 0), clean_lbl, font=lbl_f)
+        vbb = draw.textbbox((0, 0), value_text, font=val_f)
+        if (lbb[2] - lbb[0]) + (vbb[2] - vbb[0]) + 14 <= width:
+            break
+        val_sz = max(18, val_sz - 2)
+        lbl_sz = max(16, lbl_sz - 1)
+        lbl_f = _font("mono", lbl_sz)
+        val_f = _font("headline", val_sz)
     vbb = draw.textbbox((0, 0), value_text, font=val_f)
+    draw.text((x0, y0), clean_lbl, font=lbl_f, fill=(*MUTED, 235))
     draw.text((x0 + width - (vbb[2] - vbb[0]), y0 - 4), value_text, font=val_f, fill=(*color, 255))
     by = y0 + 34
     draw.rounded_rectangle(
