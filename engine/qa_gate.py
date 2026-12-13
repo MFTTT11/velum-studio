@@ -217,6 +217,7 @@ def run_qa_gate(video_path: Path, fmt: str = "shorts") -> Dict[str, Any]:
     peak_ok = peak_dbfs is None or peak_dbfs <= -0.1
     if not peak_ok:
         failures.append(f"Audio clipping detected: peak {peak_dbfs} dBFS > -0.1 dBFS")
+        remediation["target_lufs"] = min(float(remediation.get("target_lufs", -15.5)), -15.5)
 
     # 5. Zero black border check
     if not borders_ok:

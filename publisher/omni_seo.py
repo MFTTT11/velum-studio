@@ -310,14 +310,18 @@ def _build_native_omni_seo(
     raw_titles = list(topic["title_variants"][:3])
     if is_mega_doc:
         hook_clean = re.sub(r"\s+", " ", str(topic.get("shock_hook_stat") or kw).strip()).title()
+        kw_clean = re.sub(r"\s+", " ", kw.strip()).title()
+        lead_raw = re.sub(r"\s+", " ", str(raw_titles[0] if raw_titles else kw_clean).strip())
         cand_a = f"10 Wild Realities That Break Intuition ({hook_clean})"
         if len(cand_a) > 74:
-            cand_a = "10 Wild Realities That Break Human Intuition"
-        titles_ab = [
-            cand_a,
-            "10 Hidden Rules & Science Secrets Nobody Ever Explained",
-            "10 Extreme Real-World Numbers Your Brain Cannot Picture",
-        ]
+            cand_a = f"10 Wild Realities: {kw_clean}"[:74].rstrip(" :,-")
+        cand_b = f"10 Hidden Rules Inside {kw_clean} & Science Secrets"
+        if len(cand_b) > 78:
+            cand_b = f"10 Hidden Science Rules ({hook_clean})"[:78].rstrip(" :,-")
+        cand_c = f"10 Extreme Numbers: {lead_raw}"
+        if len(cand_c) > 78:
+            cand_c = f"10 Extreme Numbers Behind {kw_clean}"[:78].rstrip(" :,-")
+        titles_ab = [cand_a, cand_b, cand_c]
     else:
         titles_ab = raw_titles
 

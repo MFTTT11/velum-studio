@@ -646,7 +646,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
     ],
     "airplane-seats-misaligned-windows": [
         "Ever pay extra for a window seat and stare straight at a blank plastic wall?",
-        "Why airplane windows dont line up with seats has nothing to do with bad engineering.",
+        "Why airplane windows don't line up with seats has nothing to do with bad engineering.",
         "Boeing and Airbus cut fixed window spacing into the metal fuselage decades ago for wider rows.",
         "Inside the cabin, every seat bolts onto hidden sliding floor tracks like train rails.",
         "Airlines slide seats tighter from thirty five inches to twenty eight to pack twenty four extra tickets.",

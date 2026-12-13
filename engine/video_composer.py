@@ -579,6 +579,7 @@ def _mix_master_cinema_audio(
         "[2:a]volume=0.85[sfx_lvl];"
         "[voice_main][bed_ducked][sfx_lvl]amix=inputs=3:duration=first:normalize=0,"
         f"loudnorm=I={target_lufs:.1f}:TP=-1.5:LRA=8,"
+        "alimiter=limit=0.84:attack=2:release=50:level=disabled,"
         f"atrim=0:{total_duration:.3f},asetpts=PTS-STARTPTS[aout]"
     )
     cmd = [
