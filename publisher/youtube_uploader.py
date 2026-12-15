@@ -138,8 +138,8 @@ def compute_warmup_plan(
     launch_dt = _parse_utc_iso(state_db.get_meta("launch_date")) or now
     day_num = max(1, (now.date() - launch_dt.date()).days + 1)
 
-    daily_shorts_cap = 2
-    shorts_hours = [15, 21]  # Peak US/EU Tier-1 English Shorts browsing windows (UTC)
+    daily_shorts_cap = 3
+    shorts_hours = [13, 17, 22]  # 3x/day Peak US/EU Tier-1 English Shorts browsing windows (UTC)
 
     all_videos = state_db.get_all_videos()
     total_channel_views = sum(int(v.get("views", 0) or 0) for v in all_videos)
@@ -147,13 +147,13 @@ def compute_warmup_plan(
         (int(v.get("views", 0) or 0) for v in all_videos if v.get("format") == "shorts"),
         default=0,
     )
-    # VELUM V11 CRYSTAL BREAKOUT: Focus 100% on high-retention V11 4K Shorts until a Short smashes 5,000+ views
+    # VELUM V12 X-RAY BREAKOUT: Focus 100% on high-retention V12 4K X-Ray Shorts until a Short smashes 5,000+ views
     # or channel passes 50,000 views (prevents 4-view generic longform uploads from dragging channel CTR!).
     allow_longform = max_short_views >= 5_000 or total_channel_views >= 50_000
     phase = (
-        f"V11_SCALE_DAY_{day_num} (2 V11 Crystal 4K Shorts/day + 1 Mega Doc/3d)"
+        f"V12_SCALE_DAY_{day_num} (3 V12 X-Ray 4K Shorts/day + 1 Mega Doc/3d)"
         if allow_longform
-        else f"V11_CRYSTAL_BREAKOUT_DAY_{day_num} (2 Crystal-Glass 4K 60fps V11 Shorts/day)"
+        else f"V12_XRAY_BREAKOUT_DAY_{day_num} (3 X-Ray 4K 60fps V12 Shorts/day)"
     )
 
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
@@ -189,7 +189,8 @@ def compute_warmup_plan(
     else:
         hours_since_last_upload = 999.0
 
-    spacing_guard_active = bool(hours_since_last_upload < 7.5 and not daily_quota_reached)
+    # Public publishAt slots already separate releases by 4-5h; 3.5h CI guard prevents burst double-renders
+    spacing_guard_active = bool(hours_since_last_upload < 3.5 and not daily_quota_reached)
 
     # Collect already-scheduled publishAt timestamps (excluding current video_uid to prevent self-collision!)
     existing_slots = {

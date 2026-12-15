@@ -1452,6 +1452,329 @@ def _mech_ice_nanolayer(
     _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "PRESSURE MELT")), _roll_number(str(data.get("sub_value", "ONLY 0.01°C")), anim_t), 0.14 * eased, CORAL)
 
 
+def _mech_quicksand_buoyancy(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Human body (1.0 g/cm3) floating waist-deep in 2.0 g/cm3 quicksand vs 100kN vacuum suction."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["2X DENSER CLAY", "WAIST FLOAT", "WIGGLE ESCAPE"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    sand_y = cy - 10
+    sand_bot = y1 - 190
+    # Dense 2.0 g/cm3 saturated clay-sand basin
+    draw.rounded_rectangle([x0 + 48, sand_y, x1 - 48, sand_bot], radius=16, fill=(78, 56, 34, 210), outline=(*AMBER, 240), width=3)
+    draw.line([(x0 + 48, sand_y), (x1 - 48, sand_y)], fill=(*AMBER, 255), width=4)
+    draw.text((x0 + 68, sand_y + 18), "QUICKSAND: 2.0 G/CM³", font=mono, fill=(*AMBER, 250))
+
+    # Human CAD silhouette locked safely at waist equilibrium (50% submerged, impossible to sink under!)
+    bob = int(6 * math.sin(phase_t * math.tau))
+    head_y = sand_y - 126 + bob
+    draw.ellipse([cx - 26, head_y - 26, cx + 26, head_y + 26], fill=(18, 36, 58, 245), outline=(*MINT, 255), width=4)
+    # Upper torso + arms above surface
+    draw.rounded_rectangle([cx - 42, head_y + 32, cx + 42, sand_y + 12], radius=14, fill=(18, 36, 58, 245), outline=(*MINT, 255), width=4)
+    draw.line([(cx - 42, head_y + 52), (cx - 108, sand_y - 6)], fill=(*MINT, 245), width=7)
+    draw.line([(cx + 42, head_y + 52), (cx + 108, sand_y - 6)], fill=(*MINT, 245), width=7)
+    _draw_centered(draw, "HUMAN: 1.0 G/CM³ (FLOATS AT WAIST!)", cx, head_y - 62, mono, (*MINT, 255))
+
+    # Submerged legs + cyan liquefaction wiggle wave vs red downward vacuum suction
+    wiggle = int(12 * math.sin(phase_t * math.tau * 3.0))
+    draw.rounded_rectangle([cx - 34 + wiggle, sand_y + 12, cx - 8 + wiggle, sand_y + 132], radius=8, fill=(22, 42, 66, 220), outline=(*CYAN, 245), width=3)
+    draw.rounded_rectangle([cx + 8 - wiggle, sand_y + 12, cx + 34 - wiggle, sand_y + 132], radius=8, fill=(22, 42, 66, 220), outline=(*CYAN, 245), width=3)
+    _draw_dashed_ellipse(draw, cx, sand_y + 84, 76, 46, (*CYAN, 230), width=2, segments=14, phase=phase_t * 2.5)
+
+    # Upward buoyancy arrows vs downward vacuum suction callout
+    for bx_off in (-185, 185):
+        _draw_arrow(draw, (cx + bx_off, sand_y + 148), (cx + bx_off, sand_y + 54), (*MINT, 245), width=4, head_len=13)
+    _draw_arrow(draw, (cx, sand_y + 142), (cx, sand_y + 196), (*CORAL, 245), width=4, head_len=12)
+    _draw_centered(draw, "100,000 N VACUUM SUCTION IF PULLED FAST", cx, sand_bot - 36, _font("mono", 16), (*CORAL, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "CLAY DENSITY")), _roll_number(str(data.get("metric_value", "2.0 G/CM3")), anim_t), 0.94 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "HUMAN BODY")), _roll_number(str(data.get("sub_value", "1.0 FLOATS")), anim_t), 0.50 * eased, MINT)
+
+
+def _mech_abyss_cannonball(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """10 kg solid steel ball falling 10,984m down Mariana Trench for 36 minutes under 1,086 ATM."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["5 M/S DRAG", "10,984M DROP", "36 MIN FALL"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    top_y, bot_y = y0 + 125, y1 - 195
+    col_l, col_r = cx - 150, cx + 150
+    draw.rounded_rectangle([col_l, top_y, col_r, bot_y], radius=16, fill=(8, 22, 44, 235), outline=(*CYAN, 230), width=3)
+
+    # Calibrated depth milestones along abyss shaft
+    milestones = [
+        (0.05, "0M SURFACE", CYAN),
+        (0.36, "3,800M TITANIC", AMBER),
+        (0.78, "8,849M EVEREST", MINT),
+        (0.96, "10,984M BOTTOM", CORAL),
+    ]
+    for frac, m_lbl, m_col in milestones:
+        my = int(top_y + frac * (bot_y - top_y))
+        _draw_dashed_line(draw, (col_l + 10, my), (col_r - 10, my), (*m_col, 175), width=2, dash=10, gap=8)
+        draw.text((col_r + 18, my - 10), m_lbl, font=_font("mono", 16), fill=(*m_col, 245))
+
+    # Plunging 10kg steel sphere + wake trail + radial crushing pressure arrows
+    fall_p = min(0.94, 0.12 + 0.82 * ((phase_t * 0.95) % 1.0))
+    ball_y = int(top_y + fall_p * (bot_y - top_y))
+    _draw_dashed_line(draw, (cx, top_y + 18), (cx, max(top_y + 20, ball_y - 30)), (*WHITE, 190), width=3, dash=8, gap=6)
+    draw.ellipse([cx - 26, ball_y - 26, cx + 26, ball_y + 26], fill=(180, 198, 218, 255), outline=(*WHITE, 255), width=3)
+    _draw_arrow(draw, (col_l + 24, ball_y), (cx - 34, ball_y), (*CORAL, 245), width=4, head_len=11)
+    _draw_arrow(draw, (col_r - 24, ball_y), (cx + 34, ball_y), (*CORAL, 245), width=4, head_len=11)
+    draw.text((x0 + 42, ball_y - 10), f"{int(fall_p * 36)} MIN", font=_font("headline", 24), fill=(*AMBER, 255))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "FALL TIME")), _roll_number(str(data.get("metric_value", "36 MINUTES")), anim_t), 0.92 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "ABYSS CRUSH")), _roll_number(str(data.get("sub_value", "1,086 ATM")), anim_t), 0.96 * eased, CORAL)
+
+
+def _mech_powerline_bird(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """100,000V power line: both bird feet at 100kV (0V difference -> zero shock) vs grounded arc."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["100,000 VOLTS", "0V GAP FEET", "CURRENT BYPASS"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    wire_y = cy + 28
+    # Glowing 100,000V transmission cable + rushing electron pulses bypassing bird
+    draw.line([(x0 + 48, wire_y), (x1 - 48, wire_y)], fill=(*AMBER, 250), width=10)
+    for k in range(6):
+        px = int(x0 + 60 + (((phase_t * 1.8 + k * 0.16) % 1.0) * (x1 - x0 - 120)))
+        draw.ellipse([px - 9, wire_y - 9, px + 9, wire_y + 9], fill=(*WHITE, 255), outline=(*CYAN, 255), width=2)
+    _draw_centered(draw, "100,000V CURRENT RUSHES STRAIGHT THROUGH WIRE", cx, wire_y + 42, mono, (*AMBER, 250))
+
+    # Bird silhouette perched with both feet on same 100kV wire (Delta V = 0 Volts!)
+    bx = cx - 40
+    draw.ellipse([bx - 42, wire_y - 128, bx + 42, wire_y - 54], fill=(18, 36, 56, 245), outline=(*MINT, 255), width=4)
+    draw.ellipse([bx + 22, wire_y - 160, bx + 66, wire_y - 116], fill=(18, 36, 56, 245), outline=(*MINT, 255), width=4)
+    draw.polygon([(bx + 66, wire_y - 142), (bx + 90, wire_y - 134), (bx + 66, wire_y - 126)], fill=(*AMBER, 255))
+    # Twin legs touching wire
+    draw.line([(bx - 16, wire_y - 54), (bx - 16, wire_y - 4)], fill=(*MINT, 255), width=4)
+    draw.line([(bx + 18, wire_y - 54), (bx + 18, wire_y - 4)], fill=(*MINT, 255), width=4)
+    _draw_centered(draw, "FOOT A = 100KV  |  FOOT B = 100KV  (0V DIFF = SAFE!)", cx, y0 + 132, mono, (*MINT, 255))
+
+    # Grounded steel pole danger zone at bottom-right
+    pole_x = x1 - 115
+    draw.rectangle([pole_x - 14, wire_y + 85, pole_x + 14, y1 - 185], fill=(34, 48, 66, 240), outline=(*CORAL, 235), width=3)
+    _draw_dashed_line(draw, (pole_x, wire_y + 8), (pole_x, wire_y + 82), (*CORAL, 245), width=3, dash=8, gap=6)
+    _draw_centered(draw, "TOUCH GROUND (0V) = 100KV ARC", cx, y1 - 180, _font("mono", 17), (*CORAL, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "LINE VOLTAGE")), _roll_number(str(data.get("metric_value", "100,000 V")), anim_t), 0.96 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "FOOT VOLTAGE GAP")), _roll_number(str(data.get("sub_value", "0 VOLTS")), anim_t), 0.06 * eased, MINT)
+
+
+def _mech_paper_moon_fold(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """0.1 mm paper folded 42 times shooting up an exponential rocket curve past the 384,400 km Moon."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["0.1 MM SHEET", "2^42 DOUBLING", "439,800 KM MOON"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    gx0, gy0 = x0 + 75, y0 + 145
+    gx1, gy1 = x1 - 75, y1 - 205
+    draw.line([(gx0, gy1), (gx1, gy1)], fill=(*GRID_DIM, 230), width=3)
+    draw.line([(gx0, gy0), (gx0, gy1)], fill=(*GRID_DIM, 230), width=3)
+
+    # Moon orbital target sphere top-right
+    moon_x, moon_y = gx1 - 48, gy0 + 42
+    draw.ellipse([moon_x - 36, moon_y - 36, moon_x + 36, moon_y + 36], fill=(210, 220, 236, 235), outline=(*CYAN, 255), width=3)
+    draw.text((gx0 + 24, gy0 + 14), "42 FOLDS = 439,800 KM (PAST MOON!)", font=mono, fill=(*MINT, 255))
+
+    # Exponential curve 2^x climbing silently until fold 35 then exploding vertically to Moon!
+    pts: List[Tuple[int, int]] = []
+    max_i = max(4, int(48 * min(1.0, 0.25 + 0.75 * eased)))
+    for i in range(max_i + 1):
+        u = i / 48.0
+        px = int(gx0 + u * (gx1 - gx0 - 30))
+        py = int(gy1 - (u ** 5.2) * (gy1 - (moon_y + 10)))
+        pts.append((px, py))
+    if len(pts) >= 2:
+        draw.line(pts, fill=(*AMBER, 250), width=6)
+        tip_x, tip_y = pts[-1]
+        draw.ellipse([tip_x - 9, tip_y - 9, tip_x + 9, tip_y + 9], fill=(*WHITE, 255), outline=(*AMBER, 255), width=3)
+
+    # Milestone callout badges (offset cleanly left of rising curve)
+    for u_m, lbl_m, col_m, dx_m, dy_m in (
+        (0.24, "10X: 10 CM", CYAN, -38, -32),
+        (0.55, "23X: 1 KM", AMBER, -76, -28),
+        (0.76, "30X: SPACE", CORAL, -112, -16),
+    ):
+        mx = int(gx0 + u_m * (gx1 - gx0 - 30))
+        my = int(gy1 - (u_m ** 5.2) * (gy1 - (moon_y + 10)))
+        draw.ellipse([mx - 6, my - 6, mx + 6, my + 6], fill=(*col_m, 255))
+        draw.text((mx + dx_m, my + dy_m), lbl_m, font=_font("mono", 15), fill=(*col_m, 245))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "42 FOLDS")), _roll_number(str(data.get("metric_value", "439,800 KM")), anim_t), 0.98 * eased, MINT)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "MOON DISTANCE")), _roll_number(str(data.get("sub_value", "384,400 KM")), anim_t), 0.86 * eased, CYAN)
+
+
+def _mech_coin_blackhole(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """18mm coin-sized Schwarzschild black hole carrying 1.0 Earth Mass and warping spacetime grid."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 375
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["18 MM COIN SIZE", "1 EARTH MASS", "TIDAL COLLAPSE"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Warped spacetime gravity funnel lines curving inward toward singularity
+    for g in range(-4, 5):
+        gx_top = cx + g * 88
+        pts_v = [
+            (gx_top, y0 + 135),
+            (cx + int(g * 28), cy),
+            (gx_top, y1 - 200),
+        ]
+        draw.line(pts_v, fill=(*GRID_DIM, 195), width=2)
+    for r_ring, col_r in ((165, CYAN), (112, AMBER), (64, CORAL)):
+        _draw_dashed_ellipse(draw, cx, cy, r_ring, int(r_ring * 0.56), (*col_r, 230), width=3, segments=18, phase=phase_t * 3.2)
+
+    # Pitch-black 18mm event horizon core + glowing photon ring
+    draw.ellipse([cx - 34, cy - 34, cx + 34, cy + 34], fill=(2, 4, 8, 255), outline=(*AMBER, 255), width=5)
+    draw.ellipse([cx - 42, cy - 42, cx + 42, cy + 42], outline=(*WHITE, 220), width=2)
+    _draw_centered(draw, "18 MM PENNY WIDTH = ENTIRE EARTH MASS!", cx, y0 + 108, mono, (*AMBER, 255))
+    _draw_centered(draw, "6 SEXTILLION TONS CRUSHED INTO 1 COIN", cx, y1 - 182, _font("mono", 17), (*CORAL, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "HORIZON WIDTH")), _roll_number(str(data.get("metric_value", "18 MM COIN")), anim_t), 0.18 * eased, CYAN)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "GRAVITY MASS")), _roll_number(str(data.get("sub_value", "1 EARTH MASS")), anim_t), 0.98 * eased, CORAL)
+
+
+def _mech_waterjet_mach3(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """6,200 ATM ruby orifice accelerating water + garnet stream to Mach 3 slicing 20cm solid titanium."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["6,200 ATM PUMP", "0.1 MM RUBY", "MACH 3 CUT"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Top tapered tungsten/ruby nozzle head
+    noz_top = y0 + 125
+    noz_tip = cy - 45
+    draw.polygon(
+        [(cx - 75, noz_top), (cx + 75, noz_top), (cx + 22, noz_tip), (cx - 22, noz_tip)],
+        fill=(24, 38, 58, 245),
+        outline=(*CYAN, 245),
+    )
+    # 0.1 mm glowing crimson ruby jewel orifice
+    draw.ellipse([cx - 14, noz_tip - 18, cx + 14, noz_tip + 4], fill=(*CORAL, 255), outline=(*WHITE, 250), width=2)
+    draw.text((cx + 88, noz_top + 28), "6,200 ATM (90,000 PSI)", font=mono, fill=(*CYAN, 250))
+    draw.text((cx + 42, noz_tip - 22), "0.1 MM RUBY JEWEL", font=_font("mono", 16), fill=(*CORAL, 250))
+
+    # 20 cm solid titanium block being sliced cleanly in two!
+    blk_top, blk_bot = cy + 32, y1 - 200
+    draw.rounded_rectangle([x0 + 75, blk_top, cx - 10, blk_bot], radius=8, fill=(44, 58, 76, 240), outline=(*WHITE, 225), width=3)
+    draw.rounded_rectangle([cx + 10, blk_top, x1 - 75, blk_bot], radius=8, fill=(44, 58, 76, 240), outline=(*WHITE, 225), width=3)
+    _draw_centered(draw, "20 CM SOLID TITANIUM SLAB", cx, blk_bot + 16, _font("mono", 17), (*MUTED, 245))
+
+    # Razor-thin Mach 3 (1,000 m/s) supersonic water + garnet laser beam piercing kerf!
+    jet_end = int(noz_tip + (blk_bot + 8 - noz_tip) * min(1.0, 0.35 + 0.65 * eased))
+    draw.line([(cx, noz_tip), (cx, jet_end)], fill=(*CYAN, 255), width=9)
+    draw.line([(cx, noz_tip), (cx, jet_end)], fill=(*WHITE, 255), width=3)
+    for sp in range(5):
+        sy = int(noz_tip + 18 + (((phase_t * 3.0 + sp * 0.2) % 1.0) * max(20, jet_end - noz_tip - 20)))
+        draw.ellipse([cx - 5, sy - 5, cx + 5, sy + 5], fill=(*AMBER, 255))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "JET VELOCITY")), _roll_number(str(data.get("metric_value", "1,000 M/S")), anim_t), 0.96 * eased, CYAN)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "PRESSURE")), _roll_number(str(data.get("sub_value", "6,200 ATM")), anim_t), 0.94 * eased, AMBER)
+
+
+def _mech_universal_xray(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Universal V12 X-Ray Telemetry Radar & Scale Comparator for general science/money/mind topics."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 365
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["BASELINE", "HIDDEN SCALE", "VERIFIED LIMIT"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Rotating concentric X-Ray telemetry rings + sweeping radar vector
+    for r_ring, col_r in ((158, CYAN), (108, accent), (58, MINT)):
+        _draw_dashed_ellipse(draw, cx, cy, r_ring, r_ring, (*col_r, 215), width=3, segments=16, phase=phase_t * 2.4)
+    ang = phase_t * math.tau * 1.5
+    draw.line([(cx, cy), (cx + int(math.cos(ang) * 155), cy + int(math.sin(ang) * 155))], fill=(*WHITE, 240), width=3)
+    draw.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=(*accent, 255), outline=(*WHITE, 255), width=2)
+
+    m_val = _roll_number(str(data.get("metric_value", "1,000X")), anim_t)
+    s_val = _roll_number(str(data.get("sub_value", "VERIFIED")), anim_t)
+    _draw_centered(draw, str(data.get("metric_label", "PRIMARY BENCHMARK")).upper(), cx, cy + 182, mono, (*MUTED, 240))
+    _draw_centered(draw, m_val, cx, cy + 212, _fit_font(draw, m_val, "headline", 54, x1 - x0 - 80, min_size=30), (*WHITE, 255))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "KEY METRIC")), m_val, 0.92 * eased, accent)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "SCALE LIMIT")), s_val, 0.88 * eased, MINT)
+
+
 V7_MECHANISM_RENDERERS = {
     "mech_elevator_brake": _mech_elevator_brake,
     "mech_sr71_blackbird": _mech_sr71_blackbird,
@@ -1475,4 +1798,11 @@ V7_MECHANISM_RENDERERS = {
     "mech_thermos_vacuum": _mech_thermos_vacuum,
     "mech_tesla_valve": _mech_tesla_valve,
     "mech_ice_nanolayer": _mech_ice_nanolayer,
+    "mech_quicksand_buoyancy": _mech_quicksand_buoyancy,
+    "mech_abyss_cannonball": _mech_abyss_cannonball,
+    "mech_powerline_bird": _mech_powerline_bird,
+    "mech_paper_moon_fold": _mech_paper_moon_fold,
+    "mech_coin_blackhole": _mech_coin_blackhole,
+    "mech_waterjet_mach3": _mech_waterjet_mach3,
+    "mech_universal_xray": _mech_universal_xray,
 }

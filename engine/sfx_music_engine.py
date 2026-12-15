@@ -232,9 +232,10 @@ def synth_tension_bed(duration: float) -> np.ndarray:
     tick_env = np.exp(-tick_phase * 85.0)
     clock_tick = np.sin(2 * np.pi * 1920.0 * t) * tick_env * 0.055 * bar_accent
 
-    # Smooth fade-in and fade-out
-    fade_in = np.clip(t / 0.6, 0.0, 1.0)
-    fade_out = np.clip((total_dur - t) / 1.0, 0.0, 1.0)
+    # Smooth fade-in; on Shorts (<=65s) keep energy pulsing until final 50ms so infinite loop has 0 dead air!
+    fade_in = np.clip(t / 0.45, 0.0, 1.0)
+    fade_tail = 0.05 if total_dur <= 65.0 else 1.0
+    fade_out = np.clip((total_dur - t) / fade_tail, 0.0, 1.0)
     env = fade_in * fade_out
 
     left = (drone * 0.55 + pad_l * 0.55 + bass_pulse + clock_tick) * env

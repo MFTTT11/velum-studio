@@ -2,10 +2,9 @@ name: VELUM — Autonomous Broadcast Autopilot
 
 on:
   schedule:
-    # Off-peak minutes (:17 and :47) bypass GitHub Actions :00 congestion delays
-    # Guarantees 4/day 4K V4 Shorts spaced >=3h + continuous engagement, breakout Part-2 & 8h title rescue
-    - cron: "17 */2 * * *"
-    - cron: "47 1,5,9,13,17,21 * * *"
+    # Explicit non-step UTC triggers bypass GitHub Actions */2 throttling and hit all 3 daily peak windows
+    - cron: "23 2,6,10,14,18,22 * * *"
+    - cron: "53 11,15,20 * * *"
   workflow_dispatch:
     inputs:
       format:

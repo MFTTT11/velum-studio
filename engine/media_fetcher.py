@@ -159,6 +159,31 @@ NASA_DOMAIN_HINTS = {
     "horizon",
     "atmosphere",
     "telescope",
+    "hurricane",
+    "storm",
+    "cyclone",
+    "lightning",
+    "cloud",
+    "clouds",
+    "airplane",
+    "aircraft",
+    "jet",
+    "flight",
+    "supersonic",
+    "mach",
+    "helicopter",
+    "pressure",
+    "vacuum",
+    "lava",
+    "volcano",
+    "glacier",
+    "ice",
+    "laser",
+    "magnetic",
+    "radiation",
+    "laboratory",
+    "physics",
+    "water",
 }
 
 
@@ -439,56 +464,70 @@ class MediaFetcher:
             return []
 
     def _search_wikimedia_videos(self, query: str) -> List[Tuple[str, float]]:
-        """Zero-key relevance-locked 720p/1080p real moving video clips from Wikimedia Commons."""
+        """Zero-key relevance-locked HD real moving video clips (portrait & landscape) from Wikimedia Commons."""
         core_terms = _extract_core_terms(query)
         if not core_terms:
             return []
-        search_q = " ".join(core_terms[:2])
-        try:
-            resp = requests.get(
-                "https://commons.wikimedia.org/w/api.php",
-                headers={"User-Agent": USER_AGENT},
-                params={
-                    "action": "query",
-                    "format": "json",
-                    "generator": "search",
-                    "gsrnamespace": 6,
-                    "gsrsearch": f"{search_q} filetype:video",
-                    "gsrlimit": 8,
-                    "prop": "imageinfo",
-                    "iiprop": "url|size|mime|duration",
-                },
-                timeout=SEARCH_TIMEOUT_SEC,
-            )
-            if resp.status_code != 200:
-                return []
-            pages = resp.json().get("query", {}).get("pages", {})
-            scored: List[Tuple[int, str, float]] = []
-            for page in pages.values():
-                title = page.get("title", "")
-                rel = _relevance_score(query, title)
-                if rel < 2:
+        attempts: List[str] = []
+        for cand_q in (
+            " ".join(core_terms[:3]),
+            " ".join(core_terms[:2]),
+            core_terms[0],
+        ):
+            c_clean = cand_q.strip()
+            if c_clean and c_clean not in attempts:
+                attempts.append(c_clean)
+
+        for idx_attempt, search_q in enumerate(attempts):
+            try:
+                resp = requests.get(
+                    "https://commons.wikimedia.org/w/api.php",
+                    headers={"User-Agent": USER_AGENT},
+                    params={
+                        "action": "query",
+                        "format": "json",
+                        "generator": "search",
+                        "gsrnamespace": 6,
+                        "gsrsearch": f"{search_q} filetype:video",
+                        "gsrlimit": 10,
+                        "prop": "imageinfo",
+                        "iiprop": "url|size|mime|duration",
+                    },
+                    timeout=SEARCH_TIMEOUT_SEC,
+                )
+                if resp.status_code != 200:
                     continue
-                infos = page.get("imageinfo", [])
-                if not infos:
-                    continue
-                info = infos[0]
-                width = int(info.get("width") or 0)
-                height = int(info.get("height") or 0)
-                size_bytes = int(info.get("size") or 0)
-                dur = float(info.get("duration") or 0.0)
-                url = info.get("url", "")
-                if not url or width < 1080 or height < 720:
-                    continue
-                if dur < 3.0 or dur > 90.0 or size_bytes <= 0 or size_bytes > 35_000_000:
-                    continue
-                size_bonus = 1 if size_bytes <= MAX_RAW_VIDEO_BYTES else 0
-                scored.append((rel + (2 if width >= 1920 else 1) + size_bonus, url, dur))
-            scored.sort(key=lambda x: x[0], reverse=True)
-            return [(u, d) for _, u, d in scored[:3]]
-        except Exception as exc:
-            logger.debug("Wikimedia video search skipped (%s)", type(exc).__name__)
-            return []
+                pages = resp.json().get("query", {}).get("pages", {})
+                min_rel = 2 if idx_attempt < 2 else 1
+                scored: List[Tuple[int, str, float]] = []
+                for page in pages.values():
+                    title = page.get("title", "")
+                    rel = _relevance_score(query, title)
+                    if rel < min_rel:
+                        continue
+                    infos = page.get("imageinfo", [])
+                    if not infos:
+                        continue
+                    info = infos[0]
+                    width = int(info.get("width") or 0)
+                    height = int(info.get("height") or 0)
+                    size_bytes = int(info.get("size") or 0)
+                    dur = float(info.get("duration") or 0.0)
+                    url = info.get("url", "")
+                    if not url or max(width, height) < 854 or min(width, height) < 480:
+                        continue
+                    if dur < 2.5 or dur > 180.0 or size_bytes <= 0 or size_bytes > 45_000_000:
+                        continue
+                    size_bonus = 1 if size_bytes <= MAX_RAW_VIDEO_BYTES else 0
+                    res_bonus = 3 if max(width, height) >= 1920 else (2 if max(width, height) >= 1280 else 1)
+                    orient_bonus = 2 if height >= width else 0
+                    scored.append((rel + res_bonus + size_bonus + orient_bonus, url, dur))
+                if scored:
+                    scored.sort(key=lambda x: x[0], reverse=True)
+                    return [(u, d) for _, u, d in scored[:4]]
+            except Exception as exc:
+                logger.debug("Wikimedia video search skipped (%s)", type(exc).__name__)
+        return []
 
     def _download_raw_video(self, url: str) -> Optional[Path]:
         """Download and persistently cache a raw source video keyed by URL MD5 with strict 12 MB / 10s caps."""
@@ -552,6 +591,7 @@ class MediaFetcher:
         """V11 Crystal-Glass Lanczos 60fps (Shorts) / 30fps (Doc) near-lossless clip extraction."""
         target_fps = 60 if h > w else 30
         vf = (
+            f"yadif=mode=0:parity=-1:deint=1,"
             f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int,"
             f"crop={w}:{h},fps={target_fps},unsharp=3:3:0.55:3:3:0.0"
         )

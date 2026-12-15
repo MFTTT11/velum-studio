@@ -487,8 +487,8 @@ def _synthesize_shorts_per_beat(
         )
         all_words.extend(beat_words)
 
-        # VELUM V10 Rapid Cinema Rhythm: split any spoken beat >2.35s into rapid ~1.7-2.0s visual sub-cuts!
-        if sub_cut_cinema and actual_dur > 2.35:
+        # VELUM V12 Rapid Cinema Rhythm: split non-X-Ray beats >2.35s into ~1.7-2.0s cuts; keep V12 X-Ray uncut!
+        if sub_cut_cinema and not beat.get("v12_xray_mode") and actual_dur > 2.35:
             pieces = 3 if actual_dur > 4.65 else 2
             step = actual_dur / pieces
             q_pool = [
@@ -504,6 +504,8 @@ def _synthesize_shorts_per_beat(
                 entry["start"] = sub_s
                 entry["end"] = sub_e
                 entry["duration"] = round(sub_e - sub_s, 3)
+                entry["parent_start"] = round(beat_start, 3)
+                entry["parent_end"] = round(beat_end, 3)
                 if p > 0:
                     # Keep sub-cut strictly topic-matched (same visual_query with distinct clip variant_index,
                     # avoiding unrelated jumps like showing a scale while talking about rockets!)
@@ -518,6 +520,8 @@ def _synthesize_shorts_per_beat(
             entry["start"] = round(beat_start, 3)
             entry["end"] = round(beat_end, 3)
             entry["duration"] = round(actual_dur, 3)
+            entry["parent_start"] = round(beat_start, 3)
+            entry["parent_end"] = round(beat_end, 3)
             timed_beats.append(entry)
 
     clean_wav = voice_dir / "narration_clean.wav"
@@ -656,7 +660,7 @@ def synthesize_voice_and_align(
     else:
         voice = brand.get("voices", {}).get(lang, "en-US-BrianMultilingualNeural")
     effective_rate = speech_rate or (
-        "+22%" if (fmt == "shorts" and is_per_beat_mode) else ("+20%" if fmt == "shorts" else "+11%")
+        "+24%" if (fmt == "shorts" and is_per_beat_mode) else ("+20%" if fmt == "shorts" else "+11%")
     )
 
     voice_dir = work_dir / "voice"

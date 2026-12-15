@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from core.config import get_ffmpeg_bin, get_logger, load_brand_config, resolve_font
 from engine.hud_renderer import render_data_plate, render_hud_overlay
@@ -37,6 +37,7 @@ from engine.schematic_engine import (
 )
 from engine.sfx_music_engine import SAMPLE_RATE, generate_audio_pack
 from engine.v10_cinema import render_v10_cinema_overlay
+from engine.v7_mechanisms import V7_MECHANISM_RENDERERS
 
 logger = get_logger("video_composer")
 
@@ -318,6 +319,89 @@ def _apply_hud_blend_fast(
     return out
 
 
+def _render_v12_xray_rgba(
+    size: Tuple[int, int],
+    box: Tuple[int, int, int, int],
+    mech_key: str,
+    mech_data: Dict[str, Any],
+    accent_name: str,
+    local_t: float,
+) -> np.ndarray:
+    """Render live 60fps bespoke physics simulation inside a glowing rounded X-Ray viewport."""
+    w, h = size
+    vx0, vy0, vx1, vy1 = box
+    accent_rgb = {
+        "cyan": (34, 211, 238),
+        "amber": (245, 180, 24),
+        "coral": (244, 63, 94),
+        "mint": (16, 185, 129),
+    }.get(accent_name, (34, 211, 238))
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay, "RGBA")
+    # Glowing double-line X-Ray glass frame + corner calibration brackets
+    draw.rounded_rectangle(
+        [vx0, vy0, vx1, vy1],
+        radius=26,
+        fill=(6, 11, 20, 44),
+        outline=(34, 211, 238, 225),
+        width=3,
+    )
+    renderer_fn = V7_MECHANISM_RENDERERS.get(mech_key) or V7_MECHANISM_RENDERERS.get("mech_universal_xray")
+    if renderer_fn is not None:
+        anim_t = min(1.0, local_t * 1.95)
+        renderer_fn(draw, (vx0 + 10, vy0 + 12, vx1 - 10, vy1 - 8), mech_data, anim_t, local_t, accent_rgb)
+    return np.asarray(overlay, dtype=np.uint8)
+
+
+def _composite_v12_xray_viewport(
+    frame_bgr: np.ndarray,
+    xray_rgba: np.ndarray,
+    box: Tuple[int, int, int, int],
+    local_frame: int,
+) -> np.ndarray:
+    """Peel real 4K footage open via a glowing cyan laser beam into a frosted-glass X-Ray physics window."""
+    h, w = frame_bgr.shape[:2]
+    vx0, vy0, vx1, vy1 = box
+    peel_frames = 16
+    if local_frame < peel_frames:
+        raw_p = (local_frame + 1) / float(peel_frames)
+        eased_p = 1.0 - (1.0 - raw_p) ** 3
+        wipe_y = max(vy0 + 8, min(vy1, int(round(vy0 + (vy1 - vy0) * eased_p))))
+    else:
+        wipe_y = vy1
+
+    out = frame_bgr.copy()
+    roi = out[vy0:wipe_y, vx0:vx1]
+    rh, rw = roi.shape[:2]
+    if rh >= 8 and rw >= 8:
+        small = cv2.resize(roi, (max(4, rw // 4), max(4, rh // 4)), interpolation=cv2.INTER_AREA)
+        blurred = cv2.GaussianBlur(small, (7, 7), 1.8)
+        frosted = cv2.resize(blurred, (rw, rh), interpolation=cv2.INTER_LINEAR)
+        # Keep 22% real footage color glow shimmering through 78% deep obsidian glass
+        glass_bgr = np.clip(
+            frosted.astype(np.float32) * 0.22 + np.array([22.0, 13.0, 8.0], dtype=np.float32) * 0.78,
+            0,
+            255,
+        ).astype(np.uint8)
+        ov_slice = xray_rgba[vy0:wipe_y, vx0:vx1]
+        a16 = ov_slice[:, :, 3:4].astype(np.uint16)
+        fg_bgr = ov_slice[:, :, [2, 1, 0]].astype(np.uint16)
+        out[vy0:wipe_y, vx0:vx1] = ((glass_bgr.astype(np.uint16) * (255 - a16) + fg_bgr * a16) >> 8).astype(np.uint8)
+
+    # Glowing electric cyan X-Ray laser peel bar during the opening 0.27s sweep!
+    if local_frame < peel_frames:
+        b0, b1 = max(0, wipe_y - 9), min(h, wipe_y + 9)
+        out[b0:b1, vx0:vx1] = np.clip(
+            out[b0:b1, vx0:vx1].astype(np.float32) * 0.30
+            + np.array([238.0, 211.0, 34.0], dtype=np.float32) * 0.70,
+            0,
+            255,
+        ).astype(np.uint8)
+        c0, c1 = max(0, wipe_y - 2), min(h, wipe_y + 2)
+        out[c0:c1, vx0:vx1] = (255, 252, 238)
+    return out
+
+
 def _format_ass_time(sec: float) -> str:
     sec = max(0.0, sec)
     h = int(sec // 3600)
@@ -526,6 +610,14 @@ def _build_sfx_stem(
 
     # Always fire sub_boom + subtle whoosh right at 0.00s for the 0-2s Shock Hook!
     events: List[Tuple[float, str, float]] = [(0.0, "sub_boom", 0.65), (0.04, "whoosh", 0.30)]
+    sub_beats = [b for b in timed_beats if b.get("v12_subscribe_beat")]
+    if sub_beats and "tick" in sfx_assets:
+        sb0 = float(sub_beats[0].get("parent_start", sub_beats[0]["start"]))
+        sb1 = float(sub_beats[-1].get("parent_end", sub_beats[-1]["end"]))
+        click_ts = sb0 + max(0.35, (sb1 - sb0) * 0.36)
+        events.append((round(click_ts, 3), "tick", 0.24))
+    elif total_duration <= 60.0 and "tick" in sfx_assets:
+        events.append((round(total_duration * 0.618, 3), "tick", 0.22))
     for idx, beat in enumerate(timed_beats):
         sfx_name = beat.get("sfx", "none")
         if idx == 0 or sfx_name == "none" or sfx_name not in sfx_assets:
@@ -833,6 +925,7 @@ def compose_cinematic_video(
     active_vis: Optional[Dict[str, Any]] = None
     cached_hud_blend: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None
     cached_sch_bgr: Optional[np.ndarray] = None
+    cached_xray_rgba: Optional[np.ndarray] = None
     prev_beat_last_frame: Optional[np.ndarray] = None
     transition_frames = 4  # Snappy 66ms whip-zoom impact cut for b-roll
     sch_transition_frames = 10  # Silky 166ms cubic-eased chapter crossfade for V7.2 schematics
@@ -860,6 +953,7 @@ def compose_cinematic_video(
             if beat_cursor != active_beat_idx or active_vis is None:
                 active_vis = None
                 cached_sch_bgr = None
+                cached_xray_rgba = None
                 active_vis = _load_beat_visual(beat_specs[beat_cursor], fetcher, size)
                 active_beat_idx = beat_cursor
 
@@ -952,6 +1046,17 @@ def compose_cinematic_video(
                     base_plate, mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101
                 )
 
+            # Frame-0 cold-scroll optical whip-in (1.10x -> 1.00x in 0.36s grabs peripheral vision on muted feed!)
+            if fmt == "shorts" and beat_cursor == 0 and frame_idx < 22:
+                whip_decay = (1.0 - frame_idx / 22.0) ** 3
+                w_scale = 1.0 + 0.10 * whip_decay
+                w_tx = (w * (1.0 - w_scale)) * 0.5
+                w_ty = (h * (1.0 - w_scale)) * 0.5
+                w_mat = np.array([[w_scale, 0.0, w_tx], [0.0, w_scale, w_ty]], dtype=np.float32)
+                frame_bgr = cv2.warpAffine(
+                    frame_bgr, w_mat, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101
+                )
+
             # Snappy whip-zoom impact cut + subtle cinema flash pop on beat transitions
             if beat_cursor > 0 and local_frame < transition_frames:
                 punch_decay = 1.0 - (local_frame / float(transition_frames))
@@ -968,14 +1073,29 @@ def compose_cinematic_video(
                         frame_bgr, blend_a, prev_beat_last_frame, 1.0 - blend_a, 14.0 * punch_decay
                     )
 
+            # VELUM V12 Live Frosted-Glass X-Ray Cutaway Window (peels real 4K footage open into 60fps physics!)
+            is_xray_beat = bool(beat.get("v12_xray_mode", False)) and fmt == "shorts"
+            if is_xray_beat:
+                xray_box = (44, 132, 908, 1148)
+                if local_frame % 2 == 0 or cached_xray_rgba is None:
+                    cached_xray_rgba = _render_v12_xray_rgba(
+                        size=size,
+                        box=xray_box,
+                        mech_key=str(beat.get("v12_mech_key") or "mech_universal_xray"),
+                        mech_data=beat.get("v12_mech_data") or {},
+                        accent_name=str(beat.get("v10_accent", "cyan")),
+                        local_t=local_t,
+                    )
+                frame_bgr = _composite_v12_xray_viewport(frame_bgr, cached_xray_rgba, xray_box, local_frame)
+
             if beat_cursor + 1 < len(timed_beats):
                 next_start = float(timed_beats[beat_cursor + 1]["start"])
                 if abs((t_sec + 1.0 / fps) - next_start) < (1.2 / fps):
                     prev_beat_last_frame = frame_bgr.copy()
 
-            # Refresh live overlay (Shorts: 15fps every 4 frames; Long-Form 30fps: smooth entry then 3fps every 10 frames)
+            # Refresh live overlay (Shorts: 20fps every 3 frames for silky Subscribe/Poll motion)
             if fmt == "shorts":
-                need_hud = (frame_idx % 4 == 0) or (local_frame == 0) or (cached_hud_blend is None)
+                need_hud = (frame_idx % 3 == 0) or (local_frame == 0) or (cached_hud_blend is None)
             else:
                 need_hud = (
                     (local_frame == 0)
@@ -985,6 +1105,12 @@ def compose_cinematic_video(
                 )
             if need_hud:
                 if is_v10:
+                    sub_phase = -1.0
+                    if beat.get("v12_subscribe_beat"):
+                        p_s = float(beat.get("parent_start", b_start))
+                        p_e = float(beat.get("parent_end", b_start + b_dur))
+                        sub_phase = max(0.0, min(1.0, (t_sec - p_s) / max(0.4, p_e - p_s)))
+                    show_poll = bool(beat.get("v12_poll_beat", False)) if ("v12_poll_beat" in beat) else None
                     hud_pil = render_v10_cinema_overlay(
                         size=size,
                         global_progress=global_prog,
@@ -999,6 +1125,11 @@ def compose_cinematic_video(
                         accent_name=str(beat.get("v10_accent", "amber")),
                         chapter_badge=str(beat.get("v10_chapter_badge", "")),
                         debate_prompt=str(beat.get("v11_debate_prompt", "")),
+                        is_xray_beat=is_xray_beat,
+                        poll_option_a=str(beat.get("v12_option_a", "")),
+                        poll_option_b=str(beat.get("v12_option_b", "")),
+                        subscribe_phase=sub_phase,
+                        show_poll_card=show_poll,
                     )
                 else:
                     in_hook = t_sec <= hook_window

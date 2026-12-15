@@ -2651,9 +2651,245 @@ CURATED_BLUEPRINTS: List[Dict[str, Any]] = [
             "winter snow mountain frozen ice",
         ],
     },
+    # ===================== VELUM V12 X-RAY CINEMA BREAKOUT BLOCKBUSTERS =====================
+    {
+        "topic_id": "quicksand-human-body-floats-myth",
+        "pillar": "science_anomalies",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "why it is impossible to sink under quicksand",
+        "title_variants": [
+            "Why It Is Physically Impossible to Drown Under Quicksand",
+            "Movies Lied — Here Is What Actually Happens Inside Quicksand",
+            "Pulling Your Leg Out of Quicksand Takes the Force of Lifting a Car",
+        ],
+        "thumbnail_hooks": [["IMPOSSIBLE", "TO SINK"], ["MOVIES LIED", "QUICKSAND"], ["2X DENSER", "THAN YOU"]],
+        "shock_hook_stat": "YOU AUTOMATICALLY FLOAT AT YOUR WAIST",
+        "hook_subtext": "REAL QUICKSAND BUOYANCY X-RAY",
+        "debate_hook": {
+            "pill": "COMMENT A (PANIC) OR B (FLOAT)",
+            "question": "DID MOVIES MAKE YOU TERRIFIED OF QUICKSAND AS A KID?",
+            "option_a": "TERRIFIED KID",
+            "option_b": "KNEW IT FLOATS",
+            "pinned": "Quicksand is twice as dense as the human body (2.0 vs 1.0 g/cm3), meaning you physically float waist-deep and cannot sink under! The real trap is pulling straight up against 100,000 Newtons of vacuum suction instead of leaning back and wiggling. Reply A if movies fooled you as a kid, or B if you knew!",
+        },
+        "wiki_entity": "Quicksand",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "QUICKSAND DENSITY", "value": "2.0 G / CM3", "numeric": 2.0, "unit": "G/CM3"},
+            {"label": "HUMAN DENSITY", "value": "1.0 G / CM3", "numeric": 1.0, "unit": "G/CM3"},
+            {"label": "PULL SUCTION", "value": "1 CAR WEIGHT", "numeric": 100000, "unit": "N"},
+            {"label": "ESCAPE MOVE", "value": "LEAN BACK", "numeric": 1, "unit": "RULE"},
+        ],
+        "visual_queries": [
+            "desert sand dunes wet mud nature",
+            "muddy river bank canyon water sand",
+            "person walking wet beach sand tide",
+            "swamp wetland water forest dark",
+            "sand grains water macro texture",
+        ],
+    },
+    {
+        "topic_id": "mariana-trench-steel-ball-36-min",
+        "pillar": "science_anomalies",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "drop a steel ball into mariana trench fall time",
+        "title_variants": [
+            "Drop a Solid Steel Ball Into the Ocean — Guess How Long It Falls",
+            "Why a Heavy Steel Cannonball Takes 36 Minutes to Hit Ocean Bottom",
+            "Falling 11 Kilometers Straight Down Into Pitch-Black Crushing Water",
+        ],
+        "thumbnail_hooks": [["36 MINUTES", "FALLING"], ["10 KG STEEL", "IN ABYSS"], ["1,086 ATM", "BOTTOM"]],
+        "shock_hook_stat": "36 MINUTES OF STRAIGHT FALLING",
+        "hook_subtext": "10,984 METERS DOWN TO CHALLENGER DEEP",
+        "debate_hook": {
+            "pill": "COMMENT A (<5 MIN) OR B (30+ MIN)",
+            "question": "BEFORE THE REVEAL, HOW LONG DID YOU GUESS THE STEEL BALL WOULD FALL?",
+            "option_a": "UNDER 5 MIN",
+            "option_b": "30+ MINUTES",
+            "pinned": "Drop a 10 kg solid steel ball above Challenger Deep (10,984 meters) and water drag locks its terminal speed near 5 meters per second — taking roughly 36 straight minutes to hit bottom under 1,086 atmospheres! Reply A if you guessed under 5 min, or B if you guessed 30+ min!",
+        },
+        "wiki_entity": "Challenger_Deep",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "TOTAL DEPTH", "value": "10,984 METERS", "numeric": 10984, "unit": "M"},
+            {"label": "SINK SPEED", "value": "5.0 M / SEC", "numeric": 5.0, "unit": "M/S"},
+            {"label": "TOTAL FALL TIME", "value": "36 MINUTES", "numeric": 36, "unit": "MIN"},
+            {"label": "CRUSH PRESSURE", "value": "1,086 ATM", "numeric": 1086, "unit": "ATM"},
+        ],
+        "visual_queries": [
+            "deep dark blue ocean underwater sunlight",
+            "pacific ocean waves aerial dark water",
+            "deep sea submarine headlight dark abyss",
+            "metal steel sphere macro dark lighting",
+            "underwater bubbles sinking dark sea",
+        ],
+    },
+    {
+        "topic_id": "power-line-bird-100kv-zero-shock",
+        "pillar": "hidden_tech",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "how birds sit on high voltage power lines safely",
+        "title_variants": [
+            "How Birds Sit on 100,000-Volt Power Lines Without Getting Fried",
+            "Touch One Wire and Live — Touch Two Wires and Vaporize Instantly",
+            "The Simple Voltage Rule Keeping Birds Alive on Deadly Cables",
+        ],
+        "thumbnail_hooks": [["100,000 VOLTS", "ZERO SHOCK"], ["WHY BIRDS", "DON'T FRY"], ["0 VOLT GAP", "SECRET"]],
+        "shock_hook_stat": "100,000 VOLTS UNDER BOTH FEET",
+        "hook_subtext": "WHY ZERO CURRENT ENTERS THE BIRD",
+        "debate_hook": {
+            "pill": "COMMENT A (NEW) OR B (KNEW IT)",
+            "question": "DID YOU EVER WONDER HOW BIRDS SURVIVE HIGH-VOLTAGE CABLES?",
+            "option_a": "ALWAYS WONDERED",
+            "option_b": "KNEW VOLTAGE GAP",
+            "pinned": "Electricity only flows when there is a voltage difference! Both bird feet sit at the exact same 100,000 volts (0V gap), so electrons stay inside the copper highway — unless a giant wingspan touches a second wire or grounded pole! Reply A or B!",
+        },
+        "wiki_entity": "Overhead_power_line",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "CABLE VOLTAGE", "value": "100,000 VOLTS", "numeric": 100000, "unit": "V"},
+            {"label": "BETWEEN FEET", "value": "ZERO VOLT GAP", "numeric": 0, "unit": "V"},
+            {"label": "PATH CHOSEN", "value": "ALUMINUM WIRE", "numeric": 99.99, "unit": "%"},
+            {"label": "LETHAL MISTAKE", "value": "TOUCHING POLE", "numeric": 1, "unit": "ARC"},
+        ],
+        "visual_queries": [
+            "birds sitting on electrical power lines sky",
+            "high voltage transmission tower sunset",
+            "electric arc lightning sparks high voltage",
+            "power grid electrical cables dusk sky",
+            "hawk bird perched wire closeup",
+        ],
+    },
+    {
+        "topic_id": "fold-paper-42-times-reaches-moon",
+        "pillar": "money_scale",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "fold a piece of paper 42 times reaches the moon",
+        "title_variants": [
+            "Fold One Piece of Paper 42 Times and It Reaches the Moon",
+            "Why Nobody on Earth Can Fold Paper Past 8 Times by Hand",
+            "The Exponential Doubling Explosion Hiding Inside One Thin Sheet",
+        ],
+        "thumbnail_hooks": [["42 FOLDS =", "THE MOON"], ["0.1 MM TO", "439,800 KM"], ["EXPONENTIAL", "SHOCK"]],
+        "shock_hook_stat": "42 FOLDS = 439,800 KM TO THE MOON",
+        "hook_subtext": "0.1 MILLIMETER DOUBLED 42 TIMES",
+        "debate_hook": {
+            "pill": "COMMENT A (6 FOLDS) OR B (7+ FOLDS)",
+            "question": "WHAT IS THE MOST TIMES YOU HAVE EVER FOLDED ONE SHEET OF PAPER?",
+            "option_a": "MAX 6 FOLDS",
+            "option_b": "HIT 7+ FOLDS",
+            "pinned": "A 0.1 mm sheet doubled 10 times is the width of your hand. Doubled 23 times is 1 kilometer. Doubled 42 times hits 439,800 kilometers — shooting right past the Moon (384,400 km)! Reply A (6 folds) or B (7+ folds) for your personal record!",
+        },
+        "wiki_entity": "Exponential_growth",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "1 SHEET THICK", "value": "0.1 MILLIMETER", "numeric": 0.1, "unit": "MM"},
+            {"label": "23 FOLDS HIGH", "value": "1 KILOMETER", "numeric": 1, "unit": "KM"},
+            {"label": "30 FOLDS HIGH", "value": "100 KM SPACE", "numeric": 100, "unit": "KM"},
+            {"label": "42 FOLDS HIGH", "value": "439,800 KM", "numeric": 439800, "unit": "KM"},
+        ],
+        "visual_queries": [
+            "full moon glowing dark night space",
+            "earth and moon from outer space nasa",
+            "white paper sheets macro stack lighting",
+            "mount everest snow peak clouds aerial",
+            "rocket launching into space orbit",
+        ],
+    },
+    {
+        "topic_id": "coin-black-hole-pocket-earth-mass",
+        "pillar": "science_anomalies",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "coin sized black hole in your pocket earth gravity",
+        "title_variants": [
+            "If a Coin-Sized Black Hole Appeared in Your Pocket Right Now",
+            "Why an 18-Millimeter Black Hole Weighs as Much as Planet Earth",
+            "What Happens in 15 Minutes If a Penny Turns Into a Black Hole",
+        ],
+        "thumbnail_hooks": [["PENNY SIZE", "BLACK HOLE"], ["WEIGHS 1 FULL", "PLANET EARTH"], ["0.01 SECOND", "COLLAPSE"]],
+        "shock_hook_stat": "1 PENNY BLACK HOLE = 1 EARTH MASS",
+        "hook_subtext": "6 SEXTILLION TONS IN 18 MILLIMETERS",
+        "debate_hook": {
+            "pill": "COMMENT A (SWALLOWS) OR B (ORBITS)",
+            "question": "WOULD ALL OF EARTH GET SWALLOWED OR END UP ORBITING IN A RING?",
+            "option_a": "ALL SWALLOWED",
+            "option_b": "GLOWING RING",
+            "pinned": "Crush the entire mass of planet Earth (6 sextillion tons) until light cannot escape, and its Schwarzschild diameter is just 18 millimeters — the exact size of a penny! Drop A or B on what happens next!",
+        },
+        "wiki_entity": "Schwarzschild_radius",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "BLACK HOLE SIZE", "value": "18 MM PENNY", "numeric": 18, "unit": "MM"},
+            {"label": "TOTAL MASS", "value": "1.0 EARTH MASS", "numeric": 1.0, "unit": "EARTH"},
+            {"label": "HUMAN REACTION", "value": "0.01 SECONDS", "numeric": 0.01, "unit": "SEC"},
+            {"label": "PLANET SPIRAL", "value": "15 MINUTES", "numeric": 15, "unit": "MIN"},
+        ],
+        "visual_queries": [
+            "black hole accretion disk space cosmos",
+            "planet earth from space glowing night",
+            "metal coin macro dark dramatic light",
+            "supernova galaxy stars deep universe",
+            "asteroid meteor impact earth space",
+        ],
+    },
+    {
+        "topic_id": "water-jet-cutter-mach-3-titanium",
+        "pillar": "hidden_tech",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "how mach 3 water jet cutter slices solid steel",
+        "title_variants": [
+            "How Plain Water Fired at Mach 3 Slices Solid Titanium Like Butter",
+            "6X Mariana Trench Pressure Focused Inside a Hair-Thin Ruby Hole",
+            "Why Supersonic Water Cuts Thicker Steel Than Industrial Lasers",
+        ],
+        "thumbnail_hooks": [["MACH 3 WATER", "SLICES STEEL"], ["6,200 ATM", "RUBY NOZZLE"], ["6X MARIANA", "PRESSURE"]],
+        "shock_hook_stat": "WATER AT MACH 3 SLICES 20 CM STEEL",
+        "hook_subtext": "6,200 ATMOSPHERES THROUGH A RUBY JEWEL",
+        "debate_hook": {
+            "pill": "COMMENT A (WATERJET) OR B (LASER)",
+            "question": "WHICH INDUSTRIAL CUTTER IS MORE SATISFYING TO WATCH?",
+            "option_a": "MACH 3 WATER",
+            "option_b": "PLASMA LASER",
+            "pinned": "Pressurize water to 6,200 atmospheres (90,000 PSI — nearly 6x the bottom of the Mariana Trench!) and blast it with garnet sand through a 0.1 mm ruby jewel at Mach 3 (1,000 m/s), slicing 20 cm titanium cold! Reply A (Waterjet) or B (Laser)!",
+        },
+        "wiki_entity": "Water_jet_cutter",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "WATER PRESSURE", "value": "6,200 ATM", "numeric": 6200, "unit": "ATM"},
+            {"label": "EXIT VELOCITY", "value": "MACH 3 (1KM/S)", "numeric": 1000, "unit": "M/S"},
+            {"label": "JEWEL NOZZLE", "value": "0.1 MM RUBY", "numeric": 0.1, "unit": "MM"},
+            {"label": "TITANIUM CUT", "value": "20 CM SOLID", "numeric": 20, "unit": "CM"},
+        ],
+        "visual_queries": [
+            "industrial CNC metal cutting sparks factory",
+            "high pressure water spray macro dark",
+            "red ruby gemstone crystal macro light",
+            "stainless steel metal slab workshop",
+            "supersonic jet shockwave diamond exhaust",
+        ],
+    },
 ]
 
-# VELUM V11 Crystal-Glass Viral Survival & Comment-War Priority Slate (RUNS FIRST!)
+# VELUM V12 X-Ray Cinema + Climax Subscribe + Binary Poll Breakout Slate (RUNS FIRST!)
+V12_BREAKOUT_PRIORITY_IDS: List[str] = [
+    "quicksand-human-body-floats-myth",
+    "mariana-trench-steel-ball-36-min",
+    "power-line-bird-100kv-zero-shock",
+    "fold-paper-42-times-reaches-moon",
+    "coin-black-hole-pocket-earth-mass",
+    "water-jet-cutter-mach-3-titanium",
+    "microwave-mesh-door-faraday-cage",
+    "induction-stove-cold-glass-hot-pan",
+    "noise-canceling-headphones-destructive-wave",
+    "thermos-vacuum-flask-triple-barrier",
+    "tesla-valve-one-way-no-moving-parts",
+    "ice-skates-glide-nanolayer-physics",
+    "sleep-deprivation-72-hours-brain",
+    "cheetah-vs-f1-car-blink-test",
+    "gold-inside-earth-core-knee-deep",
+]
+
+# VELUM V11 Crystal-Glass Viral Survival & Comment-War Priority Slate
 V11_VIRAL_PRIORITY_IDS: List[str] = [
     "survival-rule-falling-elevator-lie",
     "rip-current-ocean-survival-trap",
@@ -2671,6 +2907,12 @@ V11_VIRAL_PRIORITY_IDS: List[str] = [
     "thermos-vacuum-flask-triple-barrier",
     "tesla-valve-one-way-no-moving-parts",
     "ice-skates-glide-nanolayer-physics",
+    "quicksand-human-body-floats-myth",
+    "mariana-trench-steel-ball-36-min",
+    "power-line-bird-100kv-zero-shock",
+    "fold-paper-42-times-reaches-moon",
+    "coin-black-hole-pocket-earth-mass",
+    "water-jet-cutter-mach-3-titanium",
 ]
 
 # VELUM V10 Primal Viral Full-Screen Cinema Priority Slate (runs FIRST for maximum breakout & sub velocity!)
@@ -2711,6 +2953,12 @@ V7_SIGNATURE_PRIORITY_IDS: List[str] = [
     "thermos-vacuum-flask-triple-barrier",
     "tesla-valve-one-way-no-moving-parts",
     "ice-skates-glide-nanolayer-physics",
+    "quicksand-human-body-floats-myth",
+    "mariana-trench-steel-ball-36-min",
+    "power-line-bird-100kv-zero-shock",
+    "fold-paper-42-times-reaches-moon",
+    "coin-black-hole-pocket-earth-mass",
+    "water-jet-cutter-mach-3-titanium",
 ]
 
 # Dynamic Wikipedia anomaly seed pool used after all 24 curated blueprints are exhausted (0-key infinite mode)
@@ -3094,6 +3342,32 @@ class IdeaEngine:
                 scored_viewer["total_score"],
             )
             return scored_viewer
+
+        # 0.30 PRIORITY CHECK: VELUM V12 X-Ray Cinema + Climax Subscribe + Binary Poll Breakout Slate!
+        if preferred_pillar is None:
+            for v12_id in V12_BREAKOUT_PRIORITY_IDS:
+                if v12_id in used_ids:
+                    continue
+                v12_bp = next((bp for bp in CURATED_BLUEPRINTS if bp["topic_id"] == v12_id), None)
+                if v12_bp is not None:
+                    scored_v12 = self.score_idea(v12_bp)
+                    scored_v12["format_signature"] = "v12_xray_cinema"
+                    wiki_entity = scored_v12.get("wiki_entity", "")
+                    if wiki_entity and not scored_v12.get("wiki_summary"):
+                        summary = self._enrich_with_wikipedia_fact(wiki_entity)
+                        if summary:
+                            scored_v12["wiki_summary"] = summary
+                    self.db.save_topic(
+                        scored_v12,
+                        format_signature="v12_xray_cinema",
+                    )
+                    logger.info(
+                        "VELUM V12 X-RAY BREAKOUT TOPIC ACTIVATED -> %s | pillar=%s | score=%d/100",
+                        scored_v12["topic_id"],
+                        scored_v12["pillar"],
+                        scored_v12["total_score"],
+                    )
+                    return scored_v12
 
         # 0.35 PRIORITY CHECK: VELUM V11 Crystal-Glass Survival & Comment-War Slate (105% loop + debate triggers!)
         if preferred_pillar is None:
