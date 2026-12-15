@@ -207,7 +207,10 @@ def _load_beat_visual(
         if len(clip_frames) >= 12:
             return {"kind": "video", "frames": clip_frames}
         photo_path = spec.get("photo_path") or fetcher.fetch_photo_plate(
-            spec["query"], size, variant_index=int(spec["idx"])
+            spec["query"],
+            size,
+            variant_index=int(spec["idx"]),
+            fallback_queries=spec.get("fallback_queries"),
         )
         pil_photo = Image.open(photo_path).convert("RGB")
         raw_bgr = cv2.cvtColor(np.asarray(pil_photo), cv2.COLOR_RGB2BGR)
@@ -719,20 +722,30 @@ def compose_cinematic_video(
             )
             continue
         if beat["visual_type"] == "photo_grade":
-            clip_path = fetcher.fetch_motion_clip(
-                beat["visual_query"],
-                size,
-                duration_sec=beat_dur,
-                variant_index=idx,
-            )
+            resolved_clip = beat.get("resolved_clip_path")
+            clip_path = Path(resolved_clip) if resolved_clip and Path(resolved_clip).exists() else None
+            if clip_path is None:
+                clip_path = fetcher.fetch_motion_clip(
+                    beat["visual_query"],
+                    size,
+                    duration_sec=beat_dur,
+                    variant_index=idx,
+                )
+            fallback_qs = beat.get("topic_visual_queries")
             photo_path = None
             if clip_path is None:
-                photo_path = fetcher.fetch_photo_plate(beat["visual_query"], size, variant_index=idx)
+                photo_path = fetcher.fetch_photo_plate(
+                    beat["visual_query"],
+                    size,
+                    variant_index=idx,
+                    fallback_queries=fallback_qs,
+                )
             beat_specs.append(
                 {
                     "kind": "photo_grade",
                     "idx": idx,
                     "query": beat["visual_query"],
+                    "fallback_queries": fallback_qs,
                     "clip_path": clip_path,
                     "photo_path": photo_path,
                     "max_frames": (
@@ -755,7 +768,10 @@ def compose_cinematic_video(
                 )
                 if hero_clip_path is None:
                     hero_photo_path = fetcher.fetch_photo_plate(
-                        beat["visual_query"], size, variant_index=idx
+                        beat["visual_query"],
+                        size,
+                        variant_index=idx,
+                        fallback_queries=beat.get("topic_visual_queries"),
                     )
             beat_specs.append(
                 {

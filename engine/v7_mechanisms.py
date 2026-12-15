@@ -1179,6 +1179,279 @@ def _mech_siphon_trap(
     _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "MOVING PARTS")), _roll_number(str(data.get("sub_value", "ZERO PARTS")), anim_t), 0.96 * eased, MINT)
 
 
+def _mech_microwave_faraday(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Faraday mesh door: 12.2 cm microwave waves bounce back while 500 nm light passes straight out."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 19)
+
+    stages = data.get("stages") or ["12.2 CM WAVE", "1 MM MESH", "LIGHT PASSES"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Vertical perforated metal Faraday screen
+    mesh_x = cx + 25
+    mesh_top, mesh_bot = y0 + 135, y1 - 205
+    draw.rectangle([mesh_x - 10, mesh_top, mesh_x + 10, mesh_bot], fill=(22, 34, 52, 240), outline=(*CYAN, 235), width=2)
+    for hy in range(mesh_top + 22, mesh_bot - 16, 42):
+        draw.rectangle([mesh_x - 11, hy - 7, mesh_x + 11, hy + 7], fill=(8, 13, 22, 255), outline=(*MINT, 210), width=1)
+    _draw_centered(draw, "1 MM METAL HOLES", mesh_x, mesh_bot + 26, _font("mono", 17), (*CYAN, 245))
+
+    # Giant 12.2 cm microwave sinusoid bouncing back inside chamber
+    wave_start_x = x0 + 48
+    wave_end_x = mesh_x - 22
+    pts_mw: List[Tuple[int, int]] = []
+    for i in range(44):
+        u = i / 43.0
+        wx = int(wave_start_x + u * (wave_end_x - wave_start_x))
+        wy = int(cy - 68 + math.sin(u * math.tau * 2.2 - phase_t * math.tau * 2.0) * 62)
+        pts_mw.append((wx, wy))
+    draw.line(pts_mw, fill=(*CORAL, 245), width=5)
+    _draw_arrow(draw, (mesh_x - 28, cy - 128), (wave_start_x + 40, cy - 128), (*CORAL, 245), width=3, head_len=12)
+    _draw_centered(draw, "12.2 CM WAVE REFLECTED", (wave_start_x + mesh_x) // 2, cy - 165, mono, (*CORAL, 250))
+
+    # Tiny 500 nm visible light rays slipping cleanly through 1 mm holes
+    for r_idx, ry in enumerate((cy + 28, cy + 70, cy + 112)):
+        shift = int(((phase_t * 2.2 + r_idx * 0.3) % 1.0) * 60)
+        _draw_arrow(draw, (x0 + 60, ry), (x1 - 55, ry), (*AMBER, 240), width=3, head_len=11)
+        draw.ellipse([mesh_x + 35 + shift, ry - 5, mesh_x + 47 + shift, ry + 5], fill=(*WHITE, 255))
+    _draw_centered(draw, "500 NM LIGHT PASSES", (mesh_x + x1) // 2, cy + 148, mono, (*AMBER, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "MICROWAVE")), _roll_number(str(data.get("metric_value", "12.2 CM")), anim_t), 0.94 * eased, CORAL)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "SHIELD BLOCK")), _roll_number(str(data.get("sub_value", "99.9% SAFE")), anim_t), 0.98 * eased, MINT)
+
+
+def _mech_induction_eddy(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """24 kHz copper coil under cool glass inducing glowing eddy currents directly in iron pan base."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 19)
+
+    stages = data.get("stages") or ["24 KHZ COIL", "COOL GLASS", "EDDY HEAT"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Iron pot with boiling water above cool glass plate
+    pot_l, pot_r = cx - 155, cx + 155
+    pot_top, pot_bot = cy - 140, cy + 28
+    glass_y = pot_bot + 16
+    draw.rounded_rectangle([pot_l, pot_top, pot_r, pot_bot], radius=10, fill=(22, 36, 56, 235), outline=(*WHITE, 230), width=4)
+    # Boiling water waves & bubbles
+    draw.rectangle([pot_l + 6, cy - 82, pot_r - 6, pot_bot - 14], fill=(16, 78, 122, 165))
+    for b in range(6):
+        bt = (phase_t * 2.4 + b * 0.17) % 1.0
+        bx = pot_l + 38 + b * 46
+        by = pot_bot - 22 - int(bt * 72)
+        draw.ellipse([bx - 7, by - 7, bx + 7, by + 7], outline=(*CYAN, 245), width=2)
+    # Glowing hot iron bottom slab
+    draw.rectangle([pot_l + 4, pot_bot - 14, pot_r - 4, pot_bot], fill=(*CORAL, 240))
+    _draw_centered(draw, "EDDY CURRENTS HEAT IRON DIRECTLY", cx, pot_top - 34, mono, (*AMBER, 250))
+
+    # Cool ceramic glass surface
+    draw.rounded_rectangle([cx - 230, glass_y, cx + 230, glass_y + 24], radius=6, fill=(28, 48, 72, 235), outline=(*CYAN, 245), width=2)
+
+    # Copper induction coils underneath + oscillating magnetic flux loops
+    coil_y = glass_y + 78
+    for ox in (-130, -65, 0, 65, 130):
+        draw.ellipse([cx + ox - 20, coil_y - 16, cx + ox + 20, coil_y + 16], outline=(*AMBER, 245), width=4)
+        _draw_dashed_ellipse(draw, cx + ox, glass_y - 8, 28, 40, (*MINT, 210), width=2, segments=10, phase=phase_t * 3.0)
+    _draw_centered(draw, "CERAMIC GLASS STAYS COOL", cx, glass_y + 3, _font("mono", 15), (*WHITE, 250))
+    _draw_centered(draw, "24,000 HZ COPPER COIL", cx, coil_y + 34, mono, (*AMBER, 245))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "MAGNETIC FLIPS")), _roll_number(str(data.get("metric_value", "24,000 / SEC")), anim_t), 0.92 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "EFFICIENCY")), _roll_number(str(data.get("sub_value", "85% DIRECT")), anim_t), 0.85 * eased, MINT)
+
+
+def _mech_noise_cancel_wave(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Ambient noise wave + 180-degree inverted anti-noise wave canceling to flat silence line."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["MIC SAMPLES", "180° INVERT", "ZERO WAVE"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    wl, wr = x0 + 55, x1 - 55
+    y_top = y0 + 195
+    y_mid = y0 + 350
+    y_bot = y0 + 505
+
+    for row_y, lbl, col in ((y_top, "OUTSIDE ENGINE NOISE (+WAVE)", CORAL), (y_mid, "180° INVERTED ANTI-NOISE (-WAVE)", CYAN), (y_bot, "SUMMED INSIDE EAR = SILENCE", MINT)):
+        draw.line([(wl, row_y), (wr, row_y)], fill=(*GRID_DIM, 200), width=2)
+        draw.text((wl, row_y - 68), lbl, font=mono, fill=(*col, 245))
+
+    pts_pos: List[Tuple[int, int]] = []
+    pts_neg: List[Tuple[int, int]] = []
+    pts_sum: List[Tuple[int, int]] = []
+    for i in range(60):
+        u = i / 59.0
+        px = int(wl + u * (wr - wl))
+        val = math.sin(u * math.tau * 3.0 - phase_t * math.tau * 2.0) * 42.0
+        pts_pos.append((px, int(y_top - val)))
+        pts_neg.append((px, int(y_mid + val)))
+        # Residual cancels cleanly as wave travels into cancel zone
+        res_amp = max(0.04, 1.0 - eased) * val
+        pts_sum.append((px, int(y_bot - res_amp)))
+    draw.line(pts_pos, fill=(*CORAL, 245), width=4)
+    draw.line(pts_neg, fill=(*CYAN, 245), width=4)
+    draw.line(pts_sum, fill=(*MINT, 255), width=5)
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "PHASE SHIFT")), _roll_number(str(data.get("metric_value", "180 DEG")), anim_t), 0.90 * eased, CYAN)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "NOISE DROP")), _roll_number(str(data.get("sub_value", "-30 DB")), anim_t), 0.94 * eased, MINT)
+
+
+def _mech_thermos_vacuum(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Double-wall vacuum flask cross-section blocking conduction, convection & IR radiation."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["VACUUM GAP", "MIRROR COAT", "TRIPLE LOCK"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Outer steel wall + vacuum gap + inner mirrored chamber
+    draw.rounded_rectangle([cx - 170, y0 + 130, cx + 170, y1 - 195], radius=28, fill=(18, 28, 44, 240), outline=(*CYAN, 235), width=4)
+    draw.rounded_rectangle([cx - 122, y0 + 158, cx + 122, y1 - 225], radius=20, fill=(28, 42, 66, 245), outline=(*WHITE, 245), width=3)
+    draw.rounded_rectangle([cx - 102, y0 + 210, cx + 102, y1 - 245], radius=14, fill=(215, 78, 46, 175))
+    _draw_centered(draw, "95% IR MIRROR", cx, y0 + 174, _font("mono", 16), (*WHITE, 250))
+    _draw_centered(draw, "VACUUM GAP", cx, y1 - 216, _font("mono", 16), (*CYAN, 250))
+
+    # Bouncing infrared radiation rays trapped inside mirrored inner wall
+    for idx_r, ry in enumerate((cy - 40, cy + 25)):
+        pulse_x = int(78 * abs(math.sin(phase_t * math.tau + idx_r)))
+        _draw_arrow(draw, (cx - pulse_x, ry), (cx + 92, ry - 18), (*AMBER, 245), width=3, head_len=10)
+        _draw_arrow(draw, (cx + 92, ry - 18), (cx - 92, ry + 12), (*AMBER, 245), width=3, head_len=10)
+    _draw_centered(draw, "NO AIR = ZERO CONDUCTION", cx, y0 + 102, mono, (*MINT, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "IR REFLECTED")), _roll_number(str(data.get("metric_value", "95% MIRROR")), anim_t), 0.95 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "HEAT MODES")), _roll_number(str(data.get("sub_value", "3 BLOCKED")), anim_t), 0.96 * eased, MINT)
+
+
+def _mech_tesla_valve(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Tesla valvular conduit: forward flow glides smooth vs reverse flow crashing into side loops."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["NO MOVING PARTS", "FORWARD GLIDE", "REVERSE CRASH"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    pl, pr = x0 + 55, x1 - 55
+    y_fwd = y0 + 245
+    y_rev = y0 + 445
+
+    # Forward channel (smooth laminar glide left -> right)
+    draw.rounded_rectangle([pl, y_fwd - 34, pr, y_fwd + 34], radius=14, fill=(14, 28, 44, 235), outline=(*MINT, 235), width=3)
+    for k in range(3):
+        lx = int(pl + 80 + k * 145)
+        draw.arc([lx - 45, y_fwd - 75, lx + 45, y_fwd + 5], start=180, end=360, fill=(*CYAN, 185), width=4)
+    p_x = int(pl + 35 + ((phase_t * 1.4) % 1.0) * (pr - pl - 90))
+    _draw_arrow(draw, (p_x, y_fwd), (min(pr - 18, p_x + 75), y_fwd), (*MINT, 255), width=5, head_len=14)
+    draw.text((pl, y_fwd - 102), "FORWARD FLOW: STRAIGHT GLIDE (1X)", font=mono, fill=(*MINT, 250))
+
+    # Reverse channel (right -> left colliding vortex loops)
+    draw.rounded_rectangle([pl, y_rev - 34, pr, y_rev + 34], radius=14, fill=(28, 18, 28, 235), outline=(*CORAL, 235), width=3)
+    for k in range(3):
+        lx = int(pl + 80 + k * 145)
+        draw.arc([lx - 45, y_rev - 75, lx + 45, y_rev + 5], start=180, end=360, fill=(*CORAL, 235), width=5)
+        _draw_dashed_ellipse(draw, lx, y_rev, 24, 24, (*AMBER, 235), width=3, segments=8, phase=phase_t * 3.0)
+    _draw_arrow(draw, (pr - 32, y_rev), (pr - 125, y_rev), (*CORAL, 255), width=5, head_len=14)
+    draw.text((pl, y_rev - 102), "REVERSE FLOW: SELF-COLLIDING VORTICES (40X DRAG)", font=mono, fill=(*CORAL, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "MOVING PARTS")), _roll_number(str(data.get("metric_value", "0 PARTS")), anim_t), 0.98 * eased, MINT)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "REVERSE DRAG")), _roll_number(str(data.get("sub_value", "40X BLOCK")), anim_t), 0.90 * eased, CORAL)
+
+
+def _mech_ice_nanolayer(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Ice crystal lattice topped by 2 nm quasi-liquid molecular roller layer under skate blade."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 385
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["PRESSURE MYTH", "2 NM SKIN", "-30°C GLIDE"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    ice_top = cy + 20
+    ice_bot = y1 - 195
+    # Rigid crystalline ice lattice below
+    draw.rectangle([x0 + 45, ice_top + 28, x1 - 45, ice_bot], fill=(14, 34, 62, 235), outline=(*CYAN, 200), width=3)
+    for row in range(3):
+        for col in range(9):
+            gx = x0 + 85 + col * 86
+            gy = ice_top + 60 + row * 48
+            draw.ellipse([gx - 10, gy - 10, gx + 10, gy + 10], fill=(*CYAN, 160), outline=(*WHITE, 200), width=2)
+    _draw_centered(draw, "LOCKED CRYSTAL LATTICE (-30°C)", cx, ice_bot - 30, _font("mono", 16), (*MUTED, 240))
+
+    # 2 nm unbonded quasi-liquid surface molecules rolling like ball bearings
+    draw.rectangle([x0 + 45, ice_top, x1 - 45, ice_top + 28], fill=(34, 211, 238, 120), outline=(*MINT, 245), width=2)
+    for k in range(11):
+        shift = int(((phase_t * 2.5 + k * 0.09) % 1.0) * 40)
+        mx = x0 + 70 + k * 74 + shift - 20
+        draw.ellipse([mx - 8, ice_top + 6, mx + 8, ice_top + 22], fill=(*MINT, 250), outline=(*WHITE, 255), width=2)
+    _draw_centered(draw, "2 NM QUASI-LIQUID MOLECULAR SKIN", cx, ice_top - 32, mono, (*MINT, 255))
+
+    # Gliding steel skate blade skimming on top of nanolayer
+    skate_x = int(cx - 120 + 240 * ((phase_t * 0.9) % 1.0))
+    draw.rounded_rectangle([skate_x - 110, ice_top - 68, skate_x + 110, ice_top - 42], radius=8, fill=(*WHITE, 235), outline=(*AMBER, 255), width=3)
+    _draw_arrow(draw, (skate_x - 75, ice_top - 96), (skate_x + 85, ice_top - 96), (*AMBER, 250), width=4, head_len=12)
+    _draw_centered(draw, "STEEL BLADE (0.005 FRICTION)", skate_x, ice_top - 126, _font("mono", 16), (*AMBER, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "LIQUID SKIN")), _roll_number(str(data.get("metric_value", "2 NM FILM")), anim_t), 0.92 * eased, CYAN)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "PRESSURE MELT")), _roll_number(str(data.get("sub_value", "ONLY 0.01°C")), anim_t), 0.14 * eased, CORAL)
+
+
 V7_MECHANISM_RENDERERS = {
     "mech_elevator_brake": _mech_elevator_brake,
     "mech_sr71_blackbird": _mech_sr71_blackbird,
@@ -1196,4 +1469,10 @@ V7_MECHANISM_RENDERERS = {
     "mech_golf_dimples": _mech_golf_dimples,
     "mech_crumple_zone": _mech_crumple_zone,
     "mech_siphon_trap": _mech_siphon_trap,
+    "mech_microwave_faraday": _mech_microwave_faraday,
+    "mech_induction_eddy": _mech_induction_eddy,
+    "mech_noise_cancel_wave": _mech_noise_cancel_wave,
+    "mech_thermos_vacuum": _mech_thermos_vacuum,
+    "mech_tesla_valve": _mech_tesla_valve,
+    "mech_ice_nanolayer": _mech_ice_nanolayer,
 }

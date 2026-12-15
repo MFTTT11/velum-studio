@@ -694,7 +694,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
     ],
     "deadliest-depth-free-dive-limit": [
         "Dive two hundred meters on one breath, and ocean pressure crushes your lungs down to fist size.",
-        "How deep can a human freedive under lung compression reveals an ancient survival reflex.",
+        "How deep a human can freedive before lung compression kicks in reveals an ancient survival reflex.",
         "At two hundred fourteen meters, twenty one atmospheres of seawater squeeze chest air to one twentieth.",
         "Your heart automatically plunges to twenty beats per minute like a diving whale conserving oxygen.",
         "Blood floods into chest vessels to stiffen your ribcage so the ocean cannot collapse it.",
@@ -760,7 +760,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
     ],
     "sleep-deprivation-72-hours-brain": [
         "Stay awake seventy two hours straight, and your brain starts dreaming while your eyes stay wide open.",
-        "What happens to your brain after seventy two hours with no sleep turns terrifyingly fast.",
+        "After seventy two hours with no sleep, your brain's defense system begins breaking down fast.",
         "At twenty four hours awake, your reaction time matches driving legally drunk at zero point one zero.",
         "By forty eight hours, your brain hijacks control with involuntary microsleeps lasting ten blank seconds.",
         "Hit seventy two hours, and toxic waste piles up inside neurons until real waking hallucinations begin.",
@@ -768,7 +768,7 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
     ],
     "cheetah-vs-f1-car-blink-test": [
         "Before you finish one single eye blink, a Formula One car already clears thirty meters blind.",
-        "Formula One car speed versus human blink reaction pushes the body past its breaking point.",
+        "At Formula One car speed, one human blink reaction blinds the driver across an entire court.",
         "At three hundred sixty kilometers an hour, a racing driver outruns a sprinting cheetah three to one.",
         "Slamming the brakes takes one hundred forty kilograms of leg force while six G tries crushing your neck.",
         "An untrained person would pass out or snap their neck muscles before finishing one fast corner.",
@@ -776,11 +776,59 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
     ],
     "gold-inside-earth-core-knee-deep": [
         "There is enough solid gold trapped inside Earth's core to bury the entire planet knee-deep.",
-        "How much gold is inside Earth's core shocks everyone — ninety nine percent of all gold on Earth.",
+        "Inside Earth's molten core sits ninety nine percent of all the gold on our planet.",
         "When our young planet was molten, heavy gold sank three thousand kilometers straight down to the center.",
         "Almost every gold ring and bank bar humans ever mined arrived later inside ancient meteorite crashes.",
         "Pull that core gold up, and fifty centimeters of solid gold would cover every continent on Earth.",
         "Would gold instantly drop to zero dollars tomorrow? Because",
+    ],
+    "microwave-mesh-door-faraday-cage": [
+        "Your microwave door is full of tiny holes, yet invisible radiation cannot escape through the glass.",
+        "Why microwave doors have holes yet block radiation comes down to simple wave geometry.",
+        "Inside the oven, microwave radiation waves stretch twelve centimeters wide from crest to crest.",
+        "Those perforated metal holes measure barely one millimeter, making the door look solid to microwaves.",
+        "Meanwhile visible light waves are five hundred nanometers tiny, slipping cleanly out to your eyes.",
+        "It blocks ninety nine point nine percent of energy while letting dinner stay visible, proving why",
+    ],
+    "induction-stove-cold-glass-hot-pan": [
+        "An induction stove can boil a pot of water while a piece of ice sits unmelted beside it.",
+        "How induction stoves boil water on cold glass has zero heating coils beneath the surface.",
+        "A hidden copper ring flips a magnetic field twenty four thousand times every single second.",
+        "Those invisible magnetic waves force electrons inside iron pans to heat the metal directly.",
+        "Since glass has no magnetic iron, eighty five percent of power warms food instead of air.",
+        "Remove the steel pot and the burner turns ice cold in seconds, showing how",
+    ],
+    "noise-canceling-headphones-destructive-wave": [
+        "Noise-canceling headphones don't block loud jet engines — they fire extra sound straight into your ears.",
+        "How noise canceling headphones erase sound with sound relies on a physics trick called phase inversion.",
+        "Tiny outer microphones sample cabin roar and flip the entire sound wave upside down in microseconds.",
+        "When your eardrum receives both the positive pressure peak and negative valley together, they sum to zero.",
+        "Inside your headphones, opposing sound waves collide and cancel thirty decibels of roar into silence.",
+        "Add one sound wave plus its exact opposite and you hear nothing, proving why",
+    ],
+    "thermos-vacuum-flask-triple-barrier": [
+        "A cheap thermos keeps coffee steaming hot for twelve hours and iced water frozen for twenty four.",
+        "How a thermos knows if your drink is hot or cold comes down to trapped outer space.",
+        "Between the inner and outer steel shells sits a near-empty vacuum with almost zero air molecules.",
+        "Without air touching the walls, heat cannot travel inward or outward by conduction or convection.",
+        "Then a mirror coating bounces ninety five percent of infrared radiation right back where it started.",
+        "It blocks all three forms of heat transfer at once, which is why",
+    ],
+    "tesla-valve-one-way-no-moving-parts": [
+        "Nikola Tesla invented a one-way check valve in nineteen twenty with literally zero moving parts.",
+        "Why Nikola Tesla's one-way valve with zero moving parts never wears out is pure fluid geometry.",
+        "Pushed forward, liquid glides straight down the central channel cleanly with almost no resistance.",
+        "Flip the pressure backwards, and teardrop side loops bend fluid around to slam head-on into itself.",
+        "Those self-colliding vortices multiply reverse drag forty times over without a single spring or flap.",
+        "Even rocket engines and microchips still borrow his century-old conduit today, proving why",
+    ],
+    "ice-skates-glide-nanolayer-physics": [
+        "School textbooks lied about why ice is slippery — skate blade pressure does not melt it.",
+        "Why ice is slippery even at minus thirty degrees hides inside a two-nanometer surface layer.",
+        "A skater's narrow blade only lowers the melting point by a tiny zero point zero one degrees.",
+        "Instead, top water molecules have fewer neighbors locking them down, vibrating like liquid ball bearings.",
+        "That microscopic quasi-liquid skin cuts friction to zero point zero zero five even in deep freeze.",
+        "You never skate on solid ice at all — you surf a nanometer film whenever",
     ],
 }
 
@@ -1871,6 +1919,12 @@ class ScriptEngine:
             "golf-ball-dimples-turbulence-drag": ("mech_golf_dimples", "NASA / AERODYNAMICS"),
             "car-crumple-zone-impact-physics": ("mech_crumple_zone", "IIHS / CRASH PHYSICS"),
             "toilet-siphon-u-bend-trap": ("mech_siphon_trap", "FLUID MECHANICS"),
+            "microwave-mesh-door-faraday-cage": ("mech_microwave_faraday", "IEEE / ELECTROMAGNETICS"),
+            "induction-stove-cold-glass-hot-pan": ("mech_induction_eddy", "IEEE / INDUCTION PHYSICS"),
+            "noise-canceling-headphones-destructive-wave": ("mech_noise_cancel_wave", "ACOUSTIC PHYSICS"),
+            "thermos-vacuum-flask-triple-barrier": ("mech_thermos_vacuum", "THERMODYNAMICS"),
+            "tesla-valve-one-way-no-moving-parts": ("mech_tesla_valve", "FLUID DYNAMICS"),
+            "ice-skates-glide-nanolayer-physics": ("mech_ice_nanolayer", "SURFACE PHYSICS"),
         }
         base_v7_tid = re.sub(r"-(?:v\d+|part2(?:-\d+)?)$", "", tid)
         if base_v7_tid in v7_mech_map:
@@ -2049,6 +2103,54 @@ class ScriptEngine:
                 ("THE SIPHON", "GRAVITY SUCKS", "THE BOWL EMPTY", "EMPTY"),
                 ("CONCLUSION", "ZERO MOVING PARTS", "PURE FLUID LOCK", "LOCK"),
             ],
+            "microwave-mesh-door-faraday-cage": [
+                ("THE MYSTERY", "DOOR HAS HOLES", "RADIATION STAYS IN", "STAYS"),
+                ("THE WAVE", "12.2 CM LONG", "MICROWAVE ENERGY", "12.2"),
+                ("THE SHIELD", "1 MM METAL HOLES", "ACT SOLID TO RF", "SOLID"),
+                ("OPTICS", "500 NM LIGHT", "SLIPS RIGHT OUT", "LIGHT"),
+                ("FARADAY", "99.9% REFLECTED", "BACK INTO FOOD", "99.9%"),
+                ("CONCLUSION", "SIZE GAP TRAPS", "WAVES INSIDE", "WAVES"),
+            ],
+            "induction-stove-cold-glass-hot-pan": [
+                ("THE TRICK", "BOILS WATER ON", "ICE-COLD GLASS", "COLD"),
+                ("NO COIL", "COPPER RING", "FLIPS 24,000 HZ", "24,000"),
+                ("EDDY HEAT", "MAGNETIC FIELD", "HEATS IRON DIRECT", "IRON"),
+                ("85% POWER", "DOUBLE GAS FLAME", "EFFICIENCY", "85%"),
+                ("SAFETY", "LIFT THE PAN", "HEAT STOPS INSTANT", "INSTANT"),
+                ("CONCLUSION", "PAN BECOMES", "ITS OWN HEATER", "HEATER"),
+            ],
+            "noise-canceling-headphones-destructive-wave": [
+                ("THE PARADOX", "ERASES NOISE", "USING MORE SOUND", "SOUND"),
+                ("MIC ARRAY", "SAMPLES ROAR", "IN MICROSECONDS", "SAMPLES"),
+                ("PHASE FLIP", "180° INVERTED", "ANTI-NOISE WAVE", "180°"),
+                ("COLLISION", "+1 PLUS -1", "SUMS TO ZERO", "ZERO"),
+                ("RESULT", "-30 DECIBELS", "CABIN SILENCE", "-30"),
+                ("CONCLUSION", "OPPOSITE WAVES", "CREATE SILENCE", "SILENCE"),
+            ],
+            "thermos-vacuum-flask-triple-barrier": [
+                ("THE QUESTION", "HOW DOES IT KNOW", "HOT VS COLD?", "KNOW"),
+                ("WALL GAP", "OUTER-SPACE", "VACUUM LAYER", "VACUUM"),
+                ("NO AIR", "ZERO CONDUCTION", "ZERO CONVECTION", "ZERO"),
+                ("MIRROR", "SILVER SHIELD", "BOUNCES 95% IR", "95%"),
+                ("ENDURANCE", "12H HOT COFFEE", "24H FROZEN ICE", "24H"),
+                ("CONCLUSION", "BLOCKS ALL THREE", "MODES OF HEAT", "THREE"),
+            ],
+            "tesla-valve-one-way-no-moving-parts": [
+                ("1920 PATENT", "NIKOLA TESLA", "UNBREAKABLE VALVE", "VALVE"),
+                ("NO SPRINGS", "ZERO MOVING PARTS", "TO EVER JAM", "ZERO"),
+                ("FORWARD", "FLUID GLIDES", "STRAIGHT THROUGH", "GLIDES"),
+                ("REVERSE", "TEARDROP LOOPS", "COLLIDE HEAD-ON", "COLLIDE"),
+                ("40X DRAG", "SELF-CANCELING", "VORTEX LOCK", "40X"),
+                ("CONCLUSION", "PURE GEOMETRY", "REPLACES FLAPS", "FLAPS"),
+            ],
+            "ice-skates-glide-nanolayer-physics": [
+                ("TEXTBOOK LIE", "BLADE PRESSURE", "DOESN'T MELT ICE", "MELT"),
+                ("THE MATH", "SHIFT IS ONLY", "0.01 DEGREES", "0.01"),
+                ("STILL SLICK", "EVEN AT MINUS", "30 CELSIUS", "30"),
+                ("THE SKIN", "2 NANOMETER", "LIQUID MOLECULES", "2"),
+                ("0.005 MU", "BALL-BEARING", "SURFACE ROLLERS", "0.005"),
+                ("CONCLUSION", "YOU SURF A", "NANOMETER FILM", "FILM"),
+            ],
         }
 
         chapter_tags = [
@@ -2173,7 +2275,7 @@ class ScriptEngine:
                 "mind_glitches": "DID IT FOOL YOU? · YES / NO",
             }.get(pillar, "DID YOU KNOW THIS? · YES / NO")
         debate_pill = re.sub(r"\s*-+>\s*", " · ", debate_pill)
-        stat_beats = {1: 0, 2: 1, 4: min(2, max(0, len(facts) - 1))}
+        stat_beats = {1: 0, 2: 1, 3: 2, 4: 3}
         for idx, b in enumerate(normalized_beats):
             b["visual_type"] = "photo_grade"
             b["visual_query"] = raw_queries[idx % len(raw_queries)]

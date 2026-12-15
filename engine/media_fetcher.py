@@ -725,79 +725,157 @@ class MediaFetcher:
         return []
 
     def _search_openverse(self, query: str, orientation: str) -> List[str]:
-        """Zero-key high-resolution CC photography search via Openverse (Flickr / Rawpixel / StockSnap)."""
+        """Zero-key high-resolution CC photography search via Openverse with progressive query tightening."""
         core_terms = _extract_core_terms(query)
-        q_clean = " ".join(core_terms[:4]) or query
-        params: Dict[str, Any] = {
-            "q": q_clean,
-            "page_size": 10,
-            "mature": "false",
-            "category": "photograph",
-        }
-        if orientation == "portrait":
-            params["aspect_ratio"] = "tall"
-        try:
-            resp = requests.get(
-                "https://api.openverse.org/v1/images/",
-                headers={"User-Agent": USER_AGENT},
-                params=params,
-                timeout=SEARCH_TIMEOUT_SEC,
-            )
-            if resp.status_code != 200:
-                return []
-            results = resp.json().get("results", [])
-            # Retry without strict tall filter if few tall results came back
-            if len(results) < 2 and "aspect_ratio" in params:
-                params.pop("aspect_ratio", None)
-                resp2 = requests.get(
+        attempts: List[str] = []
+        for cand_q in (
+            " ".join(core_terms[:3]) or query,
+            " ".join(core_terms[:2]),
+            core_terms[0] if core_terms else "",
+        ):
+            clean_c = cand_q.strip()
+            if clean_c and clean_c not in attempts:
+                attempts.append(clean_c)
+
+        for idx_attempt, q_try in enumerate(attempts):
+            params: Dict[str, Any] = {
+                "q": q_try,
+                "page_size": 12,
+                "mature": "false",
+                "category": "photograph",
+            }
+            if orientation == "portrait" and idx_attempt == 0:
+                params["aspect_ratio"] = "tall"
+            try:
+                resp = requests.get(
                     "https://api.openverse.org/v1/images/",
                     headers={"User-Agent": USER_AGENT},
                     params=params,
                     timeout=SEARCH_TIMEOUT_SEC,
                 )
-                if resp2.status_code == 200:
-                    results = resp2.json().get("results", [])
+                if resp.status_code != 200:
+                    continue
+                results = resp.json().get("results", [])
+                if len(results) < 3 and "aspect_ratio" in params:
+                    params.pop("aspect_ratio", None)
+                    resp2 = requests.get(
+                        "https://api.openverse.org/v1/images/",
+                        headers={"User-Agent": USER_AGENT},
+                        params=params,
+                        timeout=SEARCH_TIMEOUT_SEC,
+                    )
+                    if resp2.status_code == 200:
+                        results = resp2.json().get("results", [])
 
-            scored: List[Tuple[int, str]] = []
-            for item in results:
-                w = int(item.get("width") or 0)
-                h = int(item.get("height") or 0)
-                url = item.get("url") or ""
-                if not url or w < 600 or h < 480:
-                    continue
-                tags_txt = " ".join(
-                    str(t.get("name", "")) for t in (item.get("tags") or []) if isinstance(t, dict)
-                )
-                meta_txt = f"{item.get('title', '')} {tags_txt}"
-                rel = _relevance_score(query, meta_txt)
-                if rel < 2:
-                    continue
-                orient_bonus = 2 if ((orientation == "portrait" and h >= w) or (orientation == "landscape" and w >= h)) else 0
-                scored.append((rel + orient_bonus, url))
-            scored.sort(key=lambda x: x[0], reverse=True)
-            return [u for _, u in scored[:6]]
-        except Exception as exc:
-            logger.debug("Openverse photo search skipped (%s)", type(exc).__name__)
-            return []
+                min_rel = 2 if idx_attempt == 0 else 1
+                scored: List[Tuple[int, str]] = []
+                for item in results:
+                    w = int(item.get("width") or 0)
+                    h = int(item.get("height") or 0)
+                    url = item.get("url") or ""
+                    if not url:
+                        continue
+                    # Openverse often omits width/height (0); only reject explicitly tiny images
+                    if (w > 0 and w < 600) or (h > 0 and h < 480):
+                        continue
+                    tags_txt = " ".join(
+                        str(t.get("name", "")) for t in (item.get("tags") or []) if isinstance(t, dict)
+                    )
+                    meta_txt = f"{item.get('title', '')} {tags_txt}"
+                    rel = _relevance_score(query, meta_txt)
+                    if rel < min_rel:
+                        continue
+                    orient_bonus = (
+                        2
+                        if (w > 0 and h > 0 and ((orientation == "portrait" and h >= w) or (orientation == "landscape" and w >= h)))
+                        else 0
+                    )
+                    scored.append((rel + orient_bonus, url))
+                if scored:
+                    scored.sort(key=lambda x: x[0], reverse=True)
+                    return [u for _, u in scored[:6]]
+            except Exception as exc:
+                logger.debug("Openverse photo search skipped (%s)", type(exc).__name__)
+        return []
 
     def _search_wikimedia_commons(self, query: str) -> List[str]:
         """Zero-key strict relevance-filtered high-resolution photography from Wikimedia Commons."""
         core_terms = _extract_core_terms(query)
+        attempts: List[Tuple[str, bool]] = []
+        q3 = " ".join(core_terms[:3]) or query
+        q2 = " ".join(core_terms[:2])
+        attempts.append((q3, True))
+        if q2 and q2 != q3:
+            attempts.append((q2, True))
+            attempts.append((q2, False))
+        elif core_terms:
+            attempts.append((core_terms[0], False))
+
+        for idx_attempt, (q_clean, use_bitmap_filter) in enumerate(attempts):
+            gsr = f"{q_clean} filetype:bitmap" if use_bitmap_filter else q_clean
+            try:
+                resp = requests.get(
+                    "https://commons.wikimedia.org/w/api.php",
+                    headers={"User-Agent": USER_AGENT},
+                    params={
+                        "action": "query",
+                        "format": "json",
+                        "generator": "search",
+                        "gsrnamespace": 6,
+                        "gsrsearch": gsr,
+                        "gsrlimit": 12,
+                        "prop": "imageinfo",
+                        "iiprop": "url|size|mime",
+                        "iiurlwidth": 2400,
+                    },
+                    timeout=SEARCH_TIMEOUT_SEC,
+                )
+                if resp.status_code != 200:
+                    continue
+                pages = resp.json().get("query", {}).get("pages", {})
+                min_rel = 2 if idx_attempt == 0 else 1
+                scored: List[Tuple[int, str]] = []
+                for page in pages.values():
+                    title = page.get("title", "")
+                    rel = _relevance_score(query, title)
+                    if rel < min_rel:
+                        continue
+                    infos = page.get("imageinfo", [])
+                    if not infos:
+                        continue
+                    info = infos[0]
+                    mime = info.get("mime", "")
+                    if mime not in ("image/jpeg", "image/png", "image/webp"):
+                        continue
+                    if (info.get("width") or 0) < 700 or (info.get("height") or 0) < 500:
+                        continue
+                    thumb_url = info.get("thumburl") or info.get("url")
+                    if thumb_url:
+                        scored.append((rel, thumb_url))
+                if scored:
+                    scored.sort(key=lambda x: x[0], reverse=True)
+                    return [u for _, u in scored[:6]]
+            except Exception:
+                continue
+        return []
+
+    def _search_wikipedia_images(self, query: str) -> List[str]:
+        """Zero-key high-resolution encyclopedic photography via Wikipedia pageimages API."""
+        core_terms = _extract_core_terms(query)
         q_clean = " ".join(core_terms[:3]) or query
         try:
             resp = requests.get(
-                "https://commons.wikimedia.org/w/api.php",
+                "https://en.wikipedia.org/w/api.php",
                 headers={"User-Agent": USER_AGENT},
                 params={
                     "action": "query",
                     "format": "json",
                     "generator": "search",
-                    "gsrnamespace": 6,
-                    "gsrsearch": f"{q_clean} filetype:bitmap",
-                    "gsrlimit": 12,
-                    "prop": "imageinfo",
-                    "iiprop": "url|size|mime",
-                    "iiurlwidth": 2400,
+                    "gsrsearch": q_clean,
+                    "gsrlimit": 8,
+                    "prop": "pageimages",
+                    "piprop": "original|thumbnail",
+                    "pithumbsize": 1920,
                 },
                 timeout=SEARCH_TIMEOUT_SEC,
             )
@@ -807,24 +885,23 @@ class MediaFetcher:
             scored: List[Tuple[int, str]] = []
             for page in pages.values():
                 title = page.get("title", "")
+                orig = page.get("original") or {}
+                thumb = page.get("thumbnail") or {}
+                url = str(orig.get("source") or thumb.get("source") or "")
+                if not url or not url.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    continue
+                if _relevance_score(query, f"{title} {url}") < 0:
+                    continue
+                w = int(orig.get("width") or thumb.get("width") or 0)
+                h = int(orig.get("height") or thumb.get("height") or 0)
+                if w < 700 or h < 500:
+                    continue
                 rel = _relevance_score(query, title)
-                if rel < 2:
-                    continue
-                infos = page.get("imageinfo", [])
-                if not infos:
-                    continue
-                info = infos[0]
-                mime = info.get("mime", "")
-                if mime not in ("image/jpeg", "image/png", "image/webp"):
-                    continue
-                if (info.get("width") or 0) < 700 or (info.get("height") or 0) < 500:
-                    continue
-                thumb_url = info.get("thumburl") or info.get("url")
-                if thumb_url:
-                    scored.append((rel, thumb_url))
+                scored.append((max(1, rel), url))
             scored.sort(key=lambda x: x[0], reverse=True)
-            return [u for _, u in scored[:6]]
-        except Exception:
+            return [u for _, u in scored[:5]]
+        except Exception as exc:
+            logger.debug("Wikipedia pageimages search skipped (%s)", type(exc).__name__)
             return []
 
     def _download_valid_image(self, url: str) -> Optional[Image.Image]:
@@ -864,8 +941,38 @@ class MediaFetcher:
         except Exception:
             return None
 
+    def _fetch_photo_urls(self, query: str, orientation: str) -> List[str]:
+        """Query photo providers with thread-safe in-memory URL caching."""
+        cache_key = f"{query}|{orientation}"
+        with self._cache_lock:
+            urls = self._query_url_cache.get(cache_key)
+        if urls is not None:
+            return urls
+        with self._get_lock(self._photo_search_locks, cache_key):
+            with self._cache_lock:
+                urls = self._query_url_cache.get(cache_key)
+            if urls is not None:
+                return urls
+            found_urls: List[str] = []
+            found_urls.extend(self._search_pexels(query, orientation))
+            if not found_urls:
+                found_urls.extend(self._search_pixabay(query, orientation))
+            if not found_urls:
+                found_urls.extend(self._search_openverse(query, orientation))
+            if len(found_urls) < 2:
+                found_urls.extend(self._search_wikimedia_commons(query))
+            if len(found_urls) < 2:
+                found_urls.extend(self._search_wikipedia_images(query))
+            with self._cache_lock:
+                self._query_url_cache[cache_key] = found_urls
+                return found_urls
+
     def fetch_photo_plate(
-        self, query: str, target_size: Tuple[int, int], variant_index: int = 0
+        self,
+        query: str,
+        target_size: Tuple[int, int],
+        variant_index: int = 0,
+        fallback_queries: Optional[List[str]] = None,
     ) -> Path:
         """Fetch and cover-crop a verified high-relevance photo with overscan for 60fps motion."""
         w, h = target_size
@@ -878,34 +985,24 @@ class MediaFetcher:
         if out_path.exists() and out_path.stat().st_size > 0:
             return out_path
 
-        cache_key = f"{query}|{orientation}"
-        with self._cache_lock:
-            urls = self._query_url_cache.get(cache_key)
-
-        if urls is None:
-            with self._get_lock(self._photo_search_locks, cache_key):
-                with self._cache_lock:
-                    urls = self._query_url_cache.get(cache_key)
-                if urls is None:
-                    found_urls: List[str] = []
-                    found_urls.extend(self._search_pexels(query, orientation))
-                    if not found_urls:
-                        found_urls.extend(self._search_pixabay(query, orientation))
-                    if not found_urls:
-                        found_urls.extend(self._search_openverse(query, orientation))
-                    if len(found_urls) < 2:
-                        found_urls.extend(self._search_wikimedia_commons(query))
-                    with self._cache_lock:
-                        self._query_url_cache[cache_key] = found_urls
-                        urls = found_urls
+        query_candidates = [query]
+        for fq in (fallback_queries or []):
+            fq_clean = str(fq).strip()
+            if fq_clean and fq_clean not in query_candidates:
+                query_candidates.append(fq_clean)
 
         chosen_img: Optional[Image.Image] = None
-        if urls:
+        for q_idx, cand_q in enumerate(query_candidates[:4]):
+            urls = self._fetch_photo_urls(cand_q, orientation)
+            if not urls:
+                continue
             for offset in range(min(5, len(urls))):
-                candidate_url = urls[(variant_index + offset) % len(urls)]
+                candidate_url = urls[(variant_index + q_idx + offset) % len(urls)]
                 chosen_img = self._download_valid_image(candidate_url)
                 if chosen_img is not None:
                     break
+            if chosen_img is not None:
+                break
 
         with self._get_lock(self._output_file_locks, f"photo_{key}"):
             if out_path.exists() and out_path.stat().st_size > 0:
@@ -966,15 +1063,33 @@ class MediaFetcher:
             idx, beat = item
             query = str(beat.get("visual_query") or "")
             dur = float(beat.get("duration", 2.2))
+            topic_qs = [str(q).strip() for q in (beat.get("topic_visual_queries") or []) if str(q).strip()]
             clip_path = self.fetch_motion_clip(
                 query,
                 target_size,
                 duration_sec=dur,
                 variant_index=idx,
             )
+            if clip_path is None:
+                for fq in topic_qs[:2]:
+                    if fq != query:
+                        clip_path = self.fetch_motion_clip(
+                            fq,
+                            target_size,
+                            duration_sec=dur,
+                            variant_index=idx,
+                        )
+                        if clip_path is not None:
+                            beat["resolved_clip_path"] = str(clip_path)
+                            break
             if clip_path is not None:
                 return "video"
-            self.fetch_photo_plate(query, target_size, variant_index=idx)
+            self.fetch_photo_plate(
+                query,
+                target_size,
+                variant_index=idx,
+                fallback_queries=topic_qs,
+            )
             return "photo"
 
         n_vid = 0
