@@ -321,19 +321,19 @@ def render_v10_cinema_overlay(
     if use_sub_card:
         sub_p = subscribe_phase if subscribe_phase >= 0.0 else ((global_progress - 0.54) / 0.23)
         sub_in = _ease_out(min(1.0, sub_p * 4.5))
-        clicked = sub_p >= 0.36
+        clicked = sub_p >= 0.48
         slide_up = int(round((1.0 - sub_in) * 22.0))
 
-        card_w = 680
-        card_h = 74
+        card_w = 700
+        card_h = 76
         sx0 = max(safe_left, cx - card_w // 2)
-        sy0 = 1206 + slide_up
+        sy0 = 1126 + slide_up
 
         draw.rounded_rectangle(
             [sx0, sy0, sx0 + card_w, sy0 + card_h],
-            radius=37,
-            fill=(*DARK_GLASS, int(232 * sub_in)),
-            outline=(*(MINT if clicked else CORAL), int(235 * sub_in)),
+            radius=38,
+            fill=(*DARK_GLASS, int(234 * sub_in)),
+            outline=(*(MINT if clicked else CORAL), int(238 * sub_in)),
             width=3,
         )
         # Left channel avatar badge + handle
@@ -343,10 +343,10 @@ def render_v10_cinema_overlay(
         vbb = draw.textbbox((0, 0), "V", font=vf)
         draw.text((av_cx - (vbb[2] - vbb[0]) // 2, av_cy - (vbb[3] - vbb[1]) // 2 - vbb[1]), "V", font=vf, fill=(*CYAN, int(255 * sub_in)))
 
-        hf = _v10_font("headline", 25)
-        sf_sub = _v10_font("mono", 16)
-        draw.text((sx0 + 74, sy0 + 13), "@VelumDispatch", font=hf, fill=(*WHITE, int(255 * sub_in)))
-        draw.text((sx0 + 74, sy0 + 43), "DAILY 60FPS PHYSICS", font=sf_sub, fill=(*MUTED, int(235 * sub_in)))
+        hf = _v10_font("headline", 24)
+        sf_sub = _v10_font("mono", 15)
+        draw.text((sx0 + 74, sy0 + 14), "@VelumDispatch", font=hf, fill=(*WHITE, int(255 * sub_in)))
+        draw.text((sx0 + 74, sy0 + 45), "NEW 60FPS X-RAY DAILY", font=sf_sub, fill=(*MUTED, int(235 * sub_in)))
 
         # Right interactive SUBSCRIBE -> SUBSCRIBED button
         btn_w, btn_h = 228, 50
@@ -411,7 +411,7 @@ def render_v10_cinema_overlay(
             pw = min(safe_w - 16, 816)
             ph = 104
             px0 = max(safe_left, cx - pw // 2)
-            py0 = 1188
+            py0 = 1106
             draw.rounded_rectangle(
                 [px0, py0, px0 + pw, py0 + ph],
                 radius=22,
@@ -460,7 +460,7 @@ def render_v10_cinema_overlay(
             cbb = draw.textbbox((0, 0), cta_txt, font=cta_f)
             cw = (cbb[2] - cbb[0]) + 64
             cx0 = max(safe_left, cx - cw // 2)
-            cy0 = 1228
+            cy0 = 1144
             draw.rounded_rectangle(
                 [cx0, cy0, cx0 + cw, cy0 + 58],
                 radius=29,

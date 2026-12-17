@@ -1741,6 +1741,327 @@ def _mech_waterjet_mach3(
     _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "PRESSURE")), _roll_number(str(data.get("sub_value", "6,200 ATM")), anim_t), 0.94 * eased, AMBER)
 
 
+def _mech_sleep_brain(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """72-hour sleep deprivation neural telemetry: cortical waste build-up & 10s microsleep blackouts."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 365
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["24H IMPAIRED", "48H MICROSLEEP", "72H HALLUCINATE"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Stylized brain cortex silhouette + glowing neural firing nodes
+    draw.ellipse([cx - 175, cy - 155, cx + 175, cy + 85], fill=(16, 28, 46, 235), outline=(*CYAN, 235), width=3)
+    draw.ellipse([cx - 135, cy - 125, cx + 15, cy + 45], outline=(*GRID_DIM, 200), width=2)
+    draw.ellipse([cx - 15, cy - 125, cx + 135, cy + 45], outline=(*GRID_DIM, 200), width=2)
+    for k in range(7):
+        ang = phase_t * math.tau + k * 0.9
+        nx = cx + int(math.cos(ang) * (55 + (k % 3) * 36))
+        ny = cy - 35 + int(math.sin(ang * 1.2) * (40 + (k % 2) * 28))
+        ncol = CORAL if k % 2 == 0 else AMBER
+        draw.ellipse([nx - 9, ny - 9, nx + 9, ny + 9], fill=(*ncol, 240), outline=(*WHITE, 230), width=2)
+
+    _draw_centered(draw, "NEURAL TOXIN ACCUMULATION (72 HOURS)", cx, cy - 190, mono, (*AMBER, 250))
+
+    # EEG microsleep drop trace across bottom of cortex
+    wl, wr = x0 + 60, x1 - 60
+    wave_y = cy + 142
+    draw.line([(wl, wave_y), (wr, wave_y)], fill=(*GRID_DIM, 200), width=2)
+    pts: List[Tuple[int, int]] = []
+    for i in range(64):
+        u = i / 63.0
+        px = int(wl + u * (wr - wl))
+        is_drop = 0.52 <= u <= 0.72
+        amp = 8.0 if is_drop else 28.0
+        py = int(wave_y + math.sin(u * math.tau * 7.0 - phase_t * math.tau * 2.5) * amp)
+        pts.append((px, py))
+    draw.line(pts, fill=(*CORAL, 245), width=4)
+    _draw_centered(draw, "10-SEC MICROSLEEP BLACKOUTS AT 48H+", cx, wave_y + 34, _font("mono", 17), (*CORAL, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "24H REFLEX")), _roll_number(str(data.get("metric_value", "0.10% BAC")), anim_t), 0.78 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "72H LIMIT")), _roll_number(str(data.get("sub_value", "HALLUCINATE")), anim_t), 0.96 * eased, CORAL)
+
+
+def _mech_f1_blink_race(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """360 km/h F1 car covering 30 meters completely blind during one 0.3s human eye blink vs 6G corner."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["0.3S BLINK", "30M BLIND", "6G CORNERING"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    track_l, track_r = x0 + 55, x1 - 55
+    ty_f1 = y0 + 255
+    ty_ch = y0 + 445
+
+    # F1 blind-distance lane during 0.3s eye blink
+    draw.rounded_rectangle([track_l, ty_f1 - 38, track_r, ty_f1 + 38], radius=12, fill=(18, 28, 46, 235), outline=(*CORAL, 235), width=3)
+    prog_f1 = (phase_t * 1.45) % 1.0
+    car_x = int(track_l + 60 + prog_f1 * (track_r - track_l - 135))
+    draw.rounded_rectangle([track_l + 20, ty_f1 - 24, car_x, ty_f1 + 24], radius=6, fill=(244, 63, 94, 95))
+    draw.polygon([(car_x - 36, ty_f1 - 16), (car_x + 36, ty_f1 - 5), (car_x + 36, ty_f1 + 5), (car_x - 36, ty_f1 + 16)], fill=(*CORAL, 255), outline=(*WHITE, 250))
+    draw.text((track_l, ty_f1 - 74), "F1 CAR @ 360 KM/H: 30 METERS PER BLINK", font=mono, fill=(*CORAL, 250))
+
+    # Cheetah / Highway car reference lane
+    draw.rounded_rectangle([track_l, ty_ch - 34, track_r, ty_ch + 34], radius=12, fill=(16, 30, 46, 235), outline=(*CYAN, 225), width=3)
+    ch_x = int(track_l + 40 + prog_f1 * 0.32 * (track_r - track_l - 135))
+    draw.rounded_rectangle([ch_x - 24, ty_ch - 14, ch_x + 24, ty_ch + 14], radius=8, fill=(*CYAN, 250), outline=(*WHITE, 250), width=2)
+    draw.text((track_l, ty_ch - 70), "CHEETAH @ 112 KM/H: 9 METERS PER BLINK", font=mono, fill=(*CYAN, 245))
+
+    _draw_centered(draw, "CORNER LOAD: 6 G-FORCE + 140 KG BRAKE PEDAL", cx, ty_ch + 74, _font("mono", 17), (*AMBER, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "BLIND / BLINK")), _roll_number(str(data.get("metric_value", "30 METERS")), anim_t), 0.94 * eased, CORAL)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "G-FORCE LOAD")), _roll_number(str(data.get("sub_value", "6 G-FORCE")), anim_t), 0.88 * eased, AMBER)
+
+
+def _mech_earth_core_gold(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Earth cross-section: 99% heavy gold sunk 2,900km into core vs 50cm knee-deep surface shell."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 365
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["99% IN CORE", "2,900 KM DEEP", "50 CM SHELL"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Concentric Earth cutaway: crust -> mantle -> molten outer core -> gold-rich inner core
+    draw.ellipse([cx - 210, cy - 210, cx + 210, cy + 210], fill=(14, 42, 74, 240), outline=(*CYAN, 235), width=4)
+    draw.ellipse([cx - 165, cy - 165, cx + 165, cy + 165], fill=(92, 34, 28, 230), outline=(*CORAL, 220), width=3)
+    pulse_r = int(84 + 6 * math.sin(phase_t * math.tau * 1.5))
+    draw.ellipse([cx - pulse_r, cy - pulse_r, cx + pulse_r, cy + pulse_r], fill=(245, 180, 24, 235), outline=(*WHITE, 250), width=4)
+
+    _draw_centered(draw, "99% OF GOLD", cx, cy - 20, _font("headline", 18), (8, 12, 20, 255))
+    _draw_centered(draw, "2,900 KM DEEP", cx, cy + 6, _font("mono", 15), (8, 12, 20, 255))
+
+    # Surface gold ring highlight
+    _draw_dashed_ellipse(draw, cx, cy, 224, 224, (*AMBER, 245), width=4, segments=22, phase=phase_t * 1.8)
+    _draw_centered(draw, "ENOUGH TO COAT EARTH IN A 50 CM KNEE-DEEP SHELL", cx, cy + 244, _font("mono", 16), (*AMBER, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "GOLD IN CORE")), _roll_number(str(data.get("metric_value", "99% OF EARTH")), anim_t), 0.99 * eased, AMBER)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "SURFACE LAYER")), _roll_number(str(data.get("sub_value", "50 CM DEEP")), anim_t), 0.65 * eased, CYAN)
+
+
+def _mech_water_bullet_drag(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """850 m/s rifle bullet entering 1,000x denser water: cavitation wall shattering round in 1.2 meters."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 365
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["850 M/S AIR", "1,000X DENSER", "1.2 M STOP"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    water_x = x0 + 280
+    tank_top, tank_bot = y0 + 135, y1 - 195
+    draw.rectangle([x0 + 50, tank_top, water_x, tank_bot], fill=(12, 20, 34, 210), outline=(*GRID_DIM, 200), width=2)
+    draw.rectangle([water_x, tank_top, x1 - 50, tank_bot], fill=(10, 52, 92, 230), outline=(*CYAN, 240), width=3)
+    draw.line([(water_x, tank_top), (water_x, tank_bot)], fill=(*CYAN, 255), width=4)
+    draw.text((x0 + 75, tank_top + 18), "AIR (1X)", font=mono, fill=(*MUTED, 240))
+    draw.text((water_x + 22, tank_top + 18), "WATER (1,000X DENSER)", font=mono, fill=(*CYAN, 250))
+
+    # Bullet trajectory & exponential hydrodynamic drag brake + cavitation shock cone
+    stop_x = water_x + 260
+    bullet_p = min(1.0, (phase_t * 1.15) % 1.0)
+    bx = int(x0 + 85 + _ease_out(bullet_p) * (stop_x - (x0 + 85)))
+    draw.line([(x0 + 80, cy), (bx, cy)], fill=(*AMBER, 220), width=4)
+    if bx >= water_x:
+        cav_r = max(14, int(52 * (1.0 - (bx - water_x) / max(1, stop_x - water_x))))
+        draw.polygon([(bx + 18, cy), (water_x + 8, cy - cav_r), (water_x + 8, cy + cav_r)], outline=(*WHITE, 220), width=2)
+        for sp in range(5):
+            ang = -0.8 + sp * 0.4
+            draw.line([(bx, cy), (bx + int(math.cos(ang) * 32), cy + int(math.sin(ang) * 32))], fill=(*CORAL, 240), width=2)
+    draw.polygon([(bx - 22, cy - 8), (bx + 8, cy - 8), (bx + 24, cy), (bx + 8, cy + 8), (bx - 22, cy + 8)], fill=(*AMBER, 255), outline=(*WHITE, 250))
+    _draw_line_y = cy + 86
+    _draw_dashed_line(draw, (stop_x, tank_top + 55), (stop_x, tank_bot - 25), (*CORAL, 235), width=3, dash=10, gap=6)
+    draw.text((stop_x + 14, _draw_line_y), "SHATTERS AT 1.2 M", font=_font("mono", 16), fill=(*CORAL, 255))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "STOP DISTANCE")), _roll_number(str(data.get("metric_value", "1.2 METERS")), anim_t), 0.18 * eased, CORAL)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "WATER DENSITY")), _roll_number(str(data.get("sub_value", "1,000X AIR")), anim_t), 0.96 * eased, CYAN)
+
+
+def _mech_acoustic_resonance(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """556 Hz standing acoustic wave pushing crystal glass walls past elastic strain limit."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) // 2, y0 + 365
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["556 HZ TONE", "WALL FLEXES", "SHATTERS"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Left speaker cone emitting continuous 556 Hz acoustic pressure rings
+    spk_x = x0 + 125
+    draw.polygon([(spk_x - 42, cy - 65), (spk_x + 12, cy - 95), (spk_x + 12, cy + 95), (spk_x - 42, cy + 65)], fill=(22, 36, 56, 240), outline=(*CYAN, 245), width=3)
+    draw.text((spk_x - 52, cy + 110), "556 HZ", font=_font("headline", 22), fill=(*CYAN, 255))
+    for w_idx in range(4):
+        arc_r = int(55 + (((phase_t * 2.2 + w_idx * 0.25) % 1.0) * 240))
+        draw.arc([spk_x - arc_r // 3, cy - arc_r, spk_x + arc_r, cy + arc_r], start=-42, end=42, fill=(*CYAN, 220), width=4)
+
+    # Right wine crystal goblet flexing violently at resonant mode
+    gx = x1 - 245
+    flex = int(18 * math.sin(phase_t * math.tau * 5.0) * min(1.0, 0.35 + 0.65 * eased))
+    bowl_top, bowl_bot = cy - 135, cy + 25
+    pts_bowl = [
+        (gx - 92 - flex, bowl_top),
+        (gx - 78 - flex // 2, cy - 25),
+        (gx - 12, bowl_bot),
+        (gx + 12, bowl_bot),
+        (gx + 78 + flex // 2, cy - 25),
+        (gx + 92 + flex, bowl_top),
+    ]
+    draw.line(pts_bowl, fill=(*WHITE, 250), width=5)
+    draw.line([(gx, bowl_bot), (gx, bowl_bot + 115)], fill=(*WHITE, 240), width=6)
+    draw.line([(gx - 68, bowl_bot + 115), (gx + 68, bowl_bot + 115)], fill=(*WHITE, 240), width=6)
+    if eased > 0.65:
+        draw.line([(gx + 40, bowl_top + 18), (gx + 12, cy - 35), (gx + 48, cy - 10)], fill=(*CORAL, 255), width=4)
+    _draw_centered(draw, "CRYSTAL WALL FLEXES PAST STRAIN LIMIT", cx, y1 - 180, _font("mono", 17), (*CORAL, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "RESONANCE")), _roll_number(str(data.get("metric_value", "556 HZ")), anim_t), 0.94 * eased, CYAN)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "LOUDNESS")), _roll_number(str(data.get("sub_value", "105 DB")), anim_t), 0.92 * eased, CORAL)
+
+
+def _mech_periscope_prisms(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """Submarine periscope: 45-degree twin prisms bending sunlight past watertight hull pressure."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["45° TOP PRISM", "OPTICAL TUBE", "WATERTIGHT EYE"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    surf_y = y0 + 215
+    draw.rectangle([x0 + 50, surf_y, x1 - 50, y1 - 195], fill=(8, 36, 68, 220), outline=(*CYAN, 180), width=2)
+    draw.line([(x0 + 50, surf_y), (x1 - 50, surf_y)], fill=(*CYAN, 250), width=3)
+    draw.text((x0 + 70, surf_y + 14), "OCEAN SURFACE (SEALED HULL BELOW)", font=_font("mono", 16), fill=(*CYAN, 240))
+
+    # Vertical periscope optical mast
+    tube_l, tube_r = cx - 34, cx + 34
+    top_y, bot_y = y0 + 115, y1 - 225
+    draw.rectangle([tube_l, top_y, tube_r, bot_y], fill=(22, 34, 54, 245), outline=(*WHITE, 235), width=3)
+    # Top & bottom 45-degree optical prisms
+    draw.polygon([(tube_l + 6, top_y + 8), (tube_r - 6, top_y + 8), (tube_r - 6, top_y + 62)], fill=(*CYAN, 210), outline=(*WHITE, 255))
+    draw.polygon([(tube_l + 6, bot_y - 62), (tube_l + 6, bot_y - 8), (tube_r - 6, bot_y - 8)], fill=(*CYAN, 210), outline=(*WHITE, 255))
+
+    # Animated light beam bouncing 90 deg down mast and 90 deg to viewer eye
+    ray_pts = [(x0 + 80, top_y + 34), (cx, top_y + 34), (cx, bot_y - 34), (x1 - 115, bot_y - 34)]
+    draw.line(ray_pts, fill=(*AMBER, 250), width=5)
+    pulse_u = (phase_t * 1.5) % 1.0
+    if pulse_u < 0.30:
+        u = pulse_u / 0.30
+        px, py = int((x0 + 80) + u * (cx - (x0 + 80))), top_y + 34
+    elif pulse_u < 0.72:
+        u = (pulse_u - 0.30) / 0.42
+        px, py = cx, int((top_y + 34) + u * ((bot_y - 34) - (top_y + 34)))
+    else:
+        u = (pulse_u - 0.72) / 0.28
+        px, py = int(cx + u * ((x1 - 115) - cx)), bot_y - 34
+    draw.ellipse([px - 9, py - 9, px + 9, py + 9], fill=(*WHITE, 255), outline=(*AMBER, 255), width=2)
+
+    draw.text((x0 + 75, top_y + 2), "HORIZON LIGHT", font=_font("mono", 16), fill=(*AMBER, 250))
+    draw.text((cx + 56, top_y + 22), "45° PRISM #1", font=_font("mono", 16), fill=(*CYAN, 250))
+    draw.text((cx + 56, bot_y - 68), "45° PRISM #2", font=_font("mono", 16), fill=(*CYAN, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "PRISM ANGLE")), _roll_number(str(data.get("metric_value", "45 DEGREES")), anim_t), 0.90 * eased, CYAN)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "MAST LENGTH")), _roll_number(str(data.get("sub_value", "18 METERS")), anim_t), 0.85 * eased, AMBER)
+
+
+def _mech_parachute_drag(
+    draw: ImageDraw.ImageDraw,
+    box: Tuple[int, int, int, int],
+    data: Dict[str, Any],
+    anim_t: float,
+    phase_t: float,
+    accent: Tuple[int, int, int],
+) -> None:
+    """200 km/h terminal freefall vs 10x canopy area deceleration down to safe 18 km/h landing."""
+    x0, y0, x1, y1 = box
+    cx = (x0 + x1) // 2
+    eased = _ease_out(anim_t)
+    mono = _font("mono", 18)
+
+    stages = data.get("stages") or ["200 KM/H DROP", "10X CANOPY", "18 KM/H LAND"]
+    _draw_stage_strip(draw, x0 + 20, y0 + 14, (x1 - x0) - 40, stages, anim_t, accent)
+
+    # Left column: closed freefall (200 km/h); Right column: open canopy (18 km/h)
+    lx = (x0 + cx) // 2
+    rx = (cx + x1) // 2
+    draw.line([(cx, y0 + 115), (cx, y1 - 185)], fill=(*GRID_DIM, 180), width=2)
+
+    # Left freefall
+    dy_l = int(y0 + 185 + ((phase_t * 2.1) % 1.0) * 260)
+    draw.ellipse([lx - 18, dy_l - 18, lx + 18, dy_l + 18], fill=(*CORAL, 240), outline=(*WHITE, 250), width=2)
+    _draw_arrow(draw, (lx, dy_l + 28), (lx, dy_l + 110), (*CORAL, 250), width=5, head_len=14)
+    _draw_centered(draw, "FREEFALL: 200 KM/H", lx, y0 + 125, mono, (*CORAL, 250))
+
+    # Right open canopy (10x air drag upward arrows)
+    bob_r = int(8 * math.sin(phase_t * math.tau))
+    cy_r = y0 + 355 + bob_r
+    draw.chord([rx - 140, cy_r - 115, rx + 140, cy_r + 55], start=180, end=360, fill=(16, 185, 129, 175), outline=(*MINT, 255), width=4)
+    for sx in (-110, -45, 45, 110):
+        draw.line([(rx + sx, cy_r - 30), (rx, cy_r + 95)], fill=(*MUTED, 215), width=2)
+    draw.ellipse([rx - 16, cy_r + 92, rx + 16, cy_r + 124], fill=(*MINT, 250), outline=(*WHITE, 255), width=2)
+    _draw_arrow(draw, (rx, cy_r - 130), (rx, cy_r - 182), (*MINT, 250), width=5, head_len=14)
+    _draw_centered(draw, "OPEN CANOPY: 18 KM/H", rx, y0 + 120, mono, (*MINT, 250))
+
+    _draw_centered(draw, "10X SURFACE AREA EXPANSION = 4G AIR BRAKE", cx, y1 - 180, _font("mono", 17), (*AMBER, 250))
+
+    bar_w = (x1 - x0 - 90) // 2
+    _draw_meter_bar(draw, x0 + 25, y1 - 125, bar_w, 16, str(data.get("metric_label", "FREEFALL SPEED")), _roll_number(str(data.get("metric_value", "200 KM/H")), anim_t), 0.95 * eased, CORAL)
+    _draw_meter_bar(draw, x0 + 65 + bar_w, y1 - 125, bar_w, 16, str(data.get("sub_label", "LANDING SPEED")), _roll_number(str(data.get("sub_value", "18 KM/H")), anim_t), 0.14 * eased, MINT)
+
+
 def _mech_universal_xray(
     draw: ImageDraw.ImageDraw,
     box: Tuple[int, int, int, int],
@@ -1804,5 +2125,12 @@ V7_MECHANISM_RENDERERS = {
     "mech_paper_moon_fold": _mech_paper_moon_fold,
     "mech_coin_blackhole": _mech_coin_blackhole,
     "mech_waterjet_mach3": _mech_waterjet_mach3,
+    "mech_sleep_brain": _mech_sleep_brain,
+    "mech_f1_blink_race": _mech_f1_blink_race,
+    "mech_earth_core_gold": _mech_earth_core_gold,
+    "mech_water_bullet_drag": _mech_water_bullet_drag,
+    "mech_acoustic_resonance": _mech_acoustic_resonance,
+    "mech_periscope_prisms": _mech_periscope_prisms,
+    "mech_parachute_drag": _mech_parachute_drag,
     "mech_universal_xray": _mech_universal_xray,
 }

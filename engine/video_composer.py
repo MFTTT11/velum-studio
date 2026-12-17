@@ -1076,7 +1076,7 @@ def compose_cinematic_video(
             # VELUM V12 Live Frosted-Glass X-Ray Cutaway Window (peels real 4K footage open into 60fps physics!)
             is_xray_beat = bool(beat.get("v12_xray_mode", False)) and fmt == "shorts"
             if is_xray_beat:
-                xray_box = (44, 132, 908, 1148)
+                xray_box = (56, 132, 1024, 1030)
                 if local_frame % 2 == 0 or cached_xray_rgba is None:
                     cached_xray_rgba = _render_v12_xray_rgba(
                         size=size,

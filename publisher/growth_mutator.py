@@ -147,34 +147,36 @@ def _build_analytics_service(token_path: Path):
 def _fetch_realtime_velocity_batch(
     youtube_svc, youtube_ids: List[str]
 ) -> Dict[str, Dict[str, Any]]:
-    """Fetch live views, likes, comments & snippet in ONE Data API v3 batch call (1 quota unit)."""
-    unique_ids = [yid for yid in dict.fromkeys(youtube_ids) if yid][:50]
+    """Fetch live views, likes, comments & snippet in chunked Data API v3 calls (1 unit per 50 videos)."""
+    unique_ids = [yid for yid in dict.fromkeys(youtube_ids) if yid]
     if not unique_ids:
         return {}
-    try:
-        resp = (
-            youtube_svc.videos()
-            .list(part="statistics,snippet", id=",".join(unique_ids))
-            .execute()
-        )
-    except Exception as exc:
-        logger.warning("Real-time velocity batch call failed (%s)", type(exc).__name__)
-        return {}
-
     results: Dict[str, Dict[str, Any]] = {}
-    for item in resp.get("items", []):
-        yt_id = item.get("id")
-        if not yt_id:
+    for offset in range(0, len(unique_ids), 50):
+        chunk = unique_ids[offset : offset + 50]
+        try:
+            resp = (
+                youtube_svc.videos()
+                .list(part="statistics,snippet", id=",".join(chunk))
+                .execute()
+            )
+        except Exception as exc:
+            logger.warning("Real-time velocity batch call failed (%s)", type(exc).__name__)
             continue
-        stats = item.get("statistics", {})
-        snippet = item.get("snippet", {})
-        results[yt_id] = {
-            "views": int(stats.get("viewCount", 0) or 0),
-            "likes": int(stats.get("likeCount", 0) or 0),
-            "comments": int(stats.get("commentCount", 0) or 0),
-            "published_at": snippet.get("publishedAt", ""),
-            "live_title": snippet.get("title", ""),
-        }
+
+        for item in resp.get("items", []):
+            yt_id = item.get("id")
+            if not yt_id:
+                continue
+            stats = item.get("statistics", {})
+            snippet = item.get("snippet", {})
+            results[yt_id] = {
+                "views": int(stats.get("viewCount", 0) or 0),
+                "likes": int(stats.get("likeCount", 0) or 0),
+                "comments": int(stats.get("commentCount", 0) or 0),
+                "published_at": snippet.get("publishedAt", ""),
+                "live_title": snippet.get("title", ""),
+            }
     return results
 
 
@@ -518,8 +520,8 @@ def run_growth_mutation_cycle(
                 yt_svc = build_youtube_service(token_path)
                 an_svc = _build_analytics_service(token_path)
 
-                # 1. Real-Time Velocity Engine: ONE batch videos().list call (1 quota unit)
-                yt_ids = [str(v["youtube_id"]) for v in live_videos[:50]]
+                # 1. Real-Time Velocity Engine: chunked videos().list calls (1 quota unit per 50 videos)
+                yt_ids = [str(v["youtube_id"]) for v in live_videos]
                 realtime_map = _fetch_realtime_velocity_batch(yt_svc, yt_ids)
 
                 for vid in live_videos:

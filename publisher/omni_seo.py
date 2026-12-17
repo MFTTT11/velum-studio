@@ -318,9 +318,9 @@ def _build_native_omni_seo(
         cand_b = f"10 Hidden Rules Inside {kw_clean} & Science Secrets"
         if len(cand_b) > 78:
             cand_b = f"10 Hidden Science Rules ({hook_clean})"[:78].rstrip(" :,-")
-        cand_c = f"10 Extreme Numbers: {lead_raw}"
+        cand_c = f"10 Extreme Numbers: {kw_clean} Explained"
         if len(cand_c) > 78:
-            cand_c = f"10 Extreme Numbers Behind {kw_clean}"[:78].rstrip(" :,-")
+            cand_c = f"10 Extreme {kw_clean} Numbers"[:78].rstrip(" :,-")
         titles_ab = [cand_a, cand_b, cand_c]
     else:
         titles_ab = raw_titles

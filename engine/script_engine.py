@@ -863,6 +863,34 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "The hair-thin supersonic beam carves through twenty centimeters of cold titanium with zero heat warp.",
         "Soft water becomes harder than industrial steel the instant you",
     ],
+    "bullet-underwater-stops-3-meters": [
+        "Fire a supersonic rifle bullet straight into a swimming pool, and it stops dead in one meter.",
+        "Why a rifle bullet stops dead in one meter of water comes down to sheer liquid density.",
+        "Because water packs one thousand times more mass than air, the nose slams an instant cavitation wall.",
+        "Within two milliseconds, violent hydrodynamic drag shreds the lead core before it travels four feet.",
+        "The faster the bullet enters the pool, the faster it shatters — which is why",
+    ],
+    "glass-shatters-resonance-frequency": [
+        "Hit one exact musical pitch near a crystal glass, and sound alone shatters solid glass mid-air.",
+        "How pure sound shatters solid crystal glass relies on matching its natural five-hundred-fifty-six hertz resonance.",
+        "Every wave crest pushes the thin rim in perfect sync until the walls flex two whole millimeters.",
+        "At one hundred five decibels, internal strain explodes past crystal limits in under two seconds.",
+        "Invisible air waves tear solid crystal apart the exact moment you",
+    ],
+    "submarine-periscope-prism-optics": [
+        "A submarine sits buried under ocean waves yet watches the sky clearly without leaking a single drop.",
+        "How submarine periscopes bend light around corners never uses fragile bathroom mirrors.",
+        "Instead, two solid forty-five-degree glass prisms bounce horizon light straight down an eighteen-meter tube.",
+        "Sealed with bone-dry nitrogen gas, the prisms keep ninety-nine point nine percent brightness without fogging.",
+        "Pure bent glass lets crews spy above the surface while hidden underwater because",
+    ],
+    "parachute-vs-skydiver-terminal-speed": [
+        "One thin sheet of nylon slows a falling skydiver from two hundred kilometers an hour to walking speed.",
+        "How a parachute slows two hundred kmh fall to eighteen kmh is ten times surface drag.",
+        "At freefall, gravity and air resistance balance — until thirty square meters of fabric snap open overhead.",
+        "Four G of upward braking slams speed down ninety percent in three seconds flat.",
+        "You never actually shoot upward on camera — the cameraman just keeps falling past while you",
+    ],
 }
 
 
@@ -1964,6 +1992,13 @@ class ScriptEngine:
             "fold-paper-42-times-reaches-moon": ("mech_paper_moon_fold", "EXPONENTIAL MATH"),
             "coin-black-hole-pocket-earth-mass": ("mech_coin_blackhole", "GENERAL RELATIVITY"),
             "water-jet-cutter-mach-3-titanium": ("mech_waterjet_mach3", "SUPERSONIC FLUIDS"),
+            "sleep-deprivation-72-hours-brain": ("mech_sleep_brain", "NIH / NEUROSCIENCE"),
+            "cheetah-vs-f1-car-blink-test": ("mech_f1_blink_race", "FIA / BIOMECHANICS"),
+            "gold-inside-earth-core-knee-deep": ("mech_earth_core_gold", "USGS / GEOPHYSICS"),
+            "bullet-underwater-stops-3-meters": ("mech_water_bullet_drag", "HYDRODYNAMICS"),
+            "glass-shatters-resonance-frequency": ("mech_acoustic_resonance", "ACOUSTIC PHYSICS"),
+            "submarine-periscope-prism-optics": ("mech_periscope_prisms", "OPTICAL PHYSICS"),
+            "parachute-vs-skydiver-terminal-speed": ("mech_parachute_drag", "AERODYNAMICS"),
         }
         base_v7_tid = re.sub(r"-(?:v\d+|part2(?:-\d+)?)$", "", tid)
         if base_v7_tid in v7_mech_map:
@@ -2337,6 +2372,13 @@ class ScriptEngine:
             "compound-penny-vs-million-trap": "mech_paper_moon_fold",
             "coin-black-hole-pocket-earth-mass": "mech_coin_blackhole",
             "water-jet-cutter-mach-3-titanium": "mech_waterjet_mach3",
+            "sleep-deprivation-72-hours-brain": "mech_sleep_brain",
+            "cheetah-vs-f1-car-blink-test": "mech_f1_blink_race",
+            "gold-inside-earth-core-knee-deep": "mech_earth_core_gold",
+            "bullet-underwater-stops-3-meters": "mech_water_bullet_drag",
+            "glass-shatters-resonance-frequency": "mech_acoustic_resonance",
+            "submarine-periscope-prism-optics": "mech_periscope_prisms",
+            "parachute-vs-skydiver-terminal-speed": "mech_parachute_drag",
         }
         base_tid = re.sub(r"-(?:v\d+|part2(?:-\d+)?)$", "", str(topic.get("topic_id", "")).lower())
         mech_key = v12_mech_lookup.get(base_tid, "mech_universal_xray")
@@ -2392,7 +2434,7 @@ class ScriptEngine:
             else:
                 b["sfx"] = "tick"
 
-            if not is_xray and idx in stat_beats and facts:
+            if not is_xray and not b["v12_poll_beat"] and idx in stat_beats and facts:
                 f_obj = facts[stat_beats[idx] % len(facts)]
                 b["v10_show_stat"] = True
                 b["v10_stat_metric"] = str(f_obj.get("value", "")).strip()

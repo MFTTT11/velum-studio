@@ -2868,6 +2868,150 @@ CURATED_BLUEPRINTS: List[Dict[str, Any]] = [
             "supersonic jet shockwave diamond exhaust",
         ],
     },
+    {
+        "topic_id": "bullet-underwater-stops-3-meters",
+        "pillar": "science_anomalies",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "why a rifle bullet stops dead in one meter of water",
+        "title_variants": [
+            "Why a Rifle Bullet Shatters Dead Inside Just 1 Meter of Water",
+            "Movies Lied — Water Stops High-Speed Bullets Better Than Steel",
+            "The 1,000X Density Wall That Destroys Supersonic Bullets Underwater",
+        ],
+        "thumbnail_hooks": [["1.2 METER", "BULLET STOP"], ["WATER BEATS", "STEEL ARMOR"], ["850 M/S", "TO ZERO"]],
+        "shock_hook_stat": "STOPS DEAD IN 1.2 METERS OF WATER",
+        "hook_subtext": "1,000X DENSER HYDRODYNAMIC WALL",
+        "debate_hook": {
+            "pill": "COMMENT A (1M) OR B (10M+)",
+            "question": "HOW DEEP DID YOU THINK A SUPERSONIC RIFLE BULLET TRAVELS IN WATER?",
+            "option_a": "UNDER 2 METERS",
+            "option_b": "10+ METERS",
+            "pinned": "Because water is roughly 1,000 times denser than air, a high-velocity rifle round (850 m/s) hits a violent cavitation shockwall and disintegrates in roughly 1.2 meters — making movies completely wrong! Reply A if you knew it stops under 2m, or B if you guessed 10+m!",
+        },
+        "wiki_entity": "Hydrodynamic_drag",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "STOP DISTANCE", "value": "1.2 METERS", "numeric": 1.2, "unit": "M"},
+            {"label": "WATER DENSITY", "value": "1,000X AIR", "numeric": 1000, "unit": "X"},
+            {"label": "ENTRY SPEED", "value": "850 M / SEC", "numeric": 850, "unit": "M/S"},
+            {"label": "IMPACT TIME", "value": "0.002 SECONDS", "numeric": 0.002, "unit": "SEC"},
+        ],
+        "visual_queries": [
+            "underwater swimming pool bubbles dark blue",
+            "high speed water splash droplet macro",
+            "deep blue ocean surface sunlight underwater",
+            "ballistic test shockwave spark dark",
+            "clear water tank laboratory lighting",
+        ],
+    },
+    {
+        "topic_id": "glass-shatters-resonance-frequency",
+        "pillar": "science_anomalies",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "how pure sound shatters solid crystal glass",
+        "title_variants": [
+            "How One Exact Sound Note Shatters Solid Crystal Without Touching It",
+            "The Hidden Vibration Frequency That Breaks Glass From Across the Room",
+            "Why 556 Hertz Makes Solid Wine Glass Flex Like Rubber Until It Explodes",
+        ],
+        "thumbnail_hooks": [["556 HZ SOUND", "SHATTERS GLASS"], ["GLASS BENDS", "LIKE RUBBER"], ["RESONANCE", "EXPLOSION"]],
+        "shock_hook_stat": "556 HZ SOUND SHATTERS SOLID CRYSTAL",
+        "hook_subtext": "MATCHING NATURAL RESONANCE FREQUENCY",
+        "debate_hook": {
+            "pill": "COMMENT A (FAKE) OR B (REAL)",
+            "question": "COULD AN UNAMPED HUMAN VOICE EVER SHATTER A CRYSTAL GLASS?",
+            "option_a": "NEEDS AMP",
+            "option_b": "PURE VOICE CAN",
+            "pinned": "Every wine glass rings at a specific natural frequency (around 556 Hz). Pump continuous 105 dB sound at that exact pitch and each wave adds energy in sync until solid crystal flexes visibly and shatters! Reply A or B — can a raw human voice do it without speakers?",
+        },
+        "wiki_entity": "Acoustic_resonance",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "RESONANCE", "value": "556 HERTZ", "numeric": 556, "unit": "HZ"},
+            {"label": "LOUDNESS", "value": "105 DECIBELS", "numeric": 105, "unit": "DB"},
+            {"label": "WALL FLEX", "value": "2+ MILLIMETERS", "numeric": 2.0, "unit": "MM"},
+            {"label": "BREAK SPEED", "value": "1.5 SECONDS", "numeric": 1.5, "unit": "SEC"},
+        ],
+        "visual_queries": [
+            "crystal wine glass dark background macro",
+            "broken shattered glass shards macro dark",
+            "speaker subwoofer sound vibration dark",
+            "audio oscilloscope sine wave glowing screen",
+            "concert hall acoustic studio lighting",
+        ],
+    },
+    {
+        "topic_id": "submarine-periscope-prism-optics",
+        "pillar": "hidden_tech",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "how submarine periscopes bend light around corners",
+        "title_variants": [
+            "How Submarine Periscopes See Above Water Without Breaking the Hull",
+            "The 45-Degree Crystal Prism Trick Inside Deep-Sea Submarines",
+            "Why Submarines Bend Sunlight Around Corners Under Ocean Pressure",
+        ],
+        "thumbnail_hooks": [["45° PRISM", "BENDS LIGHT"], ["ZERO LEAKS", "AT DEPTH"], ["SUBMARINE", "OPTICS TRICK"]],
+        "shock_hook_stat": "45° PRISMS BEND LIGHT THROUGH STEEL",
+        "hook_subtext": "WATERTIGHT NITROGEN OPTICAL MAST",
+        "debate_hook": {
+            "pill": "COMMENT A (MIRROR) OR B (PRISM)",
+            "question": "BEFORE TODAY, DID YOU THINK PERISCOPES USED PLAIN BATHROOM MIRRORS?",
+            "option_a": "THOUGHT MIRROR",
+            "option_b": "KNEW PRISMS",
+            "pinned": "Real submarine periscopes don't use silvered mirrors — they use solid 45-degree glass prisms (total internal reflection = ~100% light kept!) stacked inside an 18-meter nitrogen-purged pressure mast so fog and ocean pressure never blur the target! Reply A or B!",
+        },
+        "wiki_entity": "Periscope",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "PRISM ANGLE", "value": "45 DEGREES", "numeric": 45, "unit": "DEG"},
+            {"label": "MAST LENGTH", "value": "18 METERS", "numeric": 18, "unit": "M"},
+            {"label": "LIGHT KEPT", "value": "99.9% REFLECT", "numeric": 99.9, "unit": "%"},
+            {"label": "TUBE GAS", "value": "DRY NITROGEN", "numeric": 1, "unit": "SEAL"},
+        ],
+        "visual_queries": [
+            "military submarine surfacing ocean waves",
+            "glass optical prism rainbow light dark",
+            "ocean horizon dark storm clouds sea",
+            "submarine control room steel engineering",
+            "camera lens optics macro dark light",
+        ],
+    },
+    {
+        "topic_id": "parachute-vs-skydiver-terminal-speed",
+        "pillar": "hidden_tech",
+        "format_signature": "v12_xray_cinema",
+        "primary_keyword": "how a parachute slows 200 kmh fall to 18 kmh",
+        "title_variants": [
+            "How One Thin Fabric Sheet Slows a 200 KM/H Fall to Walking Speed",
+            "The 4-G Air Brake Inside Every Skydiving Parachute Canopy",
+            "Why Opening a Parachute Looks Like You Shot Upward on Camera",
+        ],
+        "thumbnail_hooks": [["200 KM/H", "TO 18 KM/H"], ["10X AIR", "DRAG BRAKE"], ["4G CANOPY", "SHOCK"]],
+        "shock_hook_stat": "200 KM/H DROPS TO 18 KM/H IN 3 SECONDS",
+        "hook_subtext": "10X SURFACE AREA AERODYNAMIC BRAKE",
+        "debate_hook": {
+            "pill": "COMMENT A (JUMP!) OR B (NEVER!)",
+            "question": "WOULD YOU EVER SKYDIVE FROM 4,000 METERS?",
+            "option_a": "SIGN ME UP",
+            "option_b": "NEVER JUMP",
+            "pinned": "A parachute never makes you float upward — when 30 square meters of nylon inflate, air drag spikes 10x and slams 4G of upward braking force against a 200 km/h drop, cutting speed to 18 km/h in 3 seconds while the cameraman keeps falling at 200! Reply A or B!",
+        },
+        "wiki_entity": "Parachute",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "FREEFALL SPEED", "value": "200 KM / H", "numeric": 200, "unit": "KM/H"},
+            {"label": "LANDING SPEED", "value": "18 KM / H", "numeric": 18, "unit": "KM/H"},
+            {"label": "DRAG SPIKE", "value": "10X AREA", "numeric": 10, "unit": "X"},
+            {"label": "BRAKE FORCE", "value": "4 G-FORCE", "numeric": 4, "unit": "G"},
+        ],
+        "visual_queries": [
+            "skydiver parachute opening blue sky clouds",
+            "paraglider canopy soaring mountains sky",
+            "airplane door high altitude clouds",
+            "wind tunnel aerodynamics airflow smoke",
+            "earth horizon high altitude sky",
+        ],
+    },
 ]
 
 # VELUM V12 X-Ray Cinema + Climax Subscribe + Binary Poll Breakout Slate (RUNS FIRST!)
@@ -2887,6 +3031,10 @@ V12_BREAKOUT_PRIORITY_IDS: List[str] = [
     "sleep-deprivation-72-hours-brain",
     "cheetah-vs-f1-car-blink-test",
     "gold-inside-earth-core-knee-deep",
+    "bullet-underwater-stops-3-meters",
+    "glass-shatters-resonance-frequency",
+    "submarine-periscope-prism-optics",
+    "parachute-vs-skydiver-terminal-speed",
 ]
 
 # VELUM V11 Crystal-Glass Viral Survival & Comment-War Priority Slate
@@ -2913,6 +3061,10 @@ V11_VIRAL_PRIORITY_IDS: List[str] = [
     "fold-paper-42-times-reaches-moon",
     "coin-black-hole-pocket-earth-mass",
     "water-jet-cutter-mach-3-titanium",
+    "bullet-underwater-stops-3-meters",
+    "glass-shatters-resonance-frequency",
+    "submarine-periscope-prism-optics",
+    "parachute-vs-skydiver-terminal-speed",
 ]
 
 # VELUM V10 Primal Viral Full-Screen Cinema Priority Slate (runs FIRST for maximum breakout & sub velocity!)
@@ -2959,6 +3111,10 @@ V7_SIGNATURE_PRIORITY_IDS: List[str] = [
     "fold-paper-42-times-reaches-moon",
     "coin-black-hole-pocket-earth-mass",
     "water-jet-cutter-mach-3-titanium",
+    "bullet-underwater-stops-3-meters",
+    "glass-shatters-resonance-frequency",
+    "submarine-periscope-prism-optics",
+    "parachute-vs-skydiver-terminal-speed",
 ]
 
 # Dynamic Wikipedia anomaly seed pool used after all 24 curated blueprints are exhausted (0-key infinite mode)

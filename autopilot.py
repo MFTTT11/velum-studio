@@ -398,6 +398,7 @@ def run_single_cycle(
             "vseo_verified_under_15s": seo_package["vseo"]["verified_under_15s"],
             "desc_word_count": seo_package["seo_description_word_count"],
             "subtitles_langs": list(seo_package["subtitles_srt"].keys()),
+            "pinned_comment": seo_package.get("pinned_comment", ""),
         },
         qa_report=clean_qa,
         publish_at=warmup_plan["publish_at"],
