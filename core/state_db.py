@@ -258,6 +258,13 @@ class StateDB:
                 (variant_index, utc_now_iso(), video_uid),
             )
 
+    def mark_video_status(self, video_uid: str, status: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE videos SET status = ?, updated_at = ? WHERE video_uid = ?",
+                (status, utc_now_iso(), video_uid),
+            )
+
     def get_all_videos(self) -> List[Dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute("SELECT * FROM videos ORDER BY created_at DESC").fetchall()
@@ -266,7 +273,12 @@ class StateDB:
     def count_videos_by_format_since(self, fmt: str, since_iso: str) -> int:
         with self._connect() as conn:
             row = conn.execute(
-                "SELECT COUNT(*) AS cnt FROM videos WHERE format = ? AND created_at >= ?",
+                """
+                SELECT COUNT(*) AS cnt FROM videos
+                WHERE format = ? AND created_at >= ?
+                  AND COALESCE(status, '') NOT LIKE 'youtube_rejected%'
+                  AND COALESCE(status, '') NOT LIKE 'youtube_deleted%'
+                """,
                 (fmt, since_iso),
             ).fetchone()
             return int(row["cnt"])

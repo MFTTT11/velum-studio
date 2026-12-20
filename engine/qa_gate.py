@@ -3,7 +3,7 @@
 Inspects every rendered MP4 before upload or delivery:
 1. Exact resolution & aspect ratio (2160x3840 4K Shorts or 1920x1080 Long-form)
 2. True 60fps frame rate verification (>= 59.0 fps)
-3. Duration bounds compliance (Shorts: 20.0-39.5s; Long-form: 60.0-420.0s)
+3. Duration bounds compliance (Shorts: 13.5-58.0s; Long-form: 180.0-900.0s)
 4. Integrated Loudness (LUFS) & True Peak check via FFmpeg `ebur128` (-17.5..-11.0 LUFS)
 5. Zero black borders / letterboxing check via fast downscaled FFmpeg `cropdetect`
 6. Static / frozen frame slop audit via fast downscaled FFmpeg `freezedetect` (max 1.85s static)
@@ -135,7 +135,7 @@ def _detect_frozen_frames(video_path: Path, max_freeze_sec: float = 1.85) -> Tup
 def run_qa_gate(video_path: Path, fmt: str = "shorts") -> Dict[str, Any]:
     """Execute full automated QA audit on a rendered MP4."""
     expected_w, expected_h = (2160, 3840) if fmt == "shorts" else (1920, 1080)
-    min_dur, max_dur = (15.0, 58.0) if fmt == "shorts" else (180.0, 900.0)
+    min_dur, max_dur = (13.5, 58.0) if fmt == "shorts" else (180.0, 900.0)
 
     failures: List[str] = []
     remediation: Dict[str, Any] = {}

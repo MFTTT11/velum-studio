@@ -52,13 +52,13 @@ BREAKOUT_MIN_VIEWS = 1000
 BREAKOUT_FAST_VIEWS = 250
 BREAKOUT_FAST_VPH = 80.0
 
-FAST_RESCUE_MIN_AGE_HOURS = 12.0
-FAST_RESCUE_MAX_VIEWS = 320
-ZERO_TRACTION_AGE_HOURS = 10.0
-ZERO_TRACTION_MAX_VIEWS = 25
-TITLE_RESCUE_MIN_AGE_HOURS = 20.0
-TITLE_RESCUE_MAX_VIEWS = 950
-TITLE_RESCUE_COOLDOWN_HOURS = 12.0
+FAST_RESCUE_MIN_AGE_HOURS = 24.0
+FAST_RESCUE_MAX_VIEWS = 180
+ZERO_TRACTION_AGE_HOURS = 18.0
+ZERO_TRACTION_MAX_VIEWS = 30
+TITLE_RESCUE_MIN_AGE_HOURS = 36.0
+TITLE_RESCUE_MAX_VIEWS = 220
+TITLE_RESCUE_COOLDOWN_HOURS = 24.0
 
 
 def _parse_utc_ts(raw_ts: Optional[str]) -> Optional[datetime]:
@@ -157,7 +157,7 @@ def _fetch_realtime_velocity_batch(
         try:
             resp = (
                 youtube_svc.videos()
-                .list(part="statistics,snippet", id=",".join(chunk))
+                .list(part="statistics,snippet,status", id=",".join(chunk))
                 .execute()
             )
         except Exception as exc:
@@ -170,12 +170,15 @@ def _fetch_realtime_velocity_batch(
                 continue
             stats = item.get("statistics", {})
             snippet = item.get("snippet", {})
+            st_obj = item.get("status", {})
             results[yt_id] = {
                 "views": int(stats.get("viewCount", 0) or 0),
                 "likes": int(stats.get("likeCount", 0) or 0),
                 "comments": int(stats.get("commentCount", 0) or 0),
                 "published_at": snippet.get("publishedAt", ""),
                 "live_title": snippet.get("title", ""),
+                "upload_status": str(st_obj.get("uploadStatus", "") or ""),
+                "rejection_reason": str(st_obj.get("rejectionReason", "") or st_obj.get("failureReason", "") or ""),
             }
     return results
 
@@ -513,7 +516,12 @@ def run_growth_mutation_cycle(
         },
     }
 
-    live_videos = [v for v in videos if v.get("youtube_id")]
+    live_videos = [
+        v
+        for v in videos
+        if v.get("youtube_id")
+        and not str(v.get("status", "")).startswith(("youtube_rejected", "youtube_deleted"))
+    ]
     if has_youtube_credentials() and live_videos:
         with ephemeral_youtube_credentials() as (_, token_path):
             if token_path is not None:
@@ -528,6 +536,24 @@ def run_growth_mutation_cycle(
                     yt_id = str(vid["youtube_id"])
                     rt = realtime_map.get(yt_id)
                     if rt is None:
+                        state_db.mark_video_status(vid["video_uid"], "youtube_deleted")
+                        vid["status"] = "youtube_deleted"
+                        logger.warning("Quarantined deleted/missing YouTube video %s in state.db", yt_id)
+                        continue
+                    up_st = str(rt.get("upload_status", "")).lower()
+                    if up_st in ("rejected", "failed", "deleted"):
+                        rej = str(rt.get("rejection_reason") or up_st).lower()
+                        q_status = f"youtube_rejected_{rej}"[:48]
+                        state_db.mark_video_status(vid["video_uid"], q_status)
+                        vid["status"] = q_status
+                        report.setdefault("quarantined_videos", []).append(
+                            {"youtube_id": yt_id, "topic_id": vid["topic_id"], "status": q_status}
+                        )
+                        logger.warning(
+                            "Quarantined policy-rejected YouTube video %s (%s) — excluded from polling & title swaps",
+                            yt_id,
+                            q_status,
+                        )
                         continue
 
                     views = int(rt["views"])
@@ -800,11 +826,18 @@ def run_growth_mutation_cycle(
         pillar_buckets: Dict[str, List[float]] = {}
         engine_buckets: Dict[str, List[Dict[str, float]]] = {}
         try:
-            from engine.idea_engine import V10_CINEMA_PRIORITY_IDS, V11_VIRAL_PRIORITY_IDS, V7_SIGNATURE_PRIORITY_IDS
+            from engine.idea_engine import (
+                V10_CINEMA_PRIORITY_IDS,
+                V11_VIRAL_PRIORITY_IDS,
+                V13_CHAINBREAKER_PRIORITY_IDS,
+                V7_SIGNATURE_PRIORITY_IDS,
+            )
+            v13_sig_set = set(V13_CHAINBREAKER_PRIORITY_IDS)
             v11_sig_set = set(V11_VIRAL_PRIORITY_IDS)
             v10_sig_set = set(V10_CINEMA_PRIORITY_IDS)
             v7_sig_set = set(V7_SIGNATURE_PRIORITY_IDS)
         except Exception:
+            v13_sig_set = set()
             v11_sig_set = set()
             v10_sig_set = set()
             v7_sig_set = set()
@@ -826,21 +859,25 @@ def run_growth_mutation_cycle(
                     tid = str(v.get("topic_id", ""))
                     created_ts = str(v.get("created_at", ""))
                     fmt_sig = str(row["format_signature"] or "")
-                    is_v12_xray = fmt_sig == "v12_xray_cinema"
-                    is_v11_crystal = (not is_v12_xray) and (tid in v11_sig_set or fmt_sig == "v11_crystal_cinema")
-                    is_v10_cinema = (not is_v12_xray) and (not is_v11_crystal) and (tid in v10_sig_set or fmt_sig == "v10_fullscreen_cinema")
-                    is_v7_mech = (not is_v12_xray) and (not is_v11_crystal) and (not is_v10_cinema) and (tid in v7_sig_set)
-                    if not is_v12_xray and not is_v11_crystal and not is_v10_cinema and not is_v7_mech and row["payload_json"]:
+                    is_v13_raw = fmt_sig == "v13_raw_cinema" or tid in v13_sig_set
+                    is_v12_xray = (not is_v13_raw) and fmt_sig == "v12_xray_cinema"
+                    is_v11_crystal = (not is_v13_raw) and (not is_v12_xray) and (tid in v11_sig_set or fmt_sig == "v11_crystal_cinema")
+                    is_v10_cinema = (not is_v13_raw) and (not is_v12_xray) and (not is_v11_crystal) and (tid in v10_sig_set or fmt_sig == "v10_fullscreen_cinema")
+                    is_v7_mech = (not is_v13_raw) and (not is_v12_xray) and (not is_v11_crystal) and (not is_v10_cinema) and (tid in v7_sig_set)
+                    if not (is_v13_raw or is_v12_xray or is_v11_crystal or is_v10_cinema or is_v7_mech) and row["payload_json"]:
                         try:
                             p_obj = json.loads(row["payload_json"])
                             psig = str(p_obj.get("format_signature", ""))
-                            is_v12_xray = psig == "v12_xray_cinema"
-                            is_v11_crystal = (not is_v12_xray) and psig == "v11_crystal_cinema"
-                            is_v10_cinema = (not is_v12_xray) and (not is_v11_crystal) and psig == "v10_fullscreen_cinema"
-                            is_v7_mech = (not is_v12_xray) and (not is_v11_crystal) and (not is_v10_cinema) and bool(p_obj.get("v7_mechanism"))
+                            is_v13_raw = psig == "v13_raw_cinema"
+                            is_v12_xray = (not is_v13_raw) and psig == "v12_xray_cinema"
+                            is_v11_crystal = (not is_v13_raw) and (not is_v12_xray) and psig == "v11_crystal_cinema"
+                            is_v10_cinema = (not is_v13_raw) and (not is_v12_xray) and (not is_v11_crystal) and psig == "v10_fullscreen_cinema"
+                            is_v7_mech = (not is_v13_raw) and (not is_v12_xray) and (not is_v11_crystal) and (not is_v10_cinema) and bool(p_obj.get("v7_mechanism"))
                         except Exception:
                             is_v7_mech = False
-                    if is_v12_xray:
+                    if is_v13_raw:
+                        eng_tier = "v13_raw_cinema"
+                    elif is_v12_xray:
                         eng_tier = "v12_xray_cinema"
                     elif is_v11_crystal:
                         eng_tier = "v11_crystal_cinema"

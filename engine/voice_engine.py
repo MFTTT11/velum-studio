@@ -423,9 +423,9 @@ def _synthesize_shorts_per_beat(
     cursor_sec = 0.0
     motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"]
 
-    # Parse base rate percentage (e.g. "+18%") for natural dynamic cadence per chapter
+    # Parse base rate percentage (e.g. "+8%") for natural authoritative human cadence
     m_rate = re.search(r"([+-]?\d+)", base_rate)
-    base_pct = int(m_rate.group(1)) if m_rate else 18
+    base_pct = int(m_rate.group(1)) if m_rate else 8
 
     locked_voice = voice
     n_beats = len(beats)
@@ -433,24 +433,33 @@ def _synthesize_shorts_per_beat(
         narration = str(beat.get("narration", "")).strip()
         if not narration:
             continue
-        # Hook slightly punchier/clearer (-2%), climax/loop crisp (+1%)
+        # V13 Natural Human Authority: calm deep-chest Beat-0 hook (+5%, -2Hz) stops instant AI-slop swipes;
+        # crisp natural body (+8%, -1Hz) and seamless loop tail (+9%, -1Hz)
         if idx == 0:
-            b_pct = max(8, base_pct - 2)
+            b_pct = max(4, base_pct - 3)
+            b_pitch = "-2Hz"
         elif idx >= n_beats - 2:
-            b_pct = min(28, base_pct + 1)
+            b_pct = min(14, base_pct + 1)
+            b_pitch = "-1Hz"
         else:
             b_pct = base_pct
+            b_pitch = "-1Hz"
         b_rate = f"+{b_pct}%" if b_pct >= 0 else f"{b_pct}%"
 
         b_mp3 = voice_dir / f"beat_{idx:02d}_raw.mp3"
         b_wav = voice_dir / f"beat_{idx:02d}_clean.wav"
         if idx > 0:
-            await_gap = 0.85
+            await_gap = 0.75
             asyncio.run(asyncio.sleep(await_gap))
         used_voice_holder: List[str] = []
         raw_bounds = asyncio.run(
             _synthesize_edge_tts_async(
-                narration, locked_voice, b_mp3, rate=b_rate, voice_out=used_voice_holder
+                narration,
+                locked_voice,
+                b_mp3,
+                rate=b_rate,
+                pitch=b_pitch,
+                voice_out=used_voice_holder,
             )
         )
         if used_voice_holder and used_voice_holder[0] != locked_voice:
@@ -465,13 +474,13 @@ def _synthesize_shorts_per_beat(
         b_pcm = _read_pcm_stereo_48k(b_wav)
         actual_dur = len(b_pcm) / 48000.0
 
-        # True 180ms dramatic silence shock right before Chapter 5 (THE TWIST) + crisp 32ms cuts
+        # Tight 120ms dramatic micro-pause right before Twist beat + crisp 24ms studio cuts
         if n_beats >= 5 and idx == n_beats - 2:
-            sil_samples = int(0.18 * 48000)
+            sil_samples = int(0.12 * 48000)
             pcm_chunks.append(np.zeros((sil_samples, 2), dtype=np.int16))
             cursor_sec += sil_samples / 48000.0
         elif idx > 0:
-            gap_samples = int(0.032 * 48000)
+            gap_samples = int(0.024 * 48000)
             pcm_chunks.append(np.zeros((gap_samples, 2), dtype=np.int16))
             cursor_sec += gap_samples / 48000.0
 
@@ -487,9 +496,9 @@ def _synthesize_shorts_per_beat(
         )
         all_words.extend(beat_words)
 
-        # VELUM V12 Rapid Cinema Rhythm: split non-X-Ray beats >2.35s into ~1.7-2.0s cuts; keep V12 X-Ray uncut!
-        if sub_cut_cinema and not beat.get("v12_xray_mode") and actual_dur > 2.35:
-            pieces = 3 if actual_dur > 4.65 else 2
+        # VELUM V13 Rapid 1.45s Cinema Rhythm: split beats >1.75s into ~1.35-1.65s visual cuts (10-12 cuts per 17s Short!)
+        if sub_cut_cinema and not beat.get("v12_xray_mode") and actual_dur > 1.75:
+            pieces = 3 if actual_dur > 3.45 else 2
             step = actual_dur / pieces
             q_pool = [
                 str(q).strip()
@@ -507,8 +516,9 @@ def _synthesize_shorts_per_beat(
                 entry["parent_start"] = round(beat_start, 3)
                 entry["parent_end"] = round(beat_end, 3)
                 if p > 0:
-                    # Keep sub-cut strictly topic-matched (same visual_query with distinct clip variant_index,
-                    # avoiding unrelated jumps like showing a scale while talking about rockets!)
+                    if len(q_pool) > n_beats:
+                        supp_idx = n_beats + ((idx + p - 1) % (len(q_pool) - n_beats))
+                        entry["visual_query"] = q_pool[supp_idx]
                     entry["camera_motion"] = motions[(len(timed_beats) + p) % len(motions)]
                     entry["sfx"] = "whoosh"
                     entry["is_twist_beat"] = False
@@ -654,13 +664,13 @@ def synthesize_voice_and_align(
     is_v10 = bool(script.get("v10_cinema_mode"))
     is_v6 = bool(script.get("v6_schematic_mode"))
     is_per_beat_mode = is_v10 or is_v6
-    # VELUM V9.3/V10: AndrewMultilingualNeural (+22% crisp Shorts cadence / +11% authoritative Mega-Doc cadence)
+    # VELUM V13 Natural Documentary Authority: +8% human Shorts cadence (-2Hz deep chest hook) / +8% Mega-Doc
     if lang == "en" and is_per_beat_mode:
         voice = "en-US-AndrewMultilingualNeural"
     else:
         voice = brand.get("voices", {}).get(lang, "en-US-BrianMultilingualNeural")
     effective_rate = speech_rate or (
-        "+24%" if (fmt == "shorts" and is_per_beat_mode) else ("+20%" if fmt == "shorts" else "+11%")
+        "+8%" if (fmt == "shorts" and is_per_beat_mode) else ("+10%" if fmt == "shorts" else "+8%")
     )
 
     voice_dir = work_dir / "voice"

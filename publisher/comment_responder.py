@@ -1077,22 +1077,37 @@ def run_comment_cycle(
         except Exception as exc:
             logger.debug("Could not resolve own channel ID (%s)", type(exc).__name__)
 
-        # Batch statistics lookup (1 quota unit per 50 videos so every live video stays tracked!)
-        active_videos = videos[:60]
+        # Batch statistics + status lookup (1 quota unit per 50 videos; skips rejected/removed videos cleanly!)
+        active_videos = [
+            v
+            for v in videos
+            if v.get("youtube_id")
+            and not str(v.get("status", "")).startswith(("youtube_rejected", "youtube_deleted"))
+        ][:60]
         batch_ids = [str(v["youtube_id"]) for v in active_videos if v.get("youtube_id")]
         stats_map: Dict[str, Dict[str, Any]] = {}
+        status_map: Dict[str, Dict[str, Any]] = {}
         for offset in range(0, len(batch_ids), 50):
             chunk = batch_ids[offset : offset + 50]
             try:
-                st_resp = youtube.videos().list(part="statistics", id=",".join(chunk)).execute()
+                st_resp = youtube.videos().list(part="statistics,status", id=",".join(chunk)).execute()
                 for st_item in st_resp.get("items", []):
                     stats_map[st_item["id"]] = st_item.get("statistics", {})
+                    status_map[st_item["id"]] = st_item.get("status", {})
             except Exception as exc:
                 logger.debug("Batch stats check skipped (%s)", type(exc).__name__)
 
         now = datetime.now(timezone.utc)
         for vid in active_videos:
             yt_id = vid["youtube_id"]
+            st_info = status_map.get(yt_id, {})
+            up_st = str(st_info.get("uploadStatus", "") or "").lower()
+            if up_st in ("rejected", "failed", "deleted"):
+                rej = str(st_info.get("rejectionReason") or st_info.get("failureReason") or up_st).lower()
+                q_status = f"youtube_rejected_{rej}"[:48]
+                state_db.mark_video_status(vid["video_uid"], q_status)
+                logger.warning("Skipping comments & quarantining rejected YouTube video %s (%s)", yt_id, q_status)
+                continue
             topic_ctx = _load_topic_context(state_db, vid)
             title = topic_ctx["title"] or "VELUM"
 

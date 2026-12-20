@@ -138,8 +138,8 @@ def compute_warmup_plan(
     launch_dt = _parse_utc_iso(state_db.get_meta("launch_date")) or now
     day_num = max(1, (now.date() - launch_dt.date()).days + 1)
 
-    daily_shorts_cap = 3
-    shorts_hours = [13, 17, 22]  # 3x/day Peak US/EU Tier-1 English Shorts browsing windows (UTC)
+    daily_shorts_cap = 2
+    shorts_hours = [14, 21]  # 2x/day Peak US/EU Tier-1 English Shorts windows (17:00 TR & 00:00 TR, zero cannibalization!)
 
     all_videos = state_db.get_all_videos()
     total_channel_views = sum(int(v.get("views", 0) or 0) for v in all_videos)
@@ -147,13 +147,13 @@ def compute_warmup_plan(
         (int(v.get("views", 0) or 0) for v in all_videos if v.get("format") == "shorts"),
         default=0,
     )
-    # VELUM V12 X-RAY BREAKOUT: Focus 100% on high-retention V12 4K X-Ray Shorts until a Short smashes 5,000+ views
-    # or channel passes 50,000 views (prevents 4-view generic longform uploads from dragging channel CTR!).
-    allow_longform = max_short_views >= 5_000 or total_channel_views >= 50_000
+    # VELUM V13 CHAIN-BREAKER: Focus 100% on 17s Raw 4K Cinema 115%-Loop Shorts (2/day) until a Short smashes 5,000+ views
+    # or channel passes 60,000 views (prevents 4-view longform uploads from dragging channel CTR!).
+    allow_longform = max_short_views >= 5_000 or total_channel_views >= 60_000
     phase = (
-        f"V12_SCALE_DAY_{day_num} (3 V12 X-Ray 4K Shorts/day + 1 Mega Doc/3d)"
+        f"V13_SCALE_DAY_{day_num} (2 V13 Raw 4K Cinema Shorts/day + 1 Mega Doc/3d)"
         if allow_longform
-        else f"V12_XRAY_BREAKOUT_DAY_{day_num} (3 X-Ray 4K 60fps V12 Shorts/day)"
+        else f"V13_RAW_CINEMA_DAY_{day_num} (2 Raw 4K 60fps 17s V13 Shorts/day)"
     )
 
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
@@ -189,8 +189,8 @@ def compute_warmup_plan(
     else:
         hours_since_last_upload = 999.0
 
-    # Public publishAt slots already separate releases by 4-5h; 3.5h CI guard prevents burst double-renders
-    spacing_guard_active = bool(hours_since_last_upload < 3.5 and not daily_quota_reached)
+    # Public publishAt slots separate 2 daily releases by 7h; 5.5h CI guard prevents burst double-renders
+    spacing_guard_active = bool(hours_since_last_upload < 5.5 and not daily_quota_reached)
 
     # Collect already-scheduled publishAt timestamps (excluding current video_uid to prevent self-collision!)
     existing_slots = {

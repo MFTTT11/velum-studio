@@ -257,23 +257,23 @@ def _ken_burns_frame(
     # Base scale guarantees full cover without black borders
     min_scale = max(out_w / sw, out_h / sh)
     if motion == "zoom_in":
-        scale = min_scale * (1.03 + 0.13 * smooth_t)
+        scale = min_scale * (1.02 + 0.16 * smooth_t)
         dx_frac, dy_frac = 0.0, 0.0
     elif motion == "zoom_out":
-        scale = min_scale * (1.16 - 0.12 * smooth_t)
+        scale = min_scale * (1.18 - 0.15 * smooth_t)
         dx_frac, dy_frac = 0.0, 0.0
     elif motion == "pan_right":
-        scale = min_scale * 1.14
-        dx_frac = -0.05 + 0.10 * smooth_t
+        scale = min_scale * 1.16
+        dx_frac = -0.06 + 0.12 * smooth_t
         dy_frac = 0.0
     elif motion == "pan_left":
-        scale = min_scale * 1.14
-        dx_frac = 0.05 - 0.10 * smooth_t
+        scale = min_scale * 1.16
+        dx_frac = 0.06 - 0.12 * smooth_t
         dy_frac = 0.0
     else:  # drift_up
-        scale = min_scale * (1.06 + 0.08 * smooth_t)
+        scale = min_scale * (1.05 + 0.11 * smooth_t)
         dx_frac = 0.0
-        dy_frac = 0.045 - 0.09 * smooth_t
+        dy_frac = 0.055 - 0.11 * smooth_t
 
     cx = sw * 0.5 + sw * dx_frac
     cy = sh * 0.5 + sh * dy_frac
@@ -428,7 +428,7 @@ def build_kinetic_ass_subtitles(
     is_vertical = h > w
 
     # Resolve crisp bold font family name for libass across Windows and Ubuntu Linux
-    font_path = resolve_font("body" if editorial_v6 else "headline").lower()
+    font_path = resolve_font("headline" if (is_vertical or not editorial_v6) else "body").lower()
     if "bahnschrift" in font_path:
         font_name = "Bahnschrift"
     elif "robotocondensed" in font_path:
@@ -447,11 +447,11 @@ def build_kinetic_ass_subtitles(
         font_name = "DejaVu Sans"
 
     if editorial_v6 and is_vertical:
-        font_size = 66
-        margin_v = 425
+        font_size = 78
+        margin_v = 540
         margin_l = 64
-        margin_r = 175
-        outline_w = 4
+        margin_r = 165
+        outline_w = 6
         shadow_w = 3
         spacing = 0.8
     elif editorial_v6 and not is_vertical:
@@ -501,10 +501,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         else:
             merged_words.append(dict(raw_w, word=tok))
 
-    # Group words cleanly (V8.1 punchy 3-word Shorts bursts; 5-word cinema documentary lines on 16:9)
+    # Group words cleanly (V13 eye-level 2-word dopamine pops on Shorts; 5-word cinema documentary lines on 16:9)
     if editorial_v6 and is_vertical:
-        max_words_grp = 3
-        max_chars_grp = 21
+        max_words_grp = 2
+        max_chars_grp = 16
     elif editorial_v6 and not is_vertical:
         max_words_grp = 5
         max_chars_grp = 38

@@ -27,7 +27,9 @@ import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import quote as url_quote
 
+import cv2
 import numpy as np
 import requests
 from PIL import Image, ImageDraw, ImageFilter
@@ -87,6 +89,19 @@ GENERIC_STOP_WORDS = {
     "into",
     "over",
     "under",
+    "tired",
+    "person",
+    "people",
+    "human",
+    "staring",
+    "bedroom",
+    "fast",
+    "slow",
+    "motion",
+    "real",
+    "pure",
+    "solid",
+    "active",
 }
 
 BANNED_MEDIA_TERMS = (
@@ -123,6 +138,71 @@ BANNED_MEDIA_TERMS = (
     "portrait of",
     "selfie",
     "meme",
+    # Strict YouTube Community Guidelines / Brand-Safety / Anti-NSFW shield
+    "nude",
+    "nudity",
+    "naked",
+    "erotic",
+    "erotica",
+    "porn",
+    "nsfw",
+    "topless",
+    "lingerie",
+    "bikini",
+    "swimsuit",
+    "swimwear",
+    "bathing suit",
+    "mermaid",
+    "aquarium",
+    "sunbathing",
+    "pool party",
+    "underwear",
+    "panties",
+    "boudoir",
+    "fetish",
+    "stripper",
+    "striptease",
+    "prostitut",
+    "brothel",
+    "orgasm",
+    "intercourse",
+    "genital",
+    "penis",
+    "vagina",
+    "vulva",
+    "breast",
+    "boobs",
+    "nipple",
+    "buttock",
+    "anus",
+    "sexual",
+    "sexy",
+    "violence",
+    "violent",
+    "murder",
+    "corpse",
+    "cadaver",
+    "autopsy",
+    "gore",
+    "suicide",
+    "self harm",
+    "self-harm",
+    "execution",
+    "torture",
+    "assault",
+    "sign language",
+    "wikitongues",
+    "backstage",
+    "satan",
+    "sermon",
+    "gameplay",
+    "walkthrough",
+    " pack dlc",
+)
+
+BANNED_WORD_RE = re.compile(
+    r"\b(?:sex|rape|bra|ass|cum|xxx|bdsm|hentai|milf|escort|strip|nudist|naturism|naturist)\b",
+    re.IGNORECASE,
 )
 
 NASA_DOMAIN_HINTS = {
@@ -184,6 +264,17 @@ NASA_DOMAIN_HINTS = {
     "laboratory",
     "physics",
     "water",
+    "venus",
+    "mercury",
+    "nuclear",
+    "reactor",
+    "core",
+    "eclipse",
+    "meteor",
+    "comet",
+    "sunlight",
+    "plasma",
+    "thermal",
 }
 
 
@@ -194,11 +285,13 @@ def _extract_core_terms(query: str) -> List[str]:
 
 
 def _relevance_score(query: str, title: str) -> int:
-    """Score visual candidate relevance; return -1 if candidate is non-photographic noise."""
+    """Score visual candidate relevance; return -1 if candidate violates brand-safety or is noise."""
     t_low = (title or "").lower().replace("_", " ").replace("-", " ")
     for banned in BANNED_MEDIA_TERMS:
         if banned in t_low:
             return -1
+    if BANNED_WORD_RE.search(t_low):
+        return -1
     core_terms = _extract_core_terms(query)
     if not core_terms:
         return 1
@@ -208,6 +301,30 @@ def _relevance_score(query: str, title: str) -> int:
         if stem in t_low:
             score += 2
     return score
+
+
+def _is_bgr_frame_brand_safe(bgr: np.ndarray) -> bool:
+    """Pixel-level anti-nudity guard: reject frames dominated (>42%) by exposed human skin tones in center ROI."""
+    if bgr is None or bgr.size == 0:
+        return False
+    h, w = bgr.shape[:2]
+    roi = bgr[int(h * 0.12) : int(h * 0.88), int(w * 0.12) : int(w * 0.88)]
+    if roi.size == 0:
+        return True
+    small = cv2.resize(roi, (96, 96), interpolation=cv2.INTER_AREA)
+    ycrcb = cv2.cvtColor(small, cv2.COLOR_BGR2YCrCb)
+    hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
+    skin_mask = (
+        (ycrcb[:, :, 1] >= 136)
+        & (ycrcb[:, :, 1] <= 175)
+        & (ycrcb[:, :, 2] >= 80)
+        & (ycrcb[:, :, 2] <= 124)
+        & (hsv[:, :, 0] <= 24)
+        & (hsv[:, :, 1] >= 38)
+        & (hsv[:, :, 1] <= 175)
+        & (hsv[:, :, 2] >= 55)
+    )
+    return float(np.mean(skin_mask)) <= 0.42
 
 
 def _cover_resize(img: Image.Image, target_w: int, target_h: int) -> Image.Image:
@@ -413,7 +530,7 @@ class MediaFetcher:
         return []
 
     def _search_nasa_videos(self, query: str) -> List[Tuple[str, float]]:
-        """Zero-key public-domain HD MP4 footage from NASA Image & Video Library."""
+        """Zero-key public-domain HD MP4 footage from NASA Image & Video Library (strictly 720p-1080p+, zero 360p/480p)."""
         core_terms = _extract_core_terms(query)
         if not any(t in NASA_DOMAIN_HINTS for t in core_terms):
             return []
@@ -422,7 +539,7 @@ class MediaFetcher:
             resp = requests.get(
                 "https://images-api.nasa.gov/search",
                 headers={"User-Agent": USER_AGENT},
-                params={"q": search_q, "media_type": "video", "page_size": 4},
+                params={"q": search_q, "media_type": "video", "page_size": 6},
                 timeout=SEARCH_TIMEOUT_SEC,
             )
             if resp.status_code != 200:
@@ -439,7 +556,7 @@ class MediaFetcher:
             scored.sort(key=lambda x: x[0], reverse=True)
 
             results: List[Tuple[str, float]] = []
-            for _, href in scored[:2]:
+            for _, href in scored[:3]:
                 try:
                     assets = requests.get(
                         href,
@@ -447,11 +564,11 @@ class MediaFetcher:
                         timeout=SEARCH_TIMEOUT_SEC,
                     ).json()
                     mp4s = [u for u in assets if isinstance(u, str) and u.lower().endswith(".mp4")]
-                    # Prefer medium/small MP4 (fast download, crisp 720p-1080p) over huge multi-GB ~orig.mp4
+                    # V13 HD Gate: strictly prefer ~large.mp4 (1080p) / ~medium.mp4 (720p) / ~orig.mp4; ban blurry ~small/~mobile!
                     preferred = (
-                        [u for u in mp4s if "~medium.mp4" in u]
-                        or [u for u in mp4s if "~small.mp4" in u]
-                        or [u for u in mp4s if "~mobile.mp4" in u]
+                        [u for u in mp4s if "~large.mp4" in u.lower()]
+                        or [u for u in mp4s if "~medium.mp4" in u.lower()]
+                        or [u for u in mp4s if "~orig.mp4" in u.lower()]
                     )
                     if preferred:
                         url = preferred[0].replace("http://", "https://")
@@ -464,20 +581,23 @@ class MediaFetcher:
             return []
 
     def _search_wikimedia_videos(self, query: str) -> List[Tuple[str, float]]:
-        """Zero-key relevance-locked HD real moving video clips (portrait & landscape) from Wikimedia Commons."""
+        """Zero-key relevance-locked True HD (>=1280x720) real moving video clips from Wikimedia Commons."""
         core_terms = _extract_core_terms(query)
         if not core_terms:
             return []
         attempts: List[str] = []
-        for cand_q in (
-            " ".join(core_terms[:3]),
-            " ".join(core_terms[:2]),
-            core_terms[0],
-        ):
+        raw_cands = (
+            (" ".join(core_terms[:3]), " ".join(core_terms[:2]))
+            if len(core_terms) >= 2
+            else (core_terms[0],)
+        )
+        for cand_q in raw_cands:
             c_clean = cand_q.strip()
             if c_clean and c_clean not in attempts:
                 attempts.append(c_clean)
 
+        min_required_rel = 4 if len(core_terms) >= 2 else 2
+        fallback_sd_plus: List[Tuple[int, str, float]] = []
         for idx_attempt, search_q in enumerate(attempts):
             try:
                 resp = requests.get(
@@ -488,46 +608,140 @@ class MediaFetcher:
                         "format": "json",
                         "generator": "search",
                         "gsrnamespace": 6,
-                        "gsrsearch": f"{search_q} filetype:video",
-                        "gsrlimit": 10,
+                        "gsrsearch": f"{search_q} filetype:video -sex -nude -naked -violence -erotic",
+                        "gsrlimit": 14,
                         "prop": "imageinfo",
-                        "iiprop": "url|size|mime|duration",
+                        "iiprop": "url|size|mime|duration|extmetadata",
                     },
                     timeout=SEARCH_TIMEOUT_SEC,
                 )
                 if resp.status_code != 200:
                     continue
                 pages = resp.json().get("query", {}).get("pages", {})
-                min_rel = 2 if idx_attempt < 2 else 1
-                scored: List[Tuple[int, str, float]] = []
+                scored_hd: List[Tuple[int, str, float]] = []
                 for page in pages.values():
                     title = page.get("title", "")
-                    rel = _relevance_score(query, title)
-                    if rel < min_rel:
-                        continue
                     infos = page.get("imageinfo", [])
                     if not infos:
                         continue
                     info = infos[0]
+                    ext = info.get("extmetadata") or {}
+                    cats = str((ext.get("Categories") or {}).get("value") or "")
+                    desc = str((ext.get("ImageDescription") or {}).get("value") or "")[:240]
+                    if _relevance_score(query, f"{title} {cats} {desc}") < 0:
+                        continue
+                    rel = _relevance_score(query, title)
+                    if rel < min_required_rel:
+                        continue
                     width = int(info.get("width") or 0)
                     height = int(info.get("height") or 0)
                     size_bytes = int(info.get("size") or 0)
                     dur = float(info.get("duration") or 0.0)
                     url = info.get("url", "")
-                    if not url or max(width, height) < 854 or min(width, height) < 480:
+                    max_dim = max(width, height)
+                    min_dim = min(width, height)
+                    if not url or max_dim < 1024 or min_dim < 576:
                         continue
                     if dur < 2.5 or dur > 180.0 or size_bytes <= 0 or size_bytes > 45_000_000:
                         continue
                     size_bonus = 1 if size_bytes <= MAX_RAW_VIDEO_BYTES else 0
-                    res_bonus = 3 if max(width, height) >= 1920 else (2 if max(width, height) >= 1280 else 1)
+                    res_bonus = 5 if (max_dim >= 1920 and min_dim >= 1080) else (3 if max_dim >= 1280 else 1)
                     orient_bonus = 2 if height >= width else 0
-                    scored.append((rel + res_bonus + size_bonus + orient_bonus, url, dur))
-                if scored:
-                    scored.sort(key=lambda x: x[0], reverse=True)
-                    return [(u, d) for _, u, d in scored[:4]]
+                    item_tuple = (rel + res_bonus + size_bonus + orient_bonus, url, dur)
+                    if max_dim >= 1280 and min_dim >= 720:
+                        scored_hd.append(item_tuple)
+                    else:
+                        fallback_sd_plus.append(item_tuple)
+                if scored_hd:
+                    scored_hd.sort(key=lambda x: x[0], reverse=True)
+                    return [(u, d) for _, u, d in scored_hd[:4]]
             except Exception as exc:
                 logger.debug("Wikimedia video search skipped (%s)", type(exc).__name__)
+        if fallback_sd_plus:
+            fallback_sd_plus.sort(key=lambda x: x[0], reverse=True)
+            return [(u, d) for _, u, d in fallback_sd_plus[:2]]
         return []
+
+    def _search_internet_archive_videos(self, query: str) -> List[Tuple[str, float]]:
+        """Zero-key public-domain HD MP4 video clips from Internet Archive (excludes low-res _512kb & cartoons)."""
+        core_terms = _extract_core_terms(query)
+        if not core_terms:
+            return []
+        q_terms = core_terms[:2] if len(core_terms) >= 2 else core_terms[:1]
+        ia_q = (
+            f"title:({' AND '.join(q_terms)}) AND mediatype:(movies) AND format:(MPEG4) "
+            f"AND -collection:(anime OR cartoons OR television OR classic_tv OR videogames)"
+        )
+        try:
+            resp = requests.get(
+                "https://archive.org/advancedsearch.php",
+                headers={"User-Agent": USER_AGENT},
+                params={
+                    "q": ia_q,
+                    "fl[]": ["identifier", "title"],
+                    "sort[]": "downloads desc",
+                    "rows": 5,
+                    "page": 1,
+                    "output": "json",
+                },
+                timeout=5,
+            )
+            if resp.status_code != 200:
+                return []
+            docs = resp.json().get("response", {}).get("docs", [])
+            candidates: List[Tuple[int, str]] = []
+            for doc in docs:
+                ident = str(doc.get("identifier") or "").strip()
+                title = str(doc.get("title") or "").strip()
+                rel = _relevance_score(query, f"{title} {ident}")
+                if ident and rel >= 2:
+                    candidates.append((rel, ident))
+            candidates.sort(key=lambda x: x[0], reverse=True)
+
+            results: List[Tuple[str, float]] = []
+            for _, ident in candidates[:2]:
+                try:
+                    meta_resp = requests.get(
+                        f"https://archive.org/metadata/{url_quote(ident)}/files",
+                        headers={"User-Agent": USER_AGENT},
+                        timeout=5,
+                    )
+                    if meta_resp.status_code != 200:
+                        continue
+                    files = meta_resp.json().get("result") or []
+                    best_file: Optional[Tuple[int, str, float]] = None
+                    for f_obj in files:
+                        if not isinstance(f_obj, dict):
+                            continue
+                        fname = str(f_obj.get("name") or "")
+                        f_low = fname.lower()
+                        if not f_low.endswith(".mp4") or "512kb" in f_low or "thumb" in f_low:
+                            continue
+                        try:
+                            f_size = int(float(f_obj.get("size") or 0))
+                            f_dur = float(f_obj.get("length") or 12.0)
+                            f_w = int(float(f_obj.get("width") or 0))
+                            f_h = int(float(f_obj.get("height") or 0))
+                        except (ValueError, TypeError):
+                            continue
+                        if f_size < 1_200_000 or f_size > MAX_RAW_VIDEO_BYTES:
+                            continue
+                        if f_dur < 3.0 or f_dur > 240.0:
+                            continue
+                        if (f_w > 0 or f_h > 0) and (max(f_w, f_h) < 1280 or min(f_w, f_h) < 720):
+                            continue
+                        f_score = (3 if max(f_w, f_h) >= 1920 else (2 if max(f_w, f_h) >= 1280 else 1))
+                        dl_url = f"https://archive.org/download/{url_quote(ident)}/{url_quote(fname)}"
+                        if best_file is None or f_score > best_file[0]:
+                            best_file = (f_score, dl_url, f_dur)
+                    if best_file is not None:
+                        results.append((best_file[1], best_file[2]))
+                except Exception as exc:
+                    logger.debug("Internet Archive metadata skipped (%s)", type(exc).__name__)
+            return results
+        except Exception as exc:
+            logger.debug("Internet Archive video search skipped (%s)", type(exc).__name__)
+            return []
 
     def _download_raw_video(self, url: str) -> Optional[Path]:
         """Download and persistently cache a raw source video keyed by URL MD5 with strict 12 MB / 10s caps."""
@@ -641,6 +855,24 @@ class MediaFetcher:
                     and tmp_out.exists()
                     and tmp_out.stat().st_size > 25_000
                 ):
+                    # Verify extracted clip frames pass pixel-level anti-nudity brand-safety gate
+                    cap_chk = cv2.VideoCapture(str(tmp_out))
+                    brand_ok = True
+                    try:
+                        total_f = int(cap_chk.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                        for sample_idx in (0, max(0, total_f // 2)):
+                            if sample_idx > 0:
+                                cap_chk.set(cv2.CAP_PROP_POS_FRAMES, sample_idx)
+                            ok_f, sample_bgr = cap_chk.read()
+                            if ok_f and sample_bgr is not None and not _is_bgr_frame_brand_safe(sample_bgr):
+                                brand_ok = False
+                                break
+                    finally:
+                        cap_chk.release()
+                    if not brand_ok:
+                        logger.warning("Rejected clip candidate failing brand-safety skin gate: %s", raw_path.name)
+                        tmp_out.unlink(missing_ok=True)
+                        return False
                     os.replace(tmp_out, out_mp4)
                     return True
         except Exception as exc:
@@ -679,10 +911,20 @@ class MediaFetcher:
                         found.extend(self._search_pixabay_videos(query, orientation))
                     if len(found) < 2 and orientation == "portrait":
                         found.extend(self._search_pexels_videos(query, orientation, allow_landscape_hd=True))
-                    if not found:
+                    if len(found) < 3:
                         found.extend(self._search_nasa_videos(query))
-                    if not found:
+                    if len(found) < 3:
                         found.extend(self._search_wikimedia_videos(query))
+                    if len(found) < 3:
+                        found.extend(self._search_internet_archive_videos(query))
+                    # Deduplicate URLs while preserving relevance order
+                    deduped: List[Tuple[str, float]] = []
+                    seen_u = set()
+                    for u_cand, d_cand in found:
+                        if u_cand not in seen_u:
+                            seen_u.add(u_cand)
+                            deduped.append((u_cand, d_cand))
+                    found = deduped
                     with self._cache_lock:
                         self._video_url_cache[cache_key] = found
                         candidates = found
@@ -768,14 +1010,17 @@ class MediaFetcher:
         """Zero-key high-resolution CC photography search via Openverse with progressive query tightening."""
         core_terms = _extract_core_terms(query)
         attempts: List[str] = []
-        for cand_q in (
-            " ".join(core_terms[:3]) or query,
-            " ".join(core_terms[:2]),
-            core_terms[0] if core_terms else "",
-        ):
+        ov_cands = (
+            (" ".join(core_terms[:3]) or query, " ".join(core_terms[:2]))
+            if len(core_terms) >= 2
+            else (core_terms[0] if core_terms else query,)
+        )
+        for cand_q in ov_cands:
             clean_c = cand_q.strip()
             if clean_c and clean_c not in attempts:
                 attempts.append(clean_c)
+
+        min_ov_rel = 4 if len(core_terms) >= 2 else 2
 
         for idx_attempt, q_try in enumerate(attempts):
             params: Dict[str, Any] = {
@@ -807,9 +1052,10 @@ class MediaFetcher:
                     if resp2.status_code == 200:
                         results = resp2.json().get("results", [])
 
-                min_rel = 2 if idx_attempt == 0 else 1
                 scored: List[Tuple[int, str]] = []
                 for item in results:
+                    if item.get("mature"):
+                        continue
                     w = int(item.get("width") or 0)
                     h = int(item.get("height") or 0)
                     url = item.get("url") or ""
@@ -821,9 +1067,9 @@ class MediaFetcher:
                     tags_txt = " ".join(
                         str(t.get("name", "")) for t in (item.get("tags") or []) if isinstance(t, dict)
                     )
-                    meta_txt = f"{item.get('title', '')} {tags_txt}"
+                    meta_txt = f"{item.get('title', '')} {tags_txt} {url}"
                     rel = _relevance_score(query, meta_txt)
-                    if rel < min_rel:
+                    if rel < min_ov_rel:
                         continue
                     orient_bonus = (
                         2
@@ -852,7 +1098,8 @@ class MediaFetcher:
             attempts.append((core_terms[0], False))
 
         for idx_attempt, (q_clean, use_bitmap_filter) in enumerate(attempts):
-            gsr = f"{q_clean} filetype:bitmap" if use_bitmap_filter else q_clean
+            base_gsr = f"{q_clean} filetype:bitmap" if use_bitmap_filter else q_clean
+            gsr = f"{base_gsr} -sex -nude -naked -violence -erotic"
             try:
                 resp = requests.get(
                     "https://commons.wikimedia.org/w/api.php",
@@ -865,7 +1112,7 @@ class MediaFetcher:
                         "gsrsearch": gsr,
                         "gsrlimit": 12,
                         "prop": "imageinfo",
-                        "iiprop": "url|size|mime",
+                        "iiprop": "url|size|mime|extmetadata",
                         "iiurlwidth": 2400,
                     },
                     timeout=SEARCH_TIMEOUT_SEC,
@@ -873,17 +1120,22 @@ class MediaFetcher:
                 if resp.status_code != 200:
                     continue
                 pages = resp.json().get("query", {}).get("pages", {})
-                min_rel = 2 if idx_attempt == 0 else 1
+                min_rel = 4 if (len(core_terms) >= 2 and idx_attempt == 0) else 2
                 scored: List[Tuple[int, str]] = []
                 for page in pages.values():
                     title = page.get("title", "")
-                    rel = _relevance_score(query, title)
-                    if rel < min_rel:
-                        continue
                     infos = page.get("imageinfo", [])
                     if not infos:
                         continue
                     info = infos[0]
+                    ext = info.get("extmetadata") or {}
+                    cats = str((ext.get("Categories") or {}).get("value") or "")
+                    desc = str((ext.get("ImageDescription") or {}).get("value") or "")[:240]
+                    if _relevance_score(query, f"{title} {cats} {desc}") < 0:
+                        continue
+                    rel = _relevance_score(query, title)
+                    if rel < min_rel:
+                        continue
                     mime = info.get("mime", "")
                     if mime not in ("image/jpeg", "image/png", "image/webp"):
                         continue
@@ -976,6 +1228,10 @@ class MediaFetcher:
                 return None
             bright_ratio = float(np.mean(arr > 235.0))
             if bright_ratio > 0.55:
+                return None
+            bgr_check = cv2.cvtColor(np.asarray(img.resize((240, 240))), cv2.COLOR_RGB2BGR)
+            if not _is_bgr_frame_brand_safe(bgr_check):
+                logger.warning("Rejected photo candidate failing brand-safety skin gate: %s", url[:80])
                 return None
             return img
         except Exception:

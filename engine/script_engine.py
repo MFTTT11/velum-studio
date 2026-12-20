@@ -891,6 +891,91 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Four G of upward braking slams speed down ninety percent in three seconds flat.",
         "You never actually shoot upward on camera — the cameraman just keeps falling past while you",
     ],
+    # ===================== VELUM V13: 17-SECOND RAW CINEMA 115% LOOP CHAIN-BREAKERS =====================
+    "swim-nuclear-reactor-pool-2-meters": [
+        "Jump into a glowing nuclear reactor pool, and you actually survive.",
+        "Reactor pool water cuts deadly radiation in half every seven centimeters.",
+        "Near the top ladder, divers absorb less radiation than normal street air.",
+        "Swim within two meters of the blue fuel core, and doses turn fatal.",
+        "Plain water is the only shield keeping you alive when you",
+    ],
+    "mansa-musa-gold-crashed-economy": [
+        "One man gave away so much free gold he crashed Earth's economy.",
+        "Richest ruler Mansa Musa crossed Cairo carrying eighteen tons of pure gold.",
+        "He handed gold bars to every merchant and beggar along the desert road.",
+        "Gold flooded Egypt so hard its value collapsed for twelve straight years.",
+        "Modern billionaires still look broke once you see why",
+    ],
+    "venus-without-spacesuit-one-second": [
+        "Step onto Venus without a spacesuit, and three disasters strike at once.",
+        "Venus surface pressure crushes your ribs like nine hundred meters underwater.",
+        "At four hundred sixty-five degrees Celsius, solid lead melts around your boots.",
+        "Toxic sulfuric acid clouds overhead vaporize before touching the scorching rock.",
+        "Even Soviet titanium landers lasted just two hours, proving why",
+    ],
+    "single-fluffy-cloud-weighs-500-tons": [
+        "That single white cloud floating overhead weighs five hundred metric tons.",
+        "Why a single cumulus cloud weighs hundred elephants starts with hidden volume.",
+        "Each cubic meter holds half a gram of water across one cubic kilometer.",
+        "Billions of microscopic droplets ride rising warm air faster than gravity pulls.",
+        "Your eyes never suspect that five-hundred-ton shadow until you ask how",
+    ],
+    "swallow-coin-battery-two-hour-burn": [
+        "Doctors fear one swallowed lithium coin battery more than a razor blade.",
+        "Wet throat tissue closes a live electric current across both battery poles.",
+        "Zero acid leaks out — instead, electricity splits saliva into caustic lye.",
+        "Within two hours, alkaline current burns through tissue like industrial drain cleaner.",
+        "Even a dead remote battery holds enough voltage to explain why",
+    ],
+    "quietest-room-45-minutes-hear-blood": [
+        "Lock yourself inside Earth's quietest room, and nobody lasts forty-five minutes.",
+        "Quiet room wedges trap ninety-nine point nine percent of sound below negative twenty decibels.",
+        "Within minutes, starving ears adapt and amplify your own body.",
+        "You hear blood rushing past eardrums and joints scraping inside bone.",
+        "Without wall echoes, your balance collapses in the dark the moment you",
+    ],
+    "jump-tunnel-through-earth-42-minutes": [
+        "Jump into a tunnel drilled through Earth, and you never climb out.",
+        "Earth gravity accelerates your drop past twenty-eight thousand kilometers per hour.",
+        "At the glowing center, gravity hits zero while your speed peaks.",
+        "Momentum shoots you upward until gravity stops you at the opposite rim.",
+        "Forty-two minutes later, miss that edge and fall forever when you",
+    ],
+    "one-trillion-dollars-cash-skyscraper": [
+        "Stack one trillion dollars in hundred-dollar bills, and billionaires look tiny.",
+        "One trillion stacked hundred-dollar bills reach one thousand ninety kilometers into space.",
+        "That paper tower punches nearly three times higher than the Space Station.",
+        "Packed onto pallets, the cash fills giant freight warehouses wall to wall.",
+        "Spending one million daily still takes twenty-seven centuries before you",
+    ],
+    "locked-inside-bank-vault-oxygen-clock": [
+        "Trapped inside an airtight bank vault, low oxygen does not kill first.",
+        "Inside a locked bank vault, every breath traps toxic carbon dioxide.",
+        "Before oxygen runs low, rising CO2 hits eight percent and poisons blood.",
+        "Modern steel vaults hide air vents and inner release latches inside.",
+        "Panic burns air three times faster the very minute you",
+    ],
+    "pinhole-leak-deep-ocean-steel-laser": [
+        "At deep submarine depth, a tiny pinhole water leak cuts like a blade.",
+        "Six hundred meters down, deep ocean pressure crushes hulls at sixty atmospheres.",
+        "A one-millimeter crack blasts seawater inward past three hundred kilometers an hour.",
+        "Submarine crews hunt leaks waving a wooden broomstick, never bare hands.",
+        "The wood snaps clean in half, showing what happens before you",
+    ],
+    "human-jaw-bite-shatter-own-teeth": [
+        "Your jaw muscles pull hard enough to shatter your own teeth.",
+        "Human jaw muscle bite force exceeds ninety kilograms on your back molars.",
+        "Microscopic pressure sensors under tooth roots block full muscle contraction.",
+        "During severe night grinding or shock, that protective brain brake slips.",
+        "Solid tooth enamel cracks like glass the split second your brain forgets how",
+    ],
+    "if-sun-vanished-8-minutes-darkness": [
+        "If the Sun vanished now, you would see daylight for eight minutes.",
+        "Sunlight and gravity cross space at three hundred thousand kilometers per second.",
+        "For five hundred seconds, Earth orbits emptiness under fake blue sky.",
+        "Then noon snaps black and Earth slingshots straight into deep space.",
+        "Oceans freeze over while deep vents survive long after you",
+    ],
 }
 
 
@@ -2382,7 +2467,8 @@ class ScriptEngine:
         }
         base_tid = re.sub(r"-(?:v\d+|part2(?:-\d+)?)$", "", str(topic.get("topic_id", "")).lower())
         mech_key = v12_mech_lookup.get(base_tid, "mech_universal_xray")
-        xray_idx = 2 if n_total >= 4 else -1
+        # VELUM V13 Zero-Clutter Raw Cinema: 2D Pillow X-Ray cutaways disabled on Shorts (full-screen 4K real cinema wins 3x likes!)
+        xray_idx = -1
 
         f0 = facts[0] if len(facts) > 0 else {"label": "BASELINE", "value": "1X"}
         f1 = facts[1] if len(facts) > 1 else f0
@@ -2399,7 +2485,8 @@ class ScriptEngine:
             debate_pill = "DID YOU KNOW THIS? · YES / NO"
         debate_pill = re.sub(r"\s*-+>\s*", " · ", debate_pill)
 
-        stat_beats = {1: 0, 3: 2, 4: 3} if n_total >= 5 else {1: 0, 2: 1, 3: 2}
+        # V13 Minimalist HUD: show sleek stat badge ONLY on 1 single peak numeric beat (idx == 2)
+        stat_beats = {2: 0} if n_total >= 4 else {1: 0}
         for idx, b in enumerate(normalized_beats):
             is_xray = idx == xray_idx
             b["visual_type"] = "photo_grade"
@@ -2410,8 +2497,8 @@ class ScriptEngine:
             b["v11_debate_prompt"] = debate_pill
             b["v12_option_a"] = opt_a
             b["v12_option_b"] = opt_b
-            b["v12_xray_mode"] = is_xray
-            b["v12_subscribe_beat"] = (n_total >= 4 and idx == (n_total - 2) and not is_xray)
+            b["v12_xray_mode"] = False
+            b["v12_subscribe_beat"] = False
             b["v12_poll_beat"] = (n_total >= 3 and idx == (n_total - 1) and not is_xray)
             b["v12_mech_key"] = mech_key if is_xray else ""
             b["v12_mech_data"] = (
@@ -2458,7 +2545,7 @@ class ScriptEngine:
             )
             user_prompt = (
                 f"Format: {fmt}\n"
-                f"Target beats: {'5 to 6 ultra-tight beats (STRICTLY 72-92 words total, ~22-27s, standalone cold-scroll hook — NEVER say Part 2)' if fmt == 'shorts' else '40 to 55 beats (~3 min)'}.\n"
+                f"Target beats: {'5 ultra-tight beats (STRICTLY 48-56 words total, ~17s, standalone cold-scroll hook — NEVER say Part 2 or Subscribe)' if fmt == 'shorts' else '40 to 55 beats (~3 min)'}.\n"
                 f"{viewer_note}"
                 f"Primary keyword (MUST be spoken within first 15 seconds): {topic['primary_keyword']}\n"
                 f"Topic Blueprint:\n{json.dumps(topic, ensure_ascii=False)}"
