@@ -358,14 +358,9 @@ def _build_native_omni_seo(
             "and subscribe for our next 9-minute deep-dive documentary!"
         )
     else:
-        base_pin = debate.get("pinned") or (
-            f"Honest question: did you expect {f0['value']} vs {f1['value']}? "
-            f"Drop which hidden reality we should decode next — top comment gets made!"
-        )
-        pinned_comment = (
-            f"{base_pin}\n\nWant 10 wild realities in one full documentary? Watch here: https://youtu.be/{lf_yt_id}"
-            if lf_yt_id
-            else base_pin
+        # V14 Human-First Comment: short, genuine 1-line conversation spark (ZERO spammy YouTube links!)
+        pinned_comment = str(debate.get("pinned") or "").strip() or (
+            f"Honest question — did you actually know this before watching, or did {f0['value']} catch you off guard?"
         )
 
     tags = list(

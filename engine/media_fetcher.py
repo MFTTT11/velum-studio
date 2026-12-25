@@ -304,7 +304,7 @@ def _relevance_score(query: str, title: str) -> int:
 
 
 def _is_bgr_frame_brand_safe(bgr: np.ndarray) -> bool:
-    """Pixel-level anti-nudity guard: reject frames dominated (>42%) by exposed human skin tones in center ROI."""
+    """V14 Brand-Safety & Photorealism Gate: blocks exposed flesh (without rejecting gold/lava), flat cartoons, and logo slides."""
     if bgr is None or bgr.size == 0:
         return False
     h, w = bgr.shape[:2]
@@ -314,17 +314,33 @@ def _is_bgr_frame_brand_safe(bgr: np.ndarray) -> bool:
     small = cv2.resize(roi, (96, 96), interpolation=cv2.INTER_AREA)
     ycrcb = cv2.cvtColor(small, cv2.COLOR_BGR2YCrCb)
     hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
+    # 1. Calibrated skin-exposure gate (H<=18, S<=145 prevents false rejections on shiny gold bars, sunsets, fire & lava!)
     skin_mask = (
-        (ycrcb[:, :, 1] >= 136)
-        & (ycrcb[:, :, 1] <= 175)
-        & (ycrcb[:, :, 2] >= 80)
-        & (ycrcb[:, :, 2] <= 124)
-        & (hsv[:, :, 0] <= 24)
-        & (hsv[:, :, 1] >= 38)
-        & (hsv[:, :, 1] <= 175)
-        & (hsv[:, :, 2] >= 55)
+        (ycrcb[:, :, 1] >= 137)
+        & (ycrcb[:, :, 1] <= 173)
+        & (ycrcb[:, :, 2] >= 82)
+        & (ycrcb[:, :, 2] <= 122)
+        & (hsv[:, :, 0] <= 18)
+        & (hsv[:, :, 1] >= 32)
+        & (hsv[:, :, 1] <= 145)
+        & (hsv[:, :, 2] >= 60)
     )
-    return float(np.mean(skin_mask)) <= 0.42
+    if float(np.mean(skin_mask)) > 0.48:
+        return False
+    # 2. Anti-Cartoon / Anti-Logo-Slide Gate: reject flat solid-color cartoons (BFDI) or solid-backdrop text/logo slides (ABYCAR)
+    quant = (small // 24).astype(np.int32)
+    bins = quant[:, :, 0] * 121 + quant[:, :, 1] * 11 + quant[:, :, 2]
+    counts = np.bincount(bins.ravel())
+    top3_share = float(np.sort(counts)[-3:].sum()) / float(bins.size)
+    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    edge_density = float(np.mean(cv2.Canny(gray, 55, 150) > 0))
+    if top3_share > 0.72 and edge_density < 0.08:
+        return False
+    # Flat neon cartoon signature: extreme saturation + flat uniform blocks
+    high_sat_ratio = float(np.mean(hsv[:, :, 1] > 215))
+    if high_sat_ratio > 0.48 and top3_share > 0.52:
+        return False
+    return True
 
 
 def _cover_resize(img: Image.Image, target_w: int, target_h: int) -> Image.Image:
@@ -402,6 +418,7 @@ class MediaFetcher:
         self._query_url_cache: Dict[str, List[str]] = {}
         self._video_url_cache: Dict[str, List[Tuple[str, float]]] = {}
         self._cache_lock = threading.Lock()
+        self._verified_sem = threading.Semaphore(2)
         self._video_search_locks: Dict[str, threading.Lock] = {}
         self._photo_search_locks: Dict[str, threading.Lock] = {}
         self._raw_url_locks: Dict[str, threading.Lock] = {}
@@ -906,17 +923,14 @@ class MediaFetcher:
                     candidates = self._video_url_cache.get(cache_key)
                 if candidates is None:
                     found: List[Tuple[str, float]] = []
+                    # V14 Visual Truth Law: ONLY use curated commercial HD stock video APIs (Pexels / Pixabay) when configured.
+                    # Unvetted zero-key video archives (Internet Archive, Wikimedia video, NASA interviews) are strictly disabled
+                    # so cartoons, corporate logo slides, talking-head nameplates & weather radar maps can NEVER pollute Shorts!
                     found.extend(self._search_pexels_videos(query, orientation, allow_landscape_hd=False))
                     if len(found) < 2:
                         found.extend(self._search_pixabay_videos(query, orientation))
                     if len(found) < 2 and orientation == "portrait":
                         found.extend(self._search_pexels_videos(query, orientation, allow_landscape_hd=True))
-                    if len(found) < 3:
-                        found.extend(self._search_nasa_videos(query))
-                    if len(found) < 3:
-                        found.extend(self._search_wikimedia_videos(query))
-                    if len(found) < 3:
-                        found.extend(self._search_internet_archive_videos(query))
                     # Deduplicate URLs while preserving relevance order
                     deduped: List[Tuple[str, float]] = []
                     seen_u = set()
@@ -1237,6 +1251,116 @@ class MediaFetcher:
         except Exception:
             return None
 
+    def _search_nasa_images(self, query: str) -> List[str]:
+        """Zero-key high-res NASA still photography (space/astronomy only; bans interviews, portraits & logos)."""
+        core_terms = _extract_core_terms(query)
+        if not any(t in NASA_DOMAIN_HINTS for t in core_terms):
+            return []
+        try:
+            resp = requests.get(
+                "https://images-api.nasa.gov/search",
+                headers={"User-Agent": USER_AGENT},
+                params={"q": " ".join(core_terms[:3]), "media_type": "image", "page_size": 8},
+                timeout=SEARCH_TIMEOUT_SEC,
+            )
+            if resp.status_code != 200:
+                return []
+            out: List[str] = []
+            for item in resp.json().get("collection", {}).get("items", []):
+                data = (item.get("data") or [{}])[0]
+                title = str(data.get("title") or "")
+                t_low = title.lower()
+                if _relevance_score(query, title) < 2:
+                    continue
+                if any(b in t_low for b in ("interview", "portrait", "crew photo", "briefing", "press conference", "insignia", "patch", "logo")):
+                    continue
+                href = item.get("href")
+                img_u = ""
+                if href:
+                    try:
+                        assets = requests.get(href, headers={"User-Agent": USER_AGENT}, timeout=6).json()
+                        jpgs = [a for a in assets if isinstance(a, str) and a.lower().endswith(".jpg")]
+                        pref = [a for a in jpgs if "~large.jpg" in a.lower()] or [a for a in jpgs if "~medium.jpg" in a.lower()]
+                        if pref:
+                            img_u = pref[0].replace("http://", "https://")
+                    except Exception:
+                        img_u = ""
+                if img_u:
+                    out.append(img_u)
+                if len(out) >= 4:
+                    break
+            return out
+        except Exception as exc:
+            logger.debug("NASA image search skipped (%s)", type(exc).__name__)
+            return []
+
+    def fetch_verified_url(
+        self,
+        url: str,
+        target_size: Tuple[int, int],
+    ) -> Optional[Path]:
+        """V14 Visual Truth Loader: fetch and 1.22x overscan-crop a human-verified photograph with 429 backoff."""
+        clean_url = str(url or "").strip()
+        if not clean_url.startswith(("http://", "https://")):
+            return None
+        w, h = target_size
+        ov_w = int(round(w * 1.22))
+        ov_h = int(round(h * 1.22))
+        key = hashlib.md5(f"verified|{clean_url}|{ov_w}x{ov_h}".encode("utf-8")).hexdigest()[:12]
+        out_path = self.cache_dir / f"verified_{key}.jpg"
+        if out_path.exists() and out_path.stat().st_size > 10_000:
+            return out_path
+        url_variants = [clean_url]
+        no_qs = clean_url.split("?")[0]
+        if no_qs != clean_url:
+            url_variants.append(no_qs)
+        if "thumb.wikimedia.org" in no_qs:
+            url_variants.append(no_qs.replace("thumb.wikimedia.org", "upload.wikimedia.org", 1))
+        with self._get_lock(self._output_file_locks, f"verified_{key}"):
+            if out_path.exists() and out_path.stat().st_size > 10_000:
+                return out_path
+            for attempt in range(4):
+                req_url = url_variants[min(attempt, len(url_variants) - 1)]
+                try:
+                    with self._verified_sem:
+                        resp = requests.get(
+                            req_url,
+                            headers={"User-Agent": USER_AGENT},
+                            timeout=DOWNLOAD_TIMEOUT_SEC,
+                        )
+                        time.sleep(0.22)
+                    if resp.status_code in (429, 502, 503, 504):
+                        ra_hdr = resp.headers.get("Retry-After", "").strip()
+                        wait_s = min(8.0, float(ra_hdr)) if ra_hdr.isdigit() else (1.4 * (attempt + 1))
+                        logger.info(
+                            "Verified URL rate-limited (HTTP %d), retrying in %.1fs (%d/4)...",
+                            resp.status_code,
+                            wait_s,
+                            attempt + 1,
+                        )
+                        time.sleep(wait_s)
+                        continue
+                    if resp.status_code != 200 or len(resp.content) < 12_000:
+                        continue
+                    img = Image.open(io.BytesIO(resp.content)).convert("RGB")
+                    if img.width < 640 or img.height < 420:
+                        continue
+                    final = _cover_resize(img, ov_w, ov_h)
+                    tmp_path = out_path.with_name(f"{out_path.stem}.{threading.get_ident()}.tmp.jpg")
+                    try:
+                        final.save(tmp_path, format="JPEG", quality=95)
+                        os.replace(tmp_path, out_path)
+                    finally:
+                        tmp_path.unlink(missing_ok=True)
+                    logger.info("Loaded V14 verified cinema scene -> %s (%dx%d)", out_path.name, img.width, img.height)
+                    return out_path
+                except Exception as exc:
+                    if attempt < 3:
+                        time.sleep(1.2 * (attempt + 1))
+                    else:
+                        logger.warning("Verified URL fetch skipped (%s): %s", type(exc).__name__, clean_url[:70])
+            return None
+
     def _fetch_photo_urls(self, query: str, orientation: str) -> List[str]:
         """Query photo providers with thread-safe in-memory URL caching."""
         cache_key = f"{query}|{orientation}"
@@ -1254,9 +1378,11 @@ class MediaFetcher:
             if not found_urls:
                 found_urls.extend(self._search_pixabay(query, orientation))
             if not found_urls:
-                found_urls.extend(self._search_openverse(query, orientation))
+                found_urls.extend(self._search_nasa_images(query))
             if len(found_urls) < 2:
                 found_urls.extend(self._search_wikimedia_commons(query))
+            if len(found_urls) < 2:
+                found_urls.extend(self._search_openverse(query, orientation))
             if len(found_urls) < 2:
                 found_urls.extend(self._search_wikipedia_images(query))
             with self._cache_lock:
@@ -1360,32 +1486,29 @@ class MediaFetcher:
             query = str(beat.get("visual_query") or "")
             dur = float(beat.get("duration", 2.2))
             topic_qs = [str(q).strip() for q in (beat.get("topic_visual_queries") or []) if str(q).strip()]
+            # V14 Visual Truth First: if beat carries a human-verified cinema URL, load it directly (0% chance of garbage!)
+            v_url = str(beat.get("verified_media_url") or "").strip()
+            if v_url:
+                v_path = self.fetch_verified_url(v_url, target_size)
+                if v_path is not None:
+                    beat["resolved_photo_path"] = str(v_path)
+                    return "photo"
             clip_path = self.fetch_motion_clip(
                 query,
                 target_size,
                 duration_sec=dur,
                 variant_index=idx,
             )
-            if clip_path is None:
-                for fq in topic_qs[:2]:
-                    if fq != query:
-                        clip_path = self.fetch_motion_clip(
-                            fq,
-                            target_size,
-                            duration_sec=dur,
-                            variant_index=idx,
-                        )
-                        if clip_path is not None:
-                            beat["resolved_clip_path"] = str(clip_path)
-                            break
             if clip_path is not None:
+                beat["resolved_clip_path"] = str(clip_path)
                 return "video"
-            self.fetch_photo_plate(
+            p_path = self.fetch_photo_plate(
                 query,
                 target_size,
                 variant_index=idx,
                 fallback_queries=topic_qs,
             )
+            beat["resolved_photo_path"] = str(p_path)
             return "photo"
 
         n_vid = 0

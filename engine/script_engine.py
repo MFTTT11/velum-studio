@@ -976,6 +976,103 @@ TOPIC_STORY_ARCS: Dict[str, List[str]] = {
         "Then noon snaps black and Earth slingshots straight into deep space.",
         "Oceans freeze over while deep vents survive long after you",
     ],
+    # ===================== VELUM V14: 30-SECOND 3-ACT VISUAL TRUTH BLOCKBUSTER STORIES =====================
+    "titanic-champagne-bottles-never-imploded": [
+        "Nearly four kilometers underwater, ocean pressure crushed a carbon-fiber submarine in twenty milliseconds.",
+        "Yet sitting beside the Titanic wreck are dozens of fragile 1912 glass champagne bottles that never broke.",
+        "Down there, three hundred eighty atmospheres squeezes every square centimeter with the weight of two pickup trucks.",
+        "So how did thin glass survive what destroyed an armored hull? It comes down to one sneaky trick inside the cork.",
+        "As the Titanic sank, crushing water pushed each cork slowly inward until internal pressure matched the ocean outside.",
+        "Hollow submarines fight the abyss and lose, while sealed champagne bottles surrendered—which explains why",
+    ],
+    "apollo-11-felt-tip-pen-saved-astronauts": [
+        "Minutes before leaving the Moon, Buzz Aldrin accidentally snapped the one tiny switch meant to ignite their engine home.",
+        "Apollo 11's lunar lander had zero backup ignition buttons, and the broken circuit breaker jammed deep inside the panel.",
+        "Mission Control in Houston scrambled for hours while oxygen ticked down on the dusty Sea of Tranquility.",
+        "Using a metal screwdriver risked short-circuiting the entire spacecraft and stranding both astronauts on the Moon forever.",
+        "So Buzz pulled a cheap plastic felt-tip pen from his spacesuit pocket, jammed it into the broken slot, and pushed.",
+        "The ascent rocket roared to life, proving a billion-dollar Moon mission survived thanks to a two-dollar marker—just",
+    ],
+    "chernobyl-elephants-foot-300-seconds": [
+        "Hidden in a dark basement beneath Chernobyl sits a two-ton mass of melted nuclear fuel called the Elephant's Foot.",
+        "When investigators found it in 1986, standing beside it for just three hundred seconds delivered a fatal dose.",
+        "It was so radioactive that remote-controlled robots died instantly and camera film turned white from gamma rays.",
+        "To capture the first clear photo, engineers pushed a mirror on wheels around the corner and snapped the reflection.",
+        "Even wilder, when drills shattered trying to chip a sample, a guard shot it with an armor-piercing rifle.",
+        "Forty years later it is still warm to the touch and deadly for a hundred thousand years—still",
+    ],
+    "soviet-pilot-ejected-empty-mig23-flew-900km": [
+        "In 1989, a Soviet fighter pilot ejected over Poland and watched in shock as his empty jet kept flying west.",
+        "Seconds after takeoff, his MiG-23's engine coughed and lost thrust, forcing him to pull the ejection handle immediately.",
+        "Yet the instant his seat blasted clear, the engine restarted on its own and autopilot locked onto Germany.",
+        "Two American F-15 fighters scrambled to intercept the intruder—and froze when they pulled alongside an empty cockpit.",
+        "NATO refused to shoot it down over crowded cities, escorting the ghost jet across four countries for nine hundred kilometers.",
+        "Only after fuel finally ran dry over Belgium did the pilotless warplane descend—ending the strangest flight since",
+    ],
+    "point-nemo-spacecraft-graveyard-iss": [
+        "If you floated at one exact spot in the South Pacific, the nearest humans alive would be in outer space.",
+        "Called Point Nemo, this ocean wasteland sits nearly two thousand seven hundred kilometers from the closest speck of land.",
+        "Whenever the International Space Station passes overhead, astronauts four hundred kilometers up are six times closer than any island.",
+        "Because ships almost never cross this dead zone, space agencies turned the seafloor beneath you into a spacecraft graveyard.",
+        "Over two hundred sixty dead satellites and Russia's Mir space station rest four kilometers down in pitch darkness.",
+        "In a few years, even the Space Station itself will splash down right there—the loneliest place on Earth where",
+    ],
+    "100-trillion-zimbabwe-bill-bus-ticket": [
+        "Hold this real one-hundred-trillion-dollar banknote in your hand—in 2008, it could not even buy three eggs.",
+        "During Zimbabwe's historic hyperinflation, government printing presses ran nonstop until everyday prices doubled every twenty-four hours.",
+        "Waiters stopped printing menus because a cup of coffee literally cost twice as much before you finished drinking it.",
+        "Commuters paid for bus rides before boarding, since the ticket price jumped higher by the time they arrived.",
+        "At peak collapse, inflation hit seventy-nine billion percent a month, turning trillion-dollar bills into street litter.",
+        "Ironically, collectors now pay over one hundred US dollars online just to own one—proving why people still",
+    ],
+    "gimli-glider-boeing-767-ran-out-of-fuel": [
+        "At forty-one thousand feet over Canada, both engines on a packed Boeing 767 went completely silent.",
+        "Air Canada Flight 143 had zero mechanical failures—ground crew mixed up pounds and kilograms while loading jet fuel.",
+        "The airliner took off with barely half the fuel needed, turning sixty-nine passengers into the world's heaviest glider.",
+        "With dead gauges and zero thrust, the captain remembered an abandoned military runway miles away and banked sharply.",
+        "Nobody told him the old airstrip had become a drag-racing track packed with families and kids on bicycles.",
+        "The silent jet skidded onto its nose just meters from the crowd with zero fatalities—all starting",
+    ],
+    "kessler-syndrome-one-paint-fleck-orbit": [
+        "One tiny fleck of paint smaller than a grain of salt once punched a crater straight into a Space Shuttle windshield.",
+        "In low Earth orbit, harmless specks of space debris race around the planet at twenty-eight thousand kilometers per hour.",
+        "At ten times rifle-bullet speed, a millimeter aluminum chip hits with the kinetic punch of a bowling ball.",
+        "NASA scientist Donald Kessler warned of a runaway chain reaction where one satellite collision breeds thousands of flying shards.",
+        "Each new fragment shreds another satellite until an unstoppable shell of speeding metal wraps around our entire planet.",
+        "If Kessler Syndrome ever locks in, humanity could be trapped on Earth for generations—all starting from",
+    ],
+    "worlds-deepest-hole-kola-stopped-12km": [
+        "In the frozen Russian Arctic sits a rusted steel lid welded tightly over the deepest hole humans ever drilled.",
+        "For nineteen years, Soviet engineers bored straight down into Earth's crust trying to shatter every geological record.",
+        "At twelve point two kilometers deep—farther down than the Mariana Trench—the drill hit a surprise nobody predicted.",
+        "Temperatures spiked to one hundred eighty degrees Celsius, turning solid granite into soft plastic that swallowed steel drill bits.",
+        "Even stranger, seven kilometers underground they discovered trapped liquid water squeezed straight out of ancient minerals.",
+        "Unable to keep the melting shaft open, crews bolted the nine-inch hole shut forever—leaving a welded cap",
+    ],
+    "netherland-tulip-bulb-cost-mansion-1637": [
+        "In 1637, one single flower bulb sold in Amsterdam for the price of a luxury canal mansion.",
+        "Known as the Semper Augustus tulip, its wild red-and-white stripes drove Dutch merchants into total financial madness.",
+        "Traders mortgaged farms, breweries, and entire fortunes just to own paper contracts for bulbs still buried underground.",
+        "The funniest twist? Those priceless stripes were not royal genetics—they were caused by a contagious plant virus.",
+        "Then one freezing February morning in Haarlem, a single buyer refused to pay, and panic vaporized prices ninety-nine percent.",
+        "Humanity's first mega-bubble taught markets a lesson nobody remembers before the next crash—back when",
+    ],
+    "byford-dolphin-9-atm-diving-bell-physics": [
+        "Deep-sea saturation divers live for weeks inside tiny steel chambers pressurized nine times heavier than surface air.",
+        "Working beneath freezing North Sea oil rigs, they breathe high-pressure helium so their lungs never collapse underwater.",
+        "When a shift ends, a heavy steel diving bell locks onto the living chamber so pressure stays perfectly matched.",
+        "Returning to sea-level air too fast turns dissolved gas into lethal bubbles—so decompression normally takes four slow days.",
+        "In 1983 on the Byford Dolphin rig, one steel clamp opened a split second early, dropping nine atmospheres instantly.",
+        "That tragic physics lesson rewrote offshore safety with mechanical interlocks making early release impossible while",
+    ],
+    "demon-core-criticality-blue-flash-1946": [
+        "In 1946, one slipping flathead screwdriver inside a secret Los Alamos lab triggered a blinding blue flash of radiation.",
+        "Physicist Louis Slotin was demonstrating a plutonium sphere nicknamed the Demon Core in front of seven colleagues.",
+        "If two heavy beryllium shells closed completely around the sphere, the metal would instantly ignite a nuclear chain reaction.",
+        "Ignoring safety shims, Slotin held the upper dome apart using only the tip of an ordinary metal screwdriver.",
+        "When the blade slipped, blue ionized air lit the room—and Slotin flipped the shell off bare-handed in half a second.",
+        "His split-second reflex saved everyone else in the room, yet sealed his fate—ending hands-on tests after",
+    ],
 }
 
 
@@ -2419,7 +2516,8 @@ class ScriptEngine:
             "science_anomalies": "coral",
             "mind_glitches": "mint",
         }.get(pillar, "amber")
-        motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"]
+        motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up", "diag_push", "drift_down"]
+        verified_urls = [str(u).strip() for u in (topic.get("verified_media_urls") or []) if str(u).strip()]
         n_total = len(normalized_beats)
 
         v12_mech_lookup = {
@@ -2485,13 +2583,16 @@ class ScriptEngine:
             debate_pill = "DID YOU KNOW THIS? · YES / NO"
         debate_pill = re.sub(r"\s*-+>\s*", " · ", debate_pill)
 
-        # V13 Minimalist HUD: show sleek stat badge ONLY on 1 single peak numeric beat (idx == 2)
-        stat_beats = {2: 0} if n_total >= 4 else {1: 0}
+        # V14 Narrative HUD: show sleek animated scale-meter badge on 2 earned peak beats (Beats 2 & 4 on 6-beat stories)
+        stat_beats = {2: 0, 4: 1} if n_total >= 6 else ({2: 0} if n_total >= 4 else {1: 0})
         for idx, b in enumerate(normalized_beats):
             is_xray = idx == xray_idx
             b["visual_type"] = "photo_grade"
             b["visual_query"] = raw_queries[idx % len(raw_queries)]
             b["topic_visual_queries"] = raw_queries
+            if verified_urls:
+                b["verified_media_url"] = verified_urls[idx % len(verified_urls)]
+                b["topic_verified_urls"] = verified_urls
             b["camera_motion"] = motions[idx % len(motions)]
             b["v10_accent"] = accent
             b["v11_debate_prompt"] = debate_pill
@@ -2499,7 +2600,7 @@ class ScriptEngine:
             b["v12_option_b"] = opt_b
             b["v12_xray_mode"] = False
             b["v12_subscribe_beat"] = False
-            b["v12_poll_beat"] = (n_total >= 3 and idx == (n_total - 1) and not is_xray)
+            b["v12_poll_beat"] = False
             b["v12_mech_key"] = mech_key if is_xray else ""
             b["v12_mech_data"] = (
                 {

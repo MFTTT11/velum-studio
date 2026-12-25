@@ -247,36 +247,50 @@ def _ken_burns_frame(
     out_h: int,
     progress: float,
     motion: str,
+    global_t_sec: float = 0.0,
+    beat_idx: int = 0,
 ) -> np.ndarray:
-    """Compute a silky-smooth subpixel affine Ken Burns zoom/pan frame at 60fps."""
+    """V14 2.5D Organic Cinema Camera: cubic speed-ramp zoom/pan + subtle handheld breathing drift at 60fps."""
     sh, sw = src_bgr.shape[:2]
     t = max(0.0, min(1.0, progress))
-    # Smooth ease-in-out
-    smooth_t = t * t * (3.0 - 2.0 * t)
+    # Speed-ramp curve: snappy magnetic push on beat entry, buttery documentary glide through body
+    fast_entry = 1.0 - (1.0 - t) ** 2.4
+    smooth_t = 0.55 * fast_entry + 0.45 * (t * t * (3.0 - 2.0 * t))
 
-    # Base scale guarantees full cover without black borders
     min_scale = max(out_w / sw, out_h / sh)
     if motion == "zoom_in":
-        scale = min_scale * (1.02 + 0.16 * smooth_t)
+        scale = min_scale * (1.03 + 0.17 * smooth_t)
         dx_frac, dy_frac = 0.0, 0.0
     elif motion == "zoom_out":
-        scale = min_scale * (1.18 - 0.15 * smooth_t)
+        scale = min_scale * (1.20 - 0.16 * smooth_t)
         dx_frac, dy_frac = 0.0, 0.0
     elif motion == "pan_right":
-        scale = min_scale * 1.16
-        dx_frac = -0.06 + 0.12 * smooth_t
+        scale = min_scale * (1.15 + 0.04 * smooth_t)
+        dx_frac = -0.065 + 0.13 * smooth_t
         dy_frac = 0.0
     elif motion == "pan_left":
-        scale = min_scale * 1.16
-        dx_frac = 0.06 - 0.12 * smooth_t
+        scale = min_scale * (1.15 + 0.04 * smooth_t)
+        dx_frac = 0.065 - 0.13 * smooth_t
         dy_frac = 0.0
+    elif motion == "drift_down":
+        scale = min_scale * (1.07 + 0.10 * smooth_t)
+        dx_frac = 0.0
+        dy_frac = -0.055 + 0.11 * smooth_t
+    elif motion == "diag_push":
+        scale = min_scale * (1.05 + 0.15 * smooth_t)
+        dx_frac = -0.045 + 0.09 * smooth_t
+        dy_frac = 0.04 - 0.08 * smooth_t
     else:  # drift_up
-        scale = min_scale * (1.05 + 0.11 * smooth_t)
+        scale = min_scale * (1.06 + 0.11 * smooth_t)
         dx_frac = 0.0
         dy_frac = 0.055 - 0.11 * smooth_t
 
-    cx = sw * 0.5 + sw * dx_frac
-    cy = sh * 0.5 + sh * dy_frac
+    # Subtle handheld documentary breathing drift (prevents stiff slideshow robotics!)
+    drift_x = 0.0045 * math.sin(global_t_sec * 1.85 + beat_idx * 1.7)
+    drift_y = 0.0038 * math.cos(global_t_sec * 1.45 + beat_idx * 2.3)
+
+    cx = sw * 0.5 + sw * (dx_frac + drift_x)
+    cy = sh * 0.5 + sh * (dy_frac + drift_y)
 
     # Clamp center so transformed image ALWAYS covers 100% of out_w x out_h
     half_w_in_src = (out_w * 0.5) / scale
@@ -814,9 +828,14 @@ def compose_cinematic_video(
             )
             continue
         if beat["visual_type"] == "photo_grade":
+            resolved_photo = beat.get("resolved_photo_path")
+            photo_path = Path(resolved_photo) if resolved_photo and Path(resolved_photo).exists() else None
             resolved_clip = beat.get("resolved_clip_path")
             clip_path = Path(resolved_clip) if resolved_clip and Path(resolved_clip).exists() else None
-            if clip_path is None:
+            v_url = str(beat.get("verified_media_url") or "").strip()
+            if photo_path is None and v_url:
+                photo_path = fetcher.fetch_verified_url(v_url, size)
+            if clip_path is None and photo_path is None:
                 clip_path = fetcher.fetch_motion_clip(
                     beat["visual_query"],
                     size,
@@ -824,8 +843,7 @@ def compose_cinematic_video(
                     variant_index=idx,
                 )
             fallback_qs = beat.get("topic_visual_queries")
-            photo_path = None
-            if clip_path is None:
+            if clip_path is None and photo_path is None:
                 photo_path = fetcher.fetch_photo_plate(
                     beat["visual_query"],
                     size,
@@ -1029,7 +1047,13 @@ def compose_cinematic_video(
                     frame_bgr = base_v
             elif vis["kind"] == "photo":
                 frame_bgr = _ken_burns_frame(
-                    vis["image"], w, h, local_t, beat.get("camera_motion", "zoom_in")
+                    vis["image"],
+                    w,
+                    h,
+                    local_t,
+                    beat.get("camera_motion", "zoom_in"),
+                    global_t_sec=t_sec,
+                    beat_idx=beat_cursor,
                 )
             else:
                 plates = vis["frames"]
@@ -1057,10 +1081,11 @@ def compose_cinematic_video(
                     frame_bgr, w_mat, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101
                 )
 
-            # Snappy whip-zoom impact cut + subtle cinema flash pop on beat transitions
+            # Snappy whip-zoom impact cut + optical flash-cut on beat transitions (stronger punch on Story Twist!)
             if beat_cursor > 0 and local_frame < transition_frames:
                 punch_decay = 1.0 - (local_frame / float(transition_frames))
-                p_scale = 1.0 + 0.055 * punch_decay
+                is_twist = bool(beat.get("is_twist_beat"))
+                p_scale = 1.0 + (0.095 if is_twist else 0.06) * punch_decay
                 p_tx = (w * (1.0 - p_scale)) * 0.5
                 p_ty = (h * (1.0 - p_scale)) * 0.5
                 p_mat = np.array([[p_scale, 0.0, p_tx], [0.0, p_scale, p_ty]], dtype=np.float32)
@@ -1069,8 +1094,9 @@ def compose_cinematic_video(
                 )
                 if prev_beat_last_frame is not None and local_frame < 2:
                     blend_a = 0.62 + 0.25 * local_frame
+                    flash_boost = (32.0 if is_twist else 16.0) * punch_decay
                     frame_bgr = cv2.addWeighted(
-                        frame_bgr, blend_a, prev_beat_last_frame, 1.0 - blend_a, 14.0 * punch_decay
+                        frame_bgr, blend_a, prev_beat_last_frame, 1.0 - blend_a, flash_boost
                     )
 
             # VELUM V12 Live Frosted-Glass X-Ray Cutaway Window (peels real 4K footage open into 60fps physics!)

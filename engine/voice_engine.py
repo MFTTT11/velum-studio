@@ -421,11 +421,11 @@ def _synthesize_shorts_per_beat(
     timed_beats: List[Dict[str, Any]] = []
     all_words: List[Dict[str, Any]] = []
     cursor_sec = 0.0
-    motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up"]
+    motions = ["zoom_in", "pan_right", "zoom_out", "pan_left", "drift_up", "diag_push", "drift_down"]
 
-    # Parse base rate percentage (e.g. "+8%") for natural authoritative human cadence
+    # Parse base rate percentage (e.g. "+9%") for natural authoritative documentary cadence
     m_rate = re.search(r"([+-]?\d+)", base_rate)
-    base_pct = int(m_rate.group(1)) if m_rate else 8
+    base_pct = int(m_rate.group(1)) if m_rate else 9
 
     locked_voice = voice
     n_beats = len(beats)
@@ -433,10 +433,10 @@ def _synthesize_shorts_per_beat(
         narration = str(beat.get("narration", "")).strip()
         if not narration:
             continue
-        # V13 Natural Human Authority: calm deep-chest Beat-0 hook (+5%, -2Hz) stops instant AI-slop swipes;
-        # crisp natural body (+8%, -1Hz) and seamless loop tail (+9%, -1Hz)
+        # V14 Documentary Authority: calm deep-chest Beat-0 hook (+6%, -2Hz) stops instant AI-slop swipes;
+        # crisp natural storytelling body (+9%, -1Hz) and punchy seamless loop tail (+10%, -1Hz)
         if idx == 0:
-            b_pct = max(4, base_pct - 3)
+            b_pct = max(5, base_pct - 3)
             b_pitch = "-2Hz"
         elif idx >= n_beats - 2:
             b_pct = min(14, base_pct + 1)
@@ -474,13 +474,13 @@ def _synthesize_shorts_per_beat(
         b_pcm = _read_pcm_stereo_48k(b_wav)
         actual_dur = len(b_pcm) / 48000.0
 
-        # Tight 120ms dramatic micro-pause right before Twist beat + crisp 24ms studio cuts
+        # Crisp 140ms dramatic breath right before Twist beat + tight 28ms studio cuts
         if n_beats >= 5 and idx == n_beats - 2:
-            sil_samples = int(0.12 * 48000)
+            sil_samples = int(0.14 * 48000)
             pcm_chunks.append(np.zeros((sil_samples, 2), dtype=np.int16))
             cursor_sec += sil_samples / 48000.0
         elif idx > 0:
-            gap_samples = int(0.024 * 48000)
+            gap_samples = int(0.028 * 48000)
             pcm_chunks.append(np.zeros((gap_samples, 2), dtype=np.int16))
             cursor_sec += gap_samples / 48000.0
 
@@ -496,14 +496,19 @@ def _synthesize_shorts_per_beat(
         )
         all_words.extend(beat_words)
 
-        # VELUM V13 Rapid 1.45s Cinema Rhythm: split beats >1.75s into ~1.35-1.65s visual cuts (10-12 cuts per 17s Short!)
-        if sub_cut_cinema and not beat.get("v12_xray_mode") and actual_dur > 1.75:
-            pieces = 3 if actual_dur > 3.45 else 2
+        # VELUM V14 Cinema Rhythm: split beats >2.65s into ~2.0-2.5s visual cuts with DISTINCT verified visuals!
+        if sub_cut_cinema and not beat.get("v12_xray_mode") and actual_dur > 2.65:
+            pieces = 3 if actual_dur > 5.8 else 2
             step = actual_dur / pieces
             q_pool = [
                 str(q).strip()
                 for q in (beat.get("topic_visual_queries") or [])
                 if str(q).strip()
+            ]
+            v_urls = [
+                str(u).strip()
+                for u in (beat.get("topic_verified_urls") or [])
+                if str(u).strip()
             ]
             for p in range(pieces):
                 sub_s = round(beat_start + p * step, 3)
@@ -516,7 +521,14 @@ def _synthesize_shorts_per_beat(
                 entry["parent_start"] = round(beat_start, 3)
                 entry["parent_end"] = round(beat_end, 3)
                 if p > 0:
-                    if len(q_pool) > n_beats:
+                    if v_urls:
+                        # Pick a guaranteed different curated verified URL for the sub-cut (never repeat adjacent frame!)
+                        cur_u = str(entry.get("verified_media_url") or "")
+                        alt_idx = (idx + p * max(1, len(v_urls) // 2)) % len(v_urls)
+                        if v_urls[alt_idx] == cur_u and len(v_urls) > 1:
+                            alt_idx = (alt_idx + 1) % len(v_urls)
+                        entry["verified_media_url"] = v_urls[alt_idx]
+                    elif len(q_pool) > n_beats:
                         supp_idx = n_beats + ((idx + p - 1) % (len(q_pool) - n_beats))
                         entry["visual_query"] = q_pool[supp_idx]
                     entry["camera_motion"] = motions[(len(timed_beats) + p) % len(motions)]
@@ -540,8 +552,22 @@ def _synthesize_shorts_per_beat(
     if timed_beats:
         timed_beats[-1]["end"] = total_dur
         n_vis = len(timed_beats)
+        # V14 Golden Non-Repeating Scene Rotation:
+        # Cuts 0..5 (first ~15s retention window) display ALL 6 unique verified scenes in story order with ZERO repeats;
+        # Cuts 6..13 rotate cleanly (5 full scenes / ~14s between any revisit) with opposite 2.5D camera trajectories!
+        shared_v_pool: List[str] = []
+        for tb in timed_beats:
+            cand_pool = [str(u).strip() for u in (tb.get("topic_verified_urls") or []) if str(u).strip()]
+            if len(cand_pool) >= 2:
+                shared_v_pool = cand_pool
+                break
         for i, tb in enumerate(timed_beats):
             tb["hud_progress"] = round((i + 1) / max(n_vis, 1), 3)
+            if shared_v_pool:
+                n_pool = len(shared_v_pool)
+                pass_num = i // n_pool
+                tb["verified_media_url"] = shared_v_pool[i % n_pool]
+                tb["camera_motion"] = motions[(i + pass_num * 3) % len(motions)]
     logger.info(
         "%s Per-Beat TTS complete: %d visual cuts | %.2fs total | %d ground-truth synced words (0 drift, 180ms twist pause)",
         "V10 Cinema" if sub_cut_cinema else "V9",
@@ -641,6 +667,17 @@ def _synthesize_longform_per_chapter(
         n_vis = len(timed_beats)
         for i, tb in enumerate(timed_beats):
             tb["hud_progress"] = round((i + 1) / max(n_vis, 1), 3)
+            # Guarantee ZERO adjacent cuts ever display the same verified photograph!
+            if i > 0 and tb.get("verified_media_url"):
+                prev_u = str(timed_beats[i - 1].get("verified_media_url") or "")
+                next_u = str(timed_beats[i + 1].get("verified_media_url") or "") if (i + 1 < n_vis) else ""
+                v_pool = [str(u).strip() for u in (tb.get("topic_verified_urls") or []) if str(u).strip()]
+                if tb["verified_media_url"] == prev_u and len(v_pool) >= 2:
+                    for offset in range(1, len(v_pool) + 1):
+                        cand = v_pool[(i + offset) % len(v_pool)]
+                        if cand != prev_u and (cand != next_u or len(v_pool) <= 2):
+                            tb["verified_media_url"] = cand
+                            break
     logger.info(
         "V10.1 Mega-Doc Per-Chapter TTS complete: %d chapters -> %d shots | %.2fs (%.1f min) | %d words",
         len(chapters),
@@ -664,13 +701,13 @@ def synthesize_voice_and_align(
     is_v10 = bool(script.get("v10_cinema_mode"))
     is_v6 = bool(script.get("v6_schematic_mode"))
     is_per_beat_mode = is_v10 or is_v6
-    # VELUM V13 Natural Documentary Authority: +8% human Shorts cadence (-2Hz deep chest hook) / +8% Mega-Doc
+    # VELUM V14 Documentary Authority: +9% natural story cadence (-2Hz deep chest hook) / +8% Mega-Doc
     if lang == "en" and is_per_beat_mode:
         voice = "en-US-AndrewMultilingualNeural"
     else:
         voice = brand.get("voices", {}).get(lang, "en-US-BrianMultilingualNeural")
     effective_rate = speech_rate or (
-        "+8%" if (fmt == "shorts" and is_per_beat_mode) else ("+10%" if fmt == "shorts" else "+8%")
+        "+9%" if (fmt == "shorts" and is_per_beat_mode) else ("+10%" if fmt == "shorts" else "+8%")
     )
 
     voice_dir = work_dir / "voice"
