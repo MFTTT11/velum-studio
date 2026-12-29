@@ -4502,6 +4502,496 @@ CURATED_BLUEPRINTS: List[Dict[str, Any]] = [
             "flathead steel screwdriver closeup"
         ]
     },
+    {
+        "topic_id": "apollo-13-duct-tape-co2-scrubber",
+        "pillar": "hidden_tech",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "apollo 13 duct tape air filter saved crew",
+        "title_variants": [
+            "How Duct Tape and Cardboard Saved the Apollo 13 Crew From Suffocating",
+            "Square Peg, Round Hole: The 15-Hour Improvisation That Saved Apollo 13",
+            "Why NASA Always Packs Duct Tape on Every Spaceflight Since 1970"
+        ],
+        "thumbnail_hooks": [
+            ["DUCT TAPE", "SAVED APOLLO 13"],
+            ["SQUARE FILTER", "ROUND HOLE"],
+            ["200,000 MILES", "OUT OF AIR"]
+        ],
+        "shock_hook_stat": "DUCT TAPE SAVED APOLLO 13",
+        "hook_subtext": "SQUARE-TO-ROUND CO2 IMPROVISATION",
+        "debate_hook": {
+            "pill": "EXTREME ENGINEERING",
+            "question": "COULD YOU STAY CALM BUILDING AN AIR FILTER AT 200,000 MILES?",
+            "option_a": "PURE GENIUS",
+            "option_b": "PURE TERROR",
+            "pinned": "Three astronauts breathed rising carbon dioxide inside a freezing lunar lander while Houston built a cardboard-and-duct-tape adapter from spare parts. Genius engineering or sheer terror?"
+        },
+        "wiki_entity": "Apollo_13",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "DISTANCE OUT", "value": "321,860 KM", "numeric": 321860, "unit": "KM"},
+            {"label": "CREW POWER", "value": "12 AMPS TOTAL", "numeric": 12, "unit": "AMP"},
+            {"label": "CO2 FILTER FIX", "value": "DUCT TAPE", "numeric": 1, "unit": "FIX"},
+            {"label": "MISSION YEAR", "value": "APRIL 1970", "numeric": 1970, "unit": "YR"}
+        ],
+        "verified_media_urls": [
+            "https://images-assets.nasa.gov/image/as13-59-8500/as13-59-8500~large.jpg",
+            "https://images-assets.nasa.gov/image/as13-59-8501/as13-59-8501~large.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/d/d0/1970_Mission_Control_Apollo_13.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/6/63/Apollo13_apparatus.jpg",
+            "https://images-assets.nasa.gov/image/S70-35471/S70-35471~large.jpg",
+            "https://images-assets.nasa.gov/image/S70-35638/S70-35638~large.jpg"
+        ],
+        "visual_queries": [
+            "Apollo 13 damaged service module space",
+            "Apollo 13 service module hull explosion",
+            "Apollo 13 mission control Houston 1970",
+            "Apollo 13 carbon dioxide mailbox adapter",
+            "NASA mission control splashdown celebration",
+            "Apollo 13 splashdown Pacific Ocean"
+        ]
+    },
+    {
+        "topic_id": "skylab-gold-foil-parasol-saved-station-1973",
+        "pillar": "hidden_tech",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "skylab gold foil parasol saved space station",
+        "title_variants": [
+            "How a Gold-Foil Umbrella Saved America's First Space Station From Baking",
+            "Skylab Hit 52°C in Orbit — Until Astronauts Popped Open a Parasol",
+            "63 Seconds After Launch, Skylab Lost Its Shield — Here Is How Crews Fixed It"
+        ],
+        "thumbnail_hooks": [
+            ["GOLD UMBRELLA", "SAVED SKYLAB"],
+            ["52°C INSIDE", "SPACE STATION"],
+            ["63 SECONDS", "NEAR DISASTER"]
+        ],
+        "shock_hook_stat": "GOLD PARASOL SAVED SKYLAB",
+        "hook_subtext": "1973 ORBITAL HEAT-SHIELD RESCUE",
+        "debate_hook": {
+            "pill": "SPACEWALK RESCUE",
+            "question": "WOULD YOU SPACEWALK TO REPAIR A 52°C BROKEN STATION?",
+            "option_a": "ACCEPT MISSION",
+            "option_b": "NO CHANCE",
+            "pinned": "When Skylab's heat shield tore off 63 seconds into launch, astronauts literally poked a folding gold-foil parasol out of an airlock to cool the station down. Boldest space repair ever?"
+        },
+        "wiki_entity": "Skylab",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "CABIN HEAT", "value": "52 °C PEAK", "numeric": 52, "unit": "C"},
+            {"label": "SHIELD LOSS", "value": "T+63 SECONDS", "numeric": 63, "unit": "SEC"},
+            {"label": "RESCUE GEAR", "value": "GOLD PARASOL", "numeric": 1, "unit": "SHIELD"},
+            {"label": "ORBIT YEAR", "value": "MAY 1973", "numeric": 1973, "unit": "YR"}
+        ],
+        "verified_media_urls": [
+            "https://images-assets.nasa.gov/image/s73-25884/s73-25884~large.jpg",
+            "https://images-assets.nasa.gov/image/7200359/7200359~large.jpg",
+            "https://images-assets.nasa.gov/image/sl2-01-111/sl2-01-111~large.jpg",
+            "https://images-assets.nasa.gov/image/S73-26773/S73-26773~large.jpg",
+            "https://images-assets.nasa.gov/image/sl2-07-651/sl2-07-651~large.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/5/5c/Astronaut_Owen_Garriott_Performs_EVA_During_Skylab_3_-_GPN-2002-000065.jpg"
+        ],
+        "visual_queries": [
+            "Skylab damaged space station orbit",
+            "Skylab orbital workshop space",
+            "Skylab scientific airlock interior",
+            "Skylab parasol solar shield deployment",
+            "Skylab golden parasol Earth horizon",
+            "Skylab astronaut EVA spacewalk repair"
+        ]
+    },
+    {
+        "topic_id": "hubble-space-telescope-contact-lens-1993",
+        "pillar": "hidden_tech",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "hubble space telescope blurry mirror repair",
+        "title_variants": [
+            "A Flaw 1/50th the Width of a Hair Ruined Hubble — Until Space Eye Surgery",
+            "How Astronauts Fixed the $1.5 Billion Hubble Telescope With Contact Lenses",
+            "Why NASA's Greatest Space Telescope Launched Blurry in 1990"
+        ],
+        "thumbnail_hooks": [
+            ["1/50TH HAIR", "RUINED HUBBLE"],
+            ["SPACE EYE", "SURGERY FIX"],
+            ["$1.5B MIRROR", "LAUNCHED BLURRY"]
+        ],
+        "shock_hook_stat": "1/50TH HAIR MIRROR FLAW",
+        "hook_subtext": "1993 ORBITAL EYE SURGERY",
+        "debate_hook": {
+            "pill": "PRECISION OPTICS",
+            "question": "DOES HUBBLE OR JAMES WEBB HAVE THE BETTER COMEBACK STORY?",
+            "option_a": "HUBBLE REPAIR",
+            "option_b": "WEBB LAUNCH",
+            "pinned": "Imagine spending $1.5 billion only to discover the mirror was off by 2 microns—1/50th the width of a human hair—and then fixing it mid-orbit with spacewalking eye surgery!"
+        },
+        "wiki_entity": "Hubble_Space_Telescope",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "MIRROR ERROR", "value": "2.2 MICRONS", "numeric": 2.2, "unit": "UM"},
+            {"label": "HAIR FRACTION", "value": "1/50TH WIDTH", "numeric": 50, "unit": "X"},
+            {"label": "REPAIR EVAS", "value": "5 SPACEWALKS", "numeric": 5, "unit": "EVA"},
+            {"label": "RESCUE YEAR", "value": "DEC 1993", "numeric": 1993, "unit": "YR"}
+        ],
+        "verified_media_urls": [
+            "https://upload.wikimedia.org/wikipedia/commons/0/01/1990_s31_IMAX_view_of_HST_release.jpg",
+            "https://images-assets.nasa.gov/image/S88-31631/S88-31631~large.jpg",
+            "https://images-assets.nasa.gov/image/s31-10-018/s31-10-018~large.jpg",
+            "https://images-assets.nasa.gov/image/s93-35367/s93-35367~large.jpg",
+            "https://images-assets.nasa.gov/image/sts061-65-015/sts061-65-015~large.jpg",
+            "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~large.jpg"
+        ],
+        "visual_queries": [
+            "Hubble Space Telescope shuttle release 1990",
+            "Hubble primary mirror cleanroom",
+            "Hubble Space Telescope STS-31 deployment",
+            "Hubble servicing tool STS-61",
+            "Hubble Space Telescope over Earth",
+            "Hubble Pillars of Creation Eagle Nebula"
+        ]
+    },
+    {
+        "topic_id": "concorde-stretched-25-centimeters-midflight",
+        "pillar": "hidden_tech",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "concorde stretched 25 centimeters mach 2 heat",
+        "title_variants": [
+            "Why the Concorde Physically Stretched 25 Centimeters Longer in Mid-Air",
+            "The Secret Behind the Pilot's Hat Stuck Inside the Last Concorde",
+            "How Mach 2 Air Friction Heated Concorde to 127°C Every Crossing"
+        ],
+        "thumbnail_hooks": [
+            ["GREW 25 CM", "IN MID-AIR"],
+            ["127°C NOSE", "AT MACH 2"],
+            ["HAT LOCKED", "IN COCKPIT GAP"]
+        ],
+        "shock_hook_stat": "GREW 25 CM AT MACH 2",
+        "hook_subtext": "SUPERSONIC THERMAL EXPANSION",
+        "debate_hook": {
+            "pill": "SUPERSONIC PHYSICS",
+            "question": "WOULD YOU FLY ON A NEW MACH 2 PASSENGER JET TODAY?",
+            "option_a": "BOOK ME NOW",
+            "option_b": "TOO EXTREME",
+            "pinned": "When Concorde cooled down after its final flight, the fuselage literally shrank back together and clamped the flight engineer's uniform cap inside the console gap forever!"
+        },
+        "wiki_entity": "Concorde",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "MID-AIR STRETCH", "value": "UP TO 25 CM", "numeric": 25, "unit": "CM"},
+            {"label": "NOSE SKIN TEMP", "value": "127 °C HEAT", "numeric": 127, "unit": "C"},
+            {"label": "CRUISE SPEED", "value": "MACH 2.02", "numeric": 2.02, "unit": "MACH"},
+            {"label": "CRUISE ALTITUDE", "value": "18,300 M", "numeric": 18300, "unit": "M"}
+        ],
+        "verified_media_urls": [
+            "https://upload.wikimedia.org/wikipedia/commons/8/8a/02.03.69_1er_vol_de_Concorde_%281969%29_-_53Fi1931_-_cropped.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/86/Concorde_first_visit_Heathrow_Fitzgerald.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/82/ConcordeFuselageSinsheim.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/8c/ConcordeCockpitSinsheim.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Concorde_G-BOAB_at_Heathrow.jpg/1920px-Concorde_G-BOAB_at_Heathrow.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/5/51/Concorde_Ramp.jpg"
+        ],
+        "visual_queries": [
+            "Concorde first flight 1969 takeoff",
+            "Concorde supersonic airliner Heathrow",
+            "Concorde sleek delta fuselage",
+            "Concorde cockpit flight engineer console",
+            "Concorde parked runway tarmac",
+            "Concorde droop nose profile"
+        ]
+    },
+    {
+        "topic_id": "hoover-dam-concrete-cooling-pipes-1935",
+        "pillar": "hidden_tech",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "hoover dam concrete cooling pipes 125 years",
+        "title_variants": [
+            "Without These Hidden Pipes, Hoover Dam Concrete Would Still Be Wet Today",
+            "Why 1930s Engineers Buried 950 KM of Ice-Water Pipes Inside Hoover Dam",
+            "The 125-Year Concrete Problem That Nearly Cracked Hoover Dam Apart"
+        ],
+        "thumbnail_hooks": [
+            ["125 YEARS", "TO COOL ALONE"],
+            ["950 KM OF", "ICE PIPES INSIDE"],
+            ["HIDDEN INSIDE", "HOOVER DAM"]
+        ],
+        "shock_hook_stat": "950 KM COOLING PIPES INSIDE",
+        "hook_subtext": "1935 CONCRETE HEAT PROBLEM",
+        "debate_hook": {
+            "pill": "MEGA-ENGINEERING",
+            "question": "IS HOOVER DAM STILL THE WILDEST 1930s BUILD ON EARTH?",
+            "option_a": "UNMATCHED",
+            "option_b": "GOLDEN GATE",
+            "pinned": "Fun fact: wet concrete generates intense chemical heat as it cures. Without 950 km of chilled-water pipes inside, Hoover Dam's core would still be curing today!"
+        },
+        "wiki_entity": "Hoover_Dam",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "NATURAL COOLING", "value": "125 YEARS", "numeric": 125, "unit": "YRS"},
+            {"label": "COOLING PIPES", "value": "950 KM STEEL", "numeric": 950, "unit": "KM"},
+            {"label": "CONCRETE POURED", "value": "2.5M CUBIC M", "numeric": 2500000, "unit": "M3"},
+            {"label": "CHILL DURATION", "value": "2 YEARS", "numeric": 2, "unit": "YRS"}
+        ],
+        "verified_media_urls": [
+            "https://upload.wikimedia.org/wikipedia/commons/d/dc/Hoover-dam-site.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/fe/HooverDamJumboRig.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/3/3d/Damforms.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/8f/Damupstream.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Hoover_Dam%2C_Colorado_River.JPG/1920px-Hoover_Dam%2C_Colorado_River.JPG",
+            "https://upload.wikimedia.org/wikipedia/commons/1/1f/Hoover_Dam_and_Arizona_Spillway%2C_1983.jpg"
+        ],
+        "visual_queries": [
+            "Hoover Dam Black Canyon site 1931",
+            "Hoover Dam jumbo drilling rig",
+            "Hoover Dam concrete block forms",
+            "Hoover Dam upstream face construction",
+            "Hoover Dam Colorado River aerial",
+            "Hoover Dam Arizona spillway water"
+        ]
+    },
+    {
+        "topic_id": "mount-st-helens-lateral-blast-1980",
+        "pillar": "science_anomalies",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "mount st helens sideways eruption 1980",
+        "title_variants": [
+            "In 1980, Mount St. Helens Didn't Erupt Upward — It Exploded Sideways",
+            "How One Earthquake Turned an Entire Mountain Into a Supersonic Lateral Blast",
+            "400 Meters of Mountain Vanished in Seconds During the 1980 Blast"
+        ],
+        "thumbnail_hooks": [
+            ["EXPLODED", "SIDEWAYS"],
+            ["400M SUMMIT", "VANISHED"],
+            ["500+ KM/H", "STONE BLAST"]
+        ],
+        "shock_hook_stat": "VOLCANO EXPLODED SIDEWAYS",
+        "hook_subtext": "1980 SUPERSONIC LATERAL BLAST",
+        "debate_hook": {
+            "pill": "EXTREME GEOLOGY",
+            "question": "DID YOU KNOW A VOLCANO CAN BLAST SIDEWAYS FASTER THAN SOUND?",
+            "option_a": "TERRIFYING",
+            "option_b": "KNEW IT",
+            "pinned": "Volcanologists expected a vertical ash column—until the entire north wall slid away and uncorked a supersonic sideways blast that flattened 600 sq km of forest in minutes."
+        },
+        "wiki_entity": "1980_eruption_of_Mount_St._Helens",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "BLAST SPEED", "value": "500+ KM/H", "numeric": 500, "unit": "KM/H"},
+            {"label": "SUMMIT LOST", "value": "400 METERS", "numeric": 400, "unit": "M"},
+            {"label": "FOREST FLATTENED", "value": "600 SQ KM", "numeric": 600, "unit": "KM2"},
+            {"label": "FLANK BULGE", "value": "150 METERS", "numeric": 150, "unit": "M"}
+        ],
+        "verified_media_urls": [
+            "https://upload.wikimedia.org/wikipedia/commons/8/8c/Mount_St._Helens%2C_one_day_before_the_devastating_eruption.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/a/a5/MSH80_eruption_mount_st_helens_05-18-80.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/MSH-10B_Mount_St._Helens_Erupts%2C_Portland_View%2C_May_18%2C_1980_%2822636191326%29.jpg/1920px-MSH-10B_Mount_St._Helens_Erupts%2C_Portland_View%2C_May_18%2C_1980_%2822636191326%29.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/d/dc/MSH82_st_helens_plume_from_harrys_ridge_05-19-82.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/0/05/Mount_Saint_Helens_from_the_air%2C_with_Mount_Adams_in_background_02.jpg",
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Mount-St-Helens-Johnston-Ridge-36-years-later.JPG/1920px-Mount-St-Helens-Johnston-Ridge-36-years-later.JPG"
+        ],
+        "visual_queries": [
+            "Mount St Helens May 17 1980 bulge",
+            "Mount St Helens May 18 1980 eruption",
+            "Mount St Helens ash plume Portland",
+            "Mount St Helens crater plume 1982",
+            "Mount St Helens open crater aerial",
+            "Mount St Helens Johnston Ridge crater"
+        ]
+    },
+    {
+        "topic_id": "chelyabinsk-meteor-shockwave-2013",
+        "pillar": "science_anomalies",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "chelyabinsk meteor shockwave delayed blast 2013",
+        "title_variants": [
+            "Why Staring at a Meteor Flash Injured 1,500 People Two Minutes Later",
+            "The 2013 Russian Meteor Exploded Silently — Then Shattered an Entire City",
+            "30x Hiroshima Above Russia: Why Never to Walk Up to Windows After a Sky Flash"
+        ],
+        "thumbnail_hooks": [
+            ["30X HIROSHIMA", "IN MID-AIR"],
+            ["2 MIN LATER", "GLASS EXPLODED"],
+            ["NEVER STAND", "BY WINDOWS"]
+        ],
+        "shock_hook_stat": "SILENT FLASH -> 2-MIN SHOCKWAVE",
+        "hook_subtext": "2013 CHELYABINSK AIRBURST",
+        "debate_hook": {
+            "pill": "SURVIVAL PHYSICS",
+            "question": "IF THE SKY FLASHES BRIGHTER THAN THE SUN, WHAT DO YOU DO?",
+            "option_a": "DUCK & COVER",
+            "option_b": "FILM IT",
+            "pinned": "Because light travels nearly a million times faster than sound, people walked up to glass windows to look at the bright trail—right before the 2-minute delayed shockwave hit!"
+        },
+        "wiki_entity": "Chelyabinsk_meteor",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "BLAST ENERGY", "value": "30X HIROSHIMA", "numeric": 30, "unit": "X"},
+            {"label": "SOUND DELAY", "value": "120+ SECONDS", "numeric": 120, "unit": "SEC"},
+            {"label": "AIRBURST HEIGHT", "value": "30 KM UP", "numeric": 30, "unit": "KM"},
+            {"label": "INJURED PEOPLE", "value": "1,491 INJURED", "numeric": 1491, "unit": "PPL"}
+        ],
+        "verified_media_urls": [
+            "https://upload.wikimedia.org/wikipedia/commons/f/f9/Chelyabinsk_meteor_trace_15-02-2013.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/d/d4/2013_Chelyabinsk_meteor_trace.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/5/59/Chelyabinsk_meteor_event_consequences_in_Drama_Theatre.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/8/84/Chebarkul_Lake_3.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/9/94/Chebarkul_meteorite_sample.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/4/45/Cheljabinsk_meteorite_fragment.jpg"
+        ],
+        "visual_queries": [
+            "Chelyabinsk meteor vapor trail morning sky",
+            "Chelyabinsk meteor trail over buildings",
+            "Chelyabinsk shattered glass window damage",
+            "Lake Chebarkul winter ice hole",
+            "Chebarkul meteorite fragment scale",
+            "Chelyabinsk stony meteorite rock"
+        ]
+    },
+    {
+        "topic_id": "voyager-1-pale-blue-dot-1990",
+        "pillar": "science_anomalies",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "voyager 1 pale blue dot 6 billion km",
+        "title_variants": [
+            "NASA Turned Voyager 1 Backward 6 Billion KM Away — To Capture This Dot",
+            "All of Human History Inside 0.12 Pixels: The Story Behind Pale Blue Dot",
+            "Why Engineers Nearly Refused to Take Humanity's Most Famous Space Photo"
+        ],
+        "thumbnail_hooks": [
+            ["0.12 PIXELS", "ALL OF HUMANITY"],
+            ["6 BILLION KM", "LAST GLANCE"],
+            ["ONE SUNBEAM", "SAVED EARTH"]
+        ],
+        "shock_hook_stat": "EARTH = 0.12 PIXELS WIDE",
+        "hook_subtext": "VOYAGER 1 PALE BLUE DOT",
+        "debate_hook": {
+            "pill": "COSMIC PERSPECTIVE",
+            "question": "DOES THE PALE BLUE DOT MAKE LIFE FEEL SMALLER OR MORE PRECIOUS?",
+            "option_a": "MORE PRECIOUS",
+            "option_b": "TINY SPECK",
+            "pinned": "Some NASA managers worried pointing Voyager's camera near the Sun could fry it—until Carl Sagan convinced them right before the cameras were powered off forever."
+        },
+        "wiki_entity": "Pale_Blue_Dot",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "EARTH DISTANCE", "value": "6 BILLION KM", "numeric": 6, "unit": "B KM"},
+            {"label": "EARTH SIZE", "value": "0.12 PIXELS", "numeric": 0.12, "unit": "PX"},
+            {"label": "SIGNAL DELAY", "value": "5.5 HOURS", "numeric": 5.5, "unit": "HRS"},
+            {"label": "PHOTO DATE", "value": "FEB 14, 1990", "numeric": 1990, "unit": "YR"}
+        ],
+        "verified_media_urls": [
+            "https://images-assets.nasa.gov/image/PIA21746/PIA21746~medium.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/f/f1/Deployed_magnetometer_boom_of_one_of_NASA%27s_Voyager_PIA21738.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/b/b2/Crescent_Saturn_as_seen_from_Voyager_1.jpg",
+            "https://images-assets.nasa.gov/image/PIA25136/PIA25136~large.jpg",
+            "https://images-assets.nasa.gov/image/PIA23645/PIA23645~large.jpg",
+            "https://images-assets.nasa.gov/image/201309120010HQ/201309120010HQ~large.jpg"
+        ],
+        "visual_queries": [
+            "Voyager 1 Titan IIIE launch",
+            "Voyager spacecraft magnetometer boom",
+            "Crescent Saturn Voyager 1 photograph",
+            "NASA Deep Space Network dish antenna",
+            "Pale Blue Dot Earth sunbeam Voyager",
+            "Voyager interstellar space stars"
+        ]
+    },
+    {
+        "topic_id": "trieste-bathyscaphe-mariana-cracked-window",
+        "pillar": "science_anomalies",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "bathyscaphe trieste mariana trench cracked window",
+        "title_variants": [
+            "Their Sub Window Cracked at 9 KM Deep — Yet They Kept Descending to the Bottom",
+            "What Two Explorers Saw at 10,916 Meters Inside the Mariana Trench in 1960",
+            "1,100 Atmospheres Outside: Inside the Scariest Deep-Sea Dive Ever Attempted"
+        ],
+        "thumbnail_hooks": [
+            ["CRACKED AT", "9,000 METERS"],
+            ["KEPT DIVING", "TO THE BOTTOM"],
+            ["1,100 ATM", "LIVING FISH"]
+        ],
+        "shock_hook_stat": "CRACKED AT 9 KM — KEPT DIVING",
+        "hook_subtext": "1960 MARIANA TRENCH DESCENT",
+        "debate_hook": {
+            "pill": "EXTREME COURAGE",
+            "question": "IF YOUR SUB WINDOW CRACKED AT 9 KM DOWN, WOULD YOU KEEP DIVING?",
+            "option_a": "ABORT IMMEDIATELY",
+            "option_b": "PUSH TO BOTTOM",
+            "pinned": "When the outer Plexiglas window cracked with a loud bang at 9,000 meters, Piccard and Walsh decided the inner hull held—and descended all the way to 10,916 meters!"
+        },
+        "wiki_entity": "Trieste_(bathyscaphe)",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "MAX DEPTH", "value": "10,916 METERS", "numeric": 10916, "unit": "M"},
+            {"label": "CRACK DEPTH", "value": "9,000 METERS", "numeric": 9000, "unit": "M"},
+            {"label": "BOTTOM PRESSURE", "value": "1,100 ATM", "numeric": 1100, "unit": "ATM"},
+            {"label": "DIVE YEAR", "value": "JAN 1960", "numeric": 1960, "unit": "YR"}
+        ],
+        "verified_media_urls": [
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bathyscaphe_Trieste_with_USS_Lewis_%28DE-535%29_over_the_Marianas_Trench%2C_23_January_1960_%28NH_96797%29.jpg/1920px-Bathyscaphe_Trieste_with_USS_Lewis_%28DE-535%29_over_the_Marianas_Trench%2C_23_January_1960_%28NH_96797%29.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/3/36/Bathyscaphe_Trieste.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/3/33/Bathyscaphe_Trieste_Piccard-Walsh.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/1/1a/Challenger_Deep_Dive_071222_by_V_Vescovo_in_DSV_Limiting_Factor_-_Southern_Wall_of_Western_Pool.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/5/5d/Limiting_Factor_to_be_prepared_for_a_dive_into_the_Atlantic_Ocean.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/d/d4/Trieste_Museum1.JPG"
+        ],
+        "visual_queries": [
+            "Bathyscaphe Trieste Mariana Trench 1960",
+            "Bathyscaphe Trieste steel hull",
+            "Piccard Walsh Trieste cabin interior",
+            "Challenger Deep seafloor rock",
+            "deep sea submersible ocean preparation",
+            "Bathyscaphe Trieste pressure sphere"
+        ]
+    },
+    {
+        "topic_id": "james-webb-sunshield-300-degree-gap",
+        "pillar": "science_anomalies",
+        "format_signature": "v14_visual_truth",
+        "primary_keyword": "james webb sunshield 300 degree temperature gap",
+        "title_variants": [
+            "How 5 Hair-Thin Sheets Keep James Webb 300°C Colder on One Side",
+            "344 Ways to Fail: The Terrifying Tennis-Court Unfolding of James Webb",
+            "Hot Enough to Boil Water on One Side, Near Absolute Zero on the Other"
+        ],
+        "thumbnail_hooks": [
+            ["300°C CLIFF", "ACROSS 5 SHEETS"],
+            ["HAIR-THIN", "SPACE SHIELD"],
+            ["344 POINTS", "OF FAILURE"]
+        ],
+        "shock_hook_stat": "300°C CLIFF ACROSS 5 SHEETS",
+        "hook_subtext": "JAMES WEBB THERMAL SHIELD",
+        "debate_hook": {
+            "pill": "EXTREME ENGINEERING",
+            "question": "344 SINGLE-POINT MECHANISMS WITH ZERO REPAIRS POSSIBLE — INSANE?",
+            "option_a": "MIND BLOWN",
+            "option_b": "PURE MAGIC",
+            "pinned": "Parked 1 million miles from Earth—four times farther than the Moon—every one of Webb's 344 unfolding steps had to work on the first try with zero astronauts able to reach it."
+        },
+        "wiki_entity": "James_Webb_Space_Telescope",
+        "scores": {"shock_hook": 25, "visualizability": 20, "curiosity_gap": 20, "comment_velocity": 15, "data_density": 10, "search_demand": 10},
+        "key_facts": [
+            {"label": "TEMP DROP", "value": "300 °C CLIFF", "numeric": 300, "unit": "C"},
+            {"label": "SUNLIT SIDE", "value": "+110 °C HOT", "numeric": 110, "unit": "C"},
+            {"label": "MIRROR SIDE", "value": "-233 °C COLD", "numeric": -233, "unit": "C"},
+            {"label": "SINGLE POINTS", "value": "344 STEPS", "numeric": 344, "unit": "STEPS"}
+        ],
+        "verified_media_urls": [
+            "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001023/GSFC_20171208_Archive_e001023~large.jpg",
+            "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000644/GSFC_20171208_Archive_e000644~large.jpg",
+            "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000440/GSFC_20171208_Archive_e000440~orig.jpg",
+            "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000618/GSFC_20171208_Archive_e000618~orig.jpg",
+            "https://images-assets.nasa.gov/image/NHQ202207120021/NHQ202207120021~large.jpg",
+            "https://images-assets.nasa.gov/image/carina_nebula/carina_nebula~large.jpg"
+        ],
+        "visual_queries": [
+            "James Webb Space Telescope sunshield layers",
+            "James Webb telescope tennis court sunshield",
+            "James Webb gold hexagonal mirrors",
+            "James Webb deployable tower assembly",
+            "James Webb telescope space launch",
+            "James Webb Carina Nebula cosmic cliffs"
+        ]
+    },
 ]
 
 # VELUM V14 Visual Truth & 3-Act Storytelling Blockbuster Slate (RUNS FIRST — 100% HAND-VERIFIED CINEMA!)
@@ -4518,6 +5008,16 @@ V14_VISUAL_TRUTH_PRIORITY_IDS: List[str] = [
     "netherland-tulip-bulb-cost-mansion-1637",
     "byford-dolphin-9-atm-diving-bell-physics",
     "demon-core-criticality-blue-flash-1946",
+    "apollo-13-duct-tape-co2-scrubber",
+    "skylab-gold-foil-parasol-saved-station-1973",
+    "hubble-space-telescope-contact-lens-1993",
+    "concorde-stretched-25-centimeters-midflight",
+    "hoover-dam-concrete-cooling-pipes-1935",
+    "mount-st-helens-lateral-blast-1980",
+    "chelyabinsk-meteor-shockwave-2013",
+    "voyager-1-pale-blue-dot-1990",
+    "trieste-bathyscaphe-mariana-cracked-window",
+    "james-webb-sunshield-300-degree-gap",
 ]
 
 # VELUM V13 17s Raw 4K Cinema 115% Loop Chain-Breaker Slate (RUNS FIRST!)

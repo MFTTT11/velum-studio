@@ -147,9 +147,9 @@ def compute_warmup_plan(
         (int(v.get("views", 0) or 0) for v in all_videos if v.get("format") == "shorts"),
         default=0,
     )
-    # VELUM V13 CHAIN-BREAKER: Focus 100% on 17s Raw 4K Cinema 115%-Loop Shorts (2/day) until a Short smashes 5,000+ views
-    # or channel passes 60,000 views (prevents 4-view longform uploads from dragging channel CTR!).
-    allow_longform = max_short_views >= 5_000 or total_channel_views >= 60_000
+    # VELUM V14 VISUAL TRUTH: Focus 100% on 4K Visual Truth Cinema Shorts (2/day) until a Short smashes 5,000+ views
+    # or channel passes 150,000 views (prevents 4-view longform uploads from dragging channel CTR!).
+    allow_longform = max_short_views >= 5_000 or total_channel_views >= 150_000
     phase = (
         f"V13_SCALE_DAY_{day_num} (2 V13 Raw 4K Cinema Shorts/day + 1 Mega Doc/3d)"
         if allow_longform
